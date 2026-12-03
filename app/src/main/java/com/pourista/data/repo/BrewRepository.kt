@@ -6,6 +6,7 @@ import com.pourista.data.db.BrewNotesEntity
 import com.pourista.data.model.BrewNotes
 import com.pourista.data.model.BrewRecord
 import com.pourista.data.model.toDomain
+import com.pourista.data.model.isBrewPhotoRef
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -15,13 +16,15 @@ class BrewRepository(private val dao: BrewDao) {
         val source = if (query.isBlank()) {
             dao.observeBrews()
         } else {
-            dao.searchBrews(query.trim().lowercase())
+            dao.searchBrews(query.trim().lowercase().escapedForLike())
         }
         return source.map { rows -> rows.map { it.toDomain() } }
     }
 
     fun observeBrew(id: Long): Flow<BrewRecord?> =
         dao.observeBrew(id).map { it?.toDomain() }
+
+    suspend fun containsBrew(id: Long): Boolean = dao.containsBrew(id)
 
     fun observeBeans(): Flow<List<String>> = dao.observeBeans()
 
@@ -40,9 +43,14 @@ class BrewRepository(private val dao: BrewDao) {
         recipeId: Long?,
         recipeName: String?,
         notes: BrewNotes,
+        recipeChart: Boolean = false,
+        rating: Int? = null,
+        photoRef: String? = null,
     ): Long {
-        val brewId = dao.insertBrew(
-            BrewEntity(
+        require(rating == null || rating in 1..5)
+        require(photoRef == null || isBrewPhotoRef(photoRef))
+        return dao.insertBrewWithNotes(
+            brew = BrewEntity(
                 brewedAt = brewedAt,
                 doseGrams = doseGrams,
                 weightGrams = weightGrams,
@@ -52,11 +60,25 @@ class BrewRepository(private val dao: BrewDao) {
                 flowSeries = flowSeries.joinToString(";"),
                 recipeId = recipeId,
                 recipeName = recipeName,
-            )
+                recipeChart = recipeChart,
+                rating = rating,
+                photoRef = photoRef,
+            ),
+            notes = notes.toEntity(brewId = 0),
         )
-        dao.insertNotes(notes.toEntity(brewId = brewId))
-        return brewId
     }
+
+    suspend fun updateRating(brewId: Long, rating: Int?) {
+        require(rating == null || rating in 1..5)
+        check(dao.updateRating(brewId, rating) == 1) { "Brew no longer exists" }
+    }
+
+    suspend fun updatePhoto(brewId: Long, photoRef: String?): String? {
+        require(photoRef == null || isBrewPhotoRef(photoRef))
+        return dao.replacePhoto(brewId, photoRef)?.takeIf(::isBrewPhotoRef)
+    }
+
+    suspend fun photoReferences(): Set<String> = dao.photoReferences().filter(::isBrewPhotoRef).toSet()
 
     suspend fun updateNotes(brewId: Long, notes: BrewNotes) {
         val existing = dao.notesForBrew(brewId)
@@ -78,7 +100,11 @@ class BrewRepository(private val dao: BrewDao) {
      * restored — on a new installation recipes have different ids, while the record carries
      * a name of its own, and the chart and the notes do not depend on it.
      */
-    suspend fun restoreAll(records: List<BrewRecord>): Int {
+    suspend fun restoreAll(records: List<BrewRecord>): Int = restore(records, sameInstallation = false)
+
+    suspend fun restoreDeleted(record: BrewRecord) = restore(listOf(record), sameInstallation = true)
+
+    private suspend fun restore(records: List<BrewRecord>, sameInstallation: Boolean): Int {
         val known = dao.brewTimestamps().toMutableSet()
         var restored = 0
         records.forEach { record ->
@@ -91,15 +117,22 @@ class BrewRepository(private val dao: BrewDao) {
                 weightSeries = record.weightSeries,
                 flowSeries = record.flowSeries,
                 flowRateAvg = record.flowRateAvg,
-                recipeId = null,
+                recipeId = record.recipeId.takeIf { sameInstallation },
                 recipeName = record.recipeName,
                 notes = record.notes,
+                recipeChart = record.recipeChart,
+                rating = record.rating,
+                photoRef = record.photoRef.takeIf { sameInstallation },
             )
             restored++
         }
         return restored
     }
 }
+
+/** %, _ and the escape itself steer LIKE; typed into a search they are just characters. */
+private fun String.escapedForLike(): String =
+    replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 private fun BrewNotes.toEntity(brewId: Long) = BrewNotesEntity(
     id = 0,

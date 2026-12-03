@@ -162,6 +162,7 @@
     <string name="recipe_new">Новий рецепт</string>
     <string name="recipe_edit_title">Рецепт</string>
     <string name="recipe_empty">Рецептів поки немає. Створіть перший кнопкою нижче.</string>
+    <string name="recipe_save_copy">Зберегти копію</string>
     <string name="recipe_copy_suffix">(копія)</string>
     <string name="recipe_name">Назва</string>
     <string name="recipe_brewer">Лійка</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Коментар</string>
 
     <string name="settings_appearance">Вигляд</string>
+    <string name="settings_interface">Інтерфейс</string>
+    <string name="interface_new">Новий</string>
+    <string name="interface_classic">Класичний</string>
+    <string name="interface_classic_compact">Класичний компактний</string>
     <string name="settings_language">Мова</string>
     <string name="language_system">Системна</string>
     <string name="settings_theme">Тема</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Відлік перед проливом</string>
     <string name="settings_countdown_hint">Три короткі сигнали до наступного проливу</string>
     <string name="settings_scale">Ваги</string>
-    <string name="settings_compact">Компактний екран заварювання</string>
-    <string name="settings_compact_hint">Показники й етапи поступаються місцем, щоб графіки вмістилися без прокручування. Без ваг графіків немає, і екран лишається просторим.</string>
     <string name="settings_auto_finish">Автофініш</string>
     <string name="settings_auto_finish_hint">Завершувати заварювання, коли з ваг знімають лійку або чашку</string>
     <string name="settings_pace_tolerance">Допуск за швидкістю</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Сигнал перед ціллю</string>
     <string name="settings_near_target_hint">За скільки грамів до цілі етапу попередити. 0 — рівно при досягненні</string>
     <string name="scale_question_title">Чи є у вас ваги з Bluetooth?</string>
-    <string name="scale_question_text">З вагами застосунок показує вагу та швидкість проливу. Без них лишається таймер за рецептом. Відповідь можна змінити в налаштуваннях.</string>
+    <string name="scale_question_text">З вагами застосунок показує вагу та швидкість проливу. Без ваг таймер працює за рецептом, а графіки показують запланований пролив. Відповідь можна змінити в налаштуваннях.</string>
     <string name="scale_question_yes">Є</string>
     <string name="scale_question_no">Немає</string>
     <string name="settings_no_scale">Не використовувати ваги</string>
     <string name="settings_no_scale_hint">Значок Bluetooth зникає, ваги не шукаються</string>
-    <string name="settings_auto_connect">Підключатися під час запуску</string>
+    <string name="settings_auto_connect">Підключатися автоматично</string>
     <string name="settings_stop_on_disconnect">Зупиняти таймер, коли зникає зв’язок</string>
     <string name="settings_fix_unit">Тримати ваги в грамах</string>
     <string name="settings_fix_unit_hint">Рецепти й підказки — у грамах. Якщо ваги перемкнуться на унції, застосунок поверне грами</string>

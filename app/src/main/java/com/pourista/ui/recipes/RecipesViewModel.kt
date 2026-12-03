@@ -20,24 +20,44 @@ import kotlinx.coroutines.withContext
 /** The result of an import or an export: the text for a snackbar with the recipe count. */
 data class RecipesMessage(val textRes: Int, val count: Int = 0)
 
+enum class RecipeFilter {
+    ALL, AUTHOR, FAVORITES, RECENT;
+
+    internal fun select(recipes: List<Recipe>): List<Recipe> = when (this) {
+        ALL -> recipes.filterNot { it.isAuthorRecipe }
+        AUTHOR -> recipes.filter { it.isAuthorRecipe }
+        FAVORITES -> recipes.filter { !it.isAuthorRecipe && it.isFavorite }
+        RECENT -> recipes.filter { !it.isAuthorRecipe && it.lastUsedAt != null }
+            .sortedByDescending { it.lastUsedAt }
+    }
+}
+
 class RecipesViewModel(private val container: AppContainer) : ViewModel() {
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
+
+    private val _filter = MutableStateFlow(RecipeFilter.ALL)
+    val filter: StateFlow<RecipeFilter> = _filter.asStateFlow()
 
     private val _message = MutableStateFlow<RecipesMessage?>(null)
     val message: StateFlow<RecipesMessage?> = _message.asStateFlow()
 
     /** What goes into the file once the system returns the chosen path. */
     private var pendingExport: List<Recipe> = emptyList()
+    private var pendingExportAll = false
+
+    val allRecipes: StateFlow<List<Recipe>> = container.recipes.observeRecipes()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val recipes: StateFlow<List<Recipe>> =
-        combine(container.recipes.observeRecipes(), _query) { all, query ->
+        combine(allRecipes, _query, _filter) { all, query, filter ->
+            val selected = filter.select(all)
             if (query.isBlank()) {
-                all
+                selected
             } else {
                 val needle = query.trim().lowercase()
-                all.filter { recipe ->
+                selected.filter { recipe ->
                     recipe.name.lowercase().contains(needle) ||
                         recipe.brewer.lowercase().contains(needle) ||
                         recipe.beanName?.lowercase()?.contains(needle) == true ||
@@ -49,6 +69,15 @@ class RecipesViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setQuery(value: String) {
         _query.value = value
+    }
+
+    fun setFilter(value: RecipeFilter) {
+        _filter.value = value
+    }
+
+    fun clearFilters() {
+        _query.value = ""
+        _filter.value = RecipeFilter.ALL
     }
 
     fun clearMessage() {
@@ -77,6 +106,16 @@ class RecipesViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { container.recipes.reorder(ids) }
     }
 
+    fun moveRecipe(recipeId: Long, offset: Int) {
+        if (_query.value.isNotBlank() || _filter.value != RecipeFilter.ALL) return
+        val ids = RecipeFilter.ALL.select(allRecipes.value).map { it.id }.toMutableList()
+        val from = ids.indexOf(recipeId)
+        val to = from + offset
+        if (from !in ids.indices || to !in ids.indices) return
+        ids.add(to, ids.removeAt(from))
+        reorder(ids)
+    }
+
     fun duplicate(recipe: Recipe, copySuffix: String, onCreated: (Long) -> Unit) {
         viewModelScope.launch {
             val id = container.recipes.duplicate(recipe, "${recipe.name} $copySuffix")
@@ -84,38 +123,44 @@ class RecipesViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    /** Brewing to a recipe starts with a clean sheet: old traces are of no use. */
-    fun brewWith(recipe: Recipe) {
-        container.brewEngine.reset()
-        container.brewEngine.selectRecipe(recipe)
+    /** Текущая заварка заменяется только после явного подтверждения её сброса. */
+    fun brewWith(recipe: Recipe, discardActive: Boolean = false): Boolean {
+        if (!container.brewEngine.prepareRecipe(recipe, discardActive)) return false
         viewModelScope.launch {
             container.settings.setLastRecipe(recipe.id)
             container.recipes.markUsed(recipe.id)
         }
+        return true
     }
 
     fun prepareExport(recipes: List<Recipe>) {
         pendingExport = recipes
+        pendingExportAll = false
     }
 
     fun prepareExportAll() {
-        pendingExport = recipes.value
+        pendingExport = emptyList()
+        pendingExportAll = true
     }
 
     fun writePendingExport(uri: Uri) {
-        val payload = pendingExport
+        val selected = pendingExport
+        val exportAll = pendingExportAll
         pendingExport = emptyList()
-        if (payload.isEmpty()) return
+        pendingExportAll = false
+        if (!exportAll && selected.isEmpty()) return
         viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) {
+            val result = withContext(Dispatchers.IO) {
                 runCatching {
+                    val payload = if (exportAll) container.recipes.exportAll() else selected
                     container.appContext.contentResolver.openOutputStream(uri)?.use { stream ->
                         stream.write(RecipeJson.encode(payload).toByteArray())
                     } ?: error("Could not open the file")
-                }.isSuccess
+                    payload.size
+                }
             }
-            _message.value = if (ok) {
-                RecipesMessage(R.string.recipes_exported, payload.size)
+            _message.value = if (result.isSuccess) {
+                RecipesMessage(R.string.recipes_exported, result.getOrThrow())
             } else {
                 RecipesMessage(R.string.recipes_export_failed)
             }

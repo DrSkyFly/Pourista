@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Заварок не найдено. Попробуйте другой запрос.</string>
+    <string name="refresh_history_clear_search">Очистить поиск</string>
+    <string name="refresh_history_cup">Ваша чашка</string>
+    <string name="refresh_history_write_failed">Не удалось сохранить изменения. Заметки остались на экране — попробуйте ещё раз.</string>
+    <string name="refresh_history_no_pours">В этой записи не удалось определить проливы.</string>
+    <string name="refresh_history_save_notes">Сохранить заметки</string>
+    <string name="refresh_history_without_measurements">Заварено без записи измерений</string>
+    <string name="refresh_history_tasting_note">Как получилась чашка?</string>
+    <string name="refresh_history_tasting_hint">Сладость, кислотность, плотность… Что изменить в следующий раз?</string>
+    <string name="refresh_history_coffee_setup">Кофе и оборудование</string>
+    <string name="refresh_history_charts">Графики заваривания</string>
+    <string name="refresh_history_unsaved_title">Сохранить заметки?</string>
+    <string name="refresh_history_unsaved_body">Заметки о вкусе и другие изменения ещё не сохранены.</string>
+    <string name="refresh_history_discard">Не сохранять</string>
+    <string name="refresh_history_delete_title">Удалить эту заварку?</string>
+    <string name="refresh_history_delete_body">Заварка и её заметки будут удалены из истории.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Alle</string>
+    <string name="recipes_author">Autorenrezepte</string>
+    <string name="recipes_no_author">Keine Autorenrezepte verfügbar.</string>
+    <string name="refresh_recipes_favorites">Favoriten</string>
+    <string name="refresh_recipes_recent">Zuletzt verwendet</string>
+    <string name="refresh_recipes_brew">Brühen</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Keine passenden Rezepte. Probiere einen anderen Namen oder setze die Filter zurück.</string>
+    <string name="refresh_recipes_no_favorites">Markiere ein Rezept mit dem Stern, um es hier wiederzufinden.</string>
+    <string name="refresh_recipes_no_recent">Hier erscheinen die Rezepte, die du zum Brühen verwendest.</string>
+    <string name="refresh_recipes_show_all">Alle Rezepte anzeigen</string>
+    <string name="refresh_recipes_unfavorite">Aus Favoriten entfernen</string>
+    <string name="refresh_recipes_move_up">Nach oben</string>
+    <string name="refresh_recipes_move_down">Nach unten</string>
+    <string name="refresh_recipes_delete_title">Rezept löschen?</string>
+    <string name="refresh_recipes_delete_message">„%1$s“ wird aus deinen Rezepten entfernt. Gespeicherte Brühungen bleiben im Verlauf.</string>
+    <string name="refresh_recipes_replace_title">Eine Brühung läuft</string>
+    <string name="refresh_recipes_replace_message">Wenn du „%1$s“ wählst, wird die laufende Brühung verworfen. Die eingegebene Einwaage und der Messwert der Waage bleiben erhalten.</string>
+    <string name="refresh_recipes_replace_confirm">Verwerfen und auswählen</string>
+    <string name="refresh_recipes_keep_brewing">Weiterbrühen</string>
+</resources>

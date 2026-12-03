@@ -162,6 +162,7 @@
     <string name="recipe_new">새 레시피</string>
     <string name="recipe_edit_title">레시피</string>
     <string name="recipe_empty">아직 레시피가 없습니다. 아래 버튼으로 첫 레시피를 만들어 보세요.</string>
+    <string name="recipe_save_copy">사본 저장</string>
     <string name="recipe_copy_suffix">(사본)</string>
     <string name="recipe_name">이름</string>
     <string name="recipe_brewer">드리퍼</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">코멘트</string>
 
     <string name="settings_appearance">화면</string>
+    <string name="settings_interface">인터페이스</string>
+    <string name="interface_new">새 디자인</string>
+    <string name="interface_classic">클래식</string>
+    <string name="interface_classic_compact">클래식(콤팩트)</string>
     <string name="settings_language">언어</string>
     <string name="language_system">시스템</string>
     <string name="settings_theme">테마</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">푸어 전 카운트다운</string>
     <string name="settings_countdown_hint">다음 푸어 직전에 짧게 세 번</string>
     <string name="settings_scale">저울</string>
-    <string name="settings_compact">간결한 추출 화면</string>
-    <string name="settings_compact_hint">계측값과 단계의 여백을 줄여 그래프를 스크롤 없이 보여 줍니다. 저울이 없으면 그래프도 없으므로 화면은 여유롭게 유지됩니다.</string>
     <string name="settings_auto_finish">자동 종료</string>
     <string name="settings_auto_finish_hint">드리퍼나 잔을 저울에서 내리면 추출을 끝냅니다</string>
     <string name="settings_pace_tolerance">유속 허용 범위</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">목표 직전 신호</string>
     <string name="settings_near_target_hint">단계 목표에 몇 그램 앞서 알릴지. 0이면 도달하는 순간</string>
     <string name="scale_question_title">블루투스 저울이 있나요?</string>
-    <string name="scale_question_text">저울이 있으면 무게와 푸어 속도를 보여줍니다. 없으면 레시피를 따라가는 타이머로 씁니다. 답은 설정에서 바꿀 수 있습니다.</string>
+    <string name="scale_question_text">저울이 있으면 무게와 푸어 속도를 보여줍니다. 저울이 없으면 타이머는 레시피를 따르고 그래프에는 레시피에 따른 추출 과정이 표시됩니다. 답은 설정에서 바꿀 수 있습니다.</string>
     <string name="scale_question_yes">있음</string>
     <string name="scale_question_no">없음</string>
     <string name="settings_no_scale">저울 사용 안 함</string>
     <string name="settings_no_scale_hint">Bluetooth 아이콘이 사라지고 저울을 찾지 않습니다</string>
-    <string name="settings_auto_connect">앱을 켤 때 연결</string>
+    <string name="settings_auto_connect">자동으로 연결</string>
     <string name="settings_stop_on_disconnect">연결이 끊기면 타이머 멈추기</string>
     <string name="settings_fix_unit">저울을 그램으로 유지</string>
     <string name="settings_fix_unit_hint">레시피와 안내는 모두 그램입니다. 저울이 온스로 바뀌면 앱이 그램으로 되돌립니다</string>
@@ -347,4 +350,10 @@
     <string name="scale_log_subject">Pourista · 저울 로그</string>
 
     <string name="settings_sound_credits">알림음 출처 freesound.org: Robinhood76 (CC BY-NC 4.0), SpiceProgram (CC BY 3.0), CalebLopez, JohnsonBrandEditing (CC0)</string>
+    <string name="notes_2_0">새 디자인, 클래식, 클래식(콤팩트) 중에서 화면을 고를 수 있습니다.\n제작자 레시피 12개를 추가했습니다. 원두량을 직접 입력할 수 있고 저울이 없어도 레시피를 바탕으로 추출 그래프를 그립니다.\n추출 기록에 사진과 별점(1~5점)을 남기고 사진이나 그래프를 밝은 테마 또는 어두운 테마로 공유하세요.\n저울을 나중에 켜도 자동으로 연결됩니다. 설정에서 안내음을 재생할 오디오 채널을 선택할 수 있습니다.</string>
+    <string name="notes_1_9_6">• 물 붓기가 끝나면 바로 스월링이 시작되고, 남은 시간은 그다음 대기 시간에 더해집니다.\n• 레시피를 기록한 뒤 식힘 타이머가 자동으로 시작되지 않던 문제를 수정했습니다.</string>
+    <string name="notes_1_9_5">• 드리퍼를 누르거나 저울을 건드리면 레시피 도중 추출이 끝나던 문제를 수정했습니다.\n• 무게가 순간적으로 튀어도 유속과 그래프에 반영되지 않습니다.</string>
+    <string name="notes_1_9_4">• 식힘 타이머를 30초부터 20분까지 설정할 수 있습니다. 남은 시간은 추출 화면 상단에 표시됩니다.\n• 직접 시작하거나 추출이 끝나면 자동으로 시작하도록 설정할 수 있습니다.</string>
+    <string name="notes_1_9_3">• Timemore Black Mirror Dot에서 영점 조정이 간헐적으로 되지 않던 문제를 수정했습니다.\n• 앱을 다시 시작하기 전까지 저울로 명령을 보낼 수 없던 문제를 수정했습니다.\n• 유속 표시가 튈 때 설정에서 평활화 정도를 조절할 수 있습니다.\n• 레시피에 필터 항목을 추가했습니다.\n• 붓는 시간이 단계보다 길면 단계 안에 맞게 자동으로 줄입니다.</string>
+    <string name="notes_1_9_2">• 드리퍼를 들어 올리기 시작한 뒤의 무게가 저장되어 최종 무게가 실제보다 낮게 기록되던 문제를 수정했습니다.\n• 무게 그래프 끝부분이 계단처럼 떨어지던 문제를 수정했습니다.\n• 블루투스가 꺼진 상태에서 앱을 시작하면 나중에 켜도 저울을 찾지 못하던 문제를 수정했습니다.\n• 블루투스를 끈 뒤 블루투스 아이콘을 누르면 앱이 종료되던 문제를 수정했습니다.</string>
 </resources>

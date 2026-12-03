@@ -1,8 +1,19 @@
 package com.pourista.ui.brew
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.pourista.brew.BrewState
+import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -18,6 +29,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +41,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,7 +48,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothConnected
@@ -50,8 +61,6 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,7 +70,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -75,31 +83,33 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pourista.R
-import com.pourista.brew.BrewEvent
 import com.pourista.brew.BrewPhase
 import com.pourista.brew.CooldownState
 import com.pourista.brew.Guidance
@@ -110,6 +120,7 @@ import com.pourista.core.formatGrams
 import com.pourista.core.formatRatio
 import com.pourista.core.formatTimerWithTenths
 import com.pourista.data.model.Recipe
+import com.pourista.data.prefs.InterfaceMode
 import com.pourista.scale.ConnectionStatus
 import com.pourista.scale.ScaleRepository
 import com.pourista.ui.isWideLayout
@@ -125,27 +136,18 @@ import com.pourista.ui.components.StepBadge
 import com.pourista.ui.components.StepRing
 import com.pourista.ui.components.StepTimeline
 import com.pourista.ui.theme.AppTheme
+import com.pourista.ui.theme.ClassicCompactReadoutStyle
+import com.pourista.ui.theme.ClassicMetricValueStyle
+import com.pourista.ui.theme.ClassicWeightReadoutStyle
 import com.pourista.ui.theme.CompactReadoutStyle
 import com.pourista.ui.theme.MetricValueStyle
 import com.pourista.ui.theme.WeightReadoutStyle
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 
-/** The width of a header button: it has a lot of air around the icon, and three in a row spread
- *  across the whole screen. The press area stays full in height. */
-private val ACTION_WIDTH = 40.dp
-
-/**
- * Squeeze a button in width, keeping the content centred. The button measures as usual but
- * reports a smaller width to its neighbours — the icons come closer together.
- */
-private fun Modifier.narrowAction(): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val width = ACTION_WIDTH.roundToPx()
-    layout(width, placeable.height) {
-        placeable.place((width - placeable.width) / 2, 0)
-    }
-}
+/** Кнопки остаются доступны в один тап даже в узкой шапке. */
+@Composable
+private fun Modifier.narrowAction(): Modifier =
+    if (AppTheme.isClassic) size(width = 40.dp, height = 48.dp) else size(44.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -153,6 +155,8 @@ fun BrewScreen(
     viewModel: BrewViewModel,
     onEditRecipe: (Long) -> Unit,
     onOpenDraft: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
+    onOpenFinishedPhoto: (Long) -> Unit,
     bottomBar: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -161,36 +165,48 @@ fun BrewScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
+    val openingPhoto by viewModel.openingPhoto.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val cues = rememberBrewCuePlayer()
+    val scope = rememberCoroutineScope()
+    val openPhotoError = stringResource(R.string.brew_photo_open_error)
     var showRecipePicker by remember { mutableStateOf(false) }
     var showFortySix by remember { mutableStateOf(false) }
     var showGrind by remember { mutableStateOf(false) }
     var showCooldown by remember { mutableStateOf(false) }
-    var showDoseDialog by remember { mutableStateOf(false) }
+    var showDoseDialog by rememberSaveable { mutableStateOf(false) }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
 
     // An expanded recipe is wanted before the start — to check against the pour plan. With the
     // start it collapses: from there the weight and the step guidance are what matter.
     var recipeExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(brew.phase) {
-        if (brew.phase == BrewPhase.RUNNING) recipeExpanded = false
+        if (brew.phase == BrewPhase.RUNNING) {
+            recipeExpanded = false
+            showRecipePicker = false
+            showFortySix = false
+            showDoseDialog = false
+        }
     }
 
     // Whether to show the weight as the main figure. We follow the live connection: the scale is
     // turned off and the screen becomes about time. The single concession: mid-pour we do not
     // switch the mode back, so the layout does not jump from an accidental disconnect.
     val brewing = brew.phase == BrewPhase.RUNNING || brew.phase == BrewPhase.PAUSED
-    val wide = isWideLayout()
+    val finished = brew.phase == BrewPhase.FINISHED
     var weightMode by remember { mutableStateOf(scale.isConnected) }
     LaunchedEffect(scale.isConnected, brewing) {
         if (scale.isConnected) weightMode = true else if (!brewing) weightMode = false
     }
 
-    // The tight screen is worth it only during a brew, and only with a scale: before the start the
-    // charts are empty, and without a scale there are none at all — squeezing the cards would then
-    // take the air away for nothing.
-    val compact = settings.compactBrew && brewing && weightMode
+    val showLiveWeight = weightMode && !brew.recipeChart
+    val classic = settings.interfaceMode.isClassic
+    val editDose: (() -> Unit)? = if (finished) null else ({ showDoseDialog = true })
+    val compact = when (settings.interfaceMode) {
+        InterfaceMode.NEW -> (brewing || finished) && (showLiveWeight || brew.recipeChart)
+        InterfaceMode.CLASSIC -> false
+        InterfaceMode.CLASSIC_COMPACT -> true
+    }
 
     val savedMessage = stringResource(R.string.brew_saved)
     val draftReady by viewModel.draftReady.collectAsStateWithLifecycle()
@@ -209,23 +225,6 @@ fun BrewScreen(
         viewModel.clearSaved()
     }
 
-    LaunchedEffect(cues, settings.soundCues, settings.hapticCues, settings.countdownCue) {
-        viewModel.events.collectLatest { event ->
-            when (event) {
-                is BrewEvent.StepChanged -> cues.stepChange(settings.soundCues, settings.hapticCues)
-                is BrewEvent.Countdown ->
-                    if (settings.countdownCue) cues.countdown(settings.soundCues, settings.hapticCues)
-
-                is BrewEvent.NearTarget -> cues.nearTarget(settings.soundCues, settings.hapticCues)
-
-                BrewEvent.PlanFinished ->
-                    cues.planFinished(settings.soundCues, settings.hapticCues)
-
-                BrewEvent.Finished -> cues.finished(settings.soundCues, settings.hapticCues)
-            }
-        }
-    }
-
     val view = LocalView.current
     val keepScreenOn = settings.keepScreenOn && brew.phase == BrewPhase.RUNNING
     DisposableEffect(keepScreenOn) {
@@ -237,7 +236,7 @@ fun BrewScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { granted ->
-        if (granted.values.all { it }) viewModel.connect()
+        if (granted.isNotEmpty() && granted.values.all { it }) viewModel.connect()
     }
     val onConnectClick = {
         if (viewModel.hasScalePermissions()) {
@@ -258,7 +257,8 @@ fun BrewScreen(
                 // the icon alone, and nobody ever saw the name of the scale.
                 title = {
                     Column {
-                        Text(stringResource(R.string.tab_brew))
+                        Text(stringResource(R.string.tab_brew), fontSize = if (classic) TextUnit.Unspecified else 18.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                         // Without a scale the second line and the icon only get in the way: there
                         // is no point reporting a search for something the person does not have.
                         if (settings.useScale) {
@@ -283,6 +283,15 @@ fun BrewScreen(
                     }
                 },
                 actions = {
+                    val soundState = stringResource(if (settings.soundCues) R.string.brew_sound_on else R.string.brew_sound_off)
+                    IconButton(
+                        onClick = viewModel::toggleSoundCues,
+                        modifier = Modifier.narrowAction().semantics { stateDescription = soundState },
+                    ) {
+                        Icon(if (settings.soundCues) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                            contentDescription = soundState,
+                            tint = if (settings.soundCues) MaterialTheme.colorScheme.onSurface else AppTheme.accents.alarm)
+                    }
                     if (settings.useScale) {
                         ConnectionAction(
                             status = scale.status,
@@ -304,7 +313,7 @@ fun BrewScreen(
                         )
                     }
                     IconButton(
-                        onClick = viewModel::reset,
+                        onClick = { if (brewing) confirmReset = true else viewModel.reset() },
                         modifier = Modifier.narrowAction(),
                     ) {
                         Icon(Icons.Rounded.RestartAlt, stringResource(R.string.action_reset))
@@ -320,11 +329,15 @@ fun BrewScreen(
                     BrewControls(
                         phase = brew.phase,
                         connected = scale.isConnected,
-                        weightMode = weightMode,
+                        useScale = settings.useScale,
+                        onReset = viewModel::reset,
                         autoStart = brew.autoStartArmed,
                         onToggleAutoStart = viewModel::toggleAutoStart,
                         onTare = viewModel::tare,
-                        onDose = viewModel::captureDose,
+                        onDose = {
+                            if (scale.isConnected && brew.weightGrams > 0f) viewModel.captureDose()
+                            else showDoseDialog = true
+                        },
                         onToggleTimer = viewModel::toggleTimer,
                         onFinish = viewModel::finish,
                     )
@@ -333,195 +346,263 @@ fun BrewScreen(
             }
         },
     ) { padding ->
-        // During a pour the recipe tile goes away: it is too late to pick a recipe, and its figures
-        // are repeated by the step guidance. The readings are pinned at the top instead, so that the
-        // weight, the target and the timer stay in sight while the steps and charts scroll below.
-        val pourGuides = brew.recipe?.steps
-            ?.filter { it.kind.isPour }
-            ?.map { it.targetWaterGrams }
-            .orEmpty()
-        val activeGuidance = brew.guidance
-        val paceColor = paceAccent(activeGuidance, started = brewing)
-        // In the compact mode the pour gauge leaves the guidance card for the readings: it measures
-        // the water, and under the weight it is read without moving the eye.
-        val gauge: (@Composable () -> Unit)? =
-            if (compact && weightMode && activeGuidance != null) {
-                {
-                    PourGauge(
-                        current = brew.weightGrams,
-                        targetNow = activeGuidance.targetNowGrams,
-                        total = brew.recipe?.finalTargetGrams ?: activeGuidance.targetEndGrams,
-                        marks = pourGuides,
-                        accent = paceColor,
-                        height = 16.dp,
-                    )
-                }
-            } else {
-                null
-            }
-        val readout: @Composable (Modifier) -> Unit = { cardModifier ->
-            ReadoutCard(
-                modifier = cardModifier,
-                weightGrams = brew.weightGrams,
-                doseGrams = brew.doseGrams,
-                flowRate = brew.flowRate,
-                elapsedMs = brew.elapsedMs,
-                targetGrams = brew.guidance?.targetEndGrams?.takeIf { brewing },
-                remainingGrams = brew.guidance
-                    ?.takeIf { brewing && it.stepPhase == StepPhase.POURING }
-                    ?.remainingGrams,
-                unitLabel = stringResource(R.string.unit_gram),
-                weightMode = weightMode,
-                compact = compact,
-                gauge = gauge,
-                onDoseClick = { showDoseDialog = true },
-            )
-        }
-
-        // The cards are the same, laid out differently: in portrait in a column, sideways in two
-        // columns, because there is no height there and the width is going spare.
-        val recipeTile: @Composable () -> Unit = {
-            if (brew.recording) {
-                RecordingCard(
-                    pours = brew.recordedPours,
-                    onCancel = viewModel::cancelRecording,
-                )
-            } else {
-                RecipeSummaryCard(
-                    recipe = brew.recipe,
-                    scaled = brew.recipeScaled,
-                    keepWater = settings.keepRecipeWater,
-                    expanded = recipeExpanded,
-                    onToggleExpanded = { recipeExpanded = !recipeExpanded },
-                    onKeepWater = viewModel::toggleKeepRecipeWater,
-                    onPick = { showRecipePicker = true },
-                    onFortySix = { showFortySix = true },
-                    onRecord = viewModel::startRecording,
-                    onClear = { viewModel.selectRecipe(null) },
-                    onEdit = onEditRecipe,
-                )
-            }
-        }
-        val guidanceCard: @Composable (Modifier) -> Unit = { cardModifier ->
-            brew.guidance?.let { guidance ->
-                GuidanceCard(
-                    modifier = cardModifier,
-                    guidance = guidance,
-                    currentGrams = brew.weightGrams,
-                    recipe = brew.recipe,
-                    phase = brew.phase,
-                    measuring = scale.isConnected,
-                    compact = compact,
-                )
-            }
-        }
-        val hasCharts = weightMode && brew.weightSeries.size > 1
-        // The axis is stretched to the target of the next step, otherwise its line would end up
-        // beyond the top edge of the chart.
-        val chartFocusMax = brew.guidance?.let { g ->
-            g.nextStep?.targetWaterGrams ?: g.targetEndGrams
-        }
-        val charts: @Composable () -> Unit = {
-            ChartsCard(
-                weights = brew.weightSeries,
-                flows = brew.flowSeries,
-                guides = pourGuides,
-                focusMax = chartFocusMax,
-                targetFlowRate = brew.guidance?.targetFlowRate,
-                flowAvg = brew.flowRateAvg,
-            )
-        }
-
-        if (wide) {
-            // The scrolling is shared: the columns move together, otherwise the rows in them drift
-            // apart and checking one against the other by eye becomes impossible.
-            val guidance = brew.guidance
-            val split = guidance != null
-            val side = if (split) 16.dp else listSidePadding()
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(
-                        start = side,
-                        end = side,
-                        top = padding.calculateTopPadding() + 8.dp,
-                        bottom = padding.calculateBottomPadding() + 24.dp,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                // The recipe goes on top across the full width: it is one for both columns.
-                if (!brewing) recipeTile()
-
-                if (!split) {
-                    readout(Modifier)
-                    if (hasCharts) charts()
-                    return@Column
-                }
-
-                // The height of a pair is set by the taller card: the second stretches to it, and
-                // the row comes out even.
-                Row(
-                    modifier = Modifier.height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    readout(Modifier.weight(1f).fillMaxHeight())
-                    guidanceCard(Modifier.weight(1f).fillMaxHeight())
-                }
-
-                if (hasCharts) {
-                    Row(
-                        modifier = Modifier.height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        WeightChartCard(
-                            weights = brew.weightSeries,
-                            guides = pourGuides,
-                            focusMax = chartFocusMax,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                        FlowChartCard(
-                            flows = brew.flowSeries,
-                            targetFlowRate = brew.guidance?.targetFlowRate,
-                            flowAvg = brew.flowRateAvg,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Для горизонтального телефона нужна своя компоновка; порог боковой навигации другой.
+            val wide = if (classic) isWideLayout() else maxWidth >= 600.dp && maxWidth > maxHeight
+            val chartSpace = maxHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()
+            val cardSpacing = if (classic) 12.dp else 8.dp
+            // During a pour the recipe tile goes away: it is too late to pick a recipe, and its figures
+            // are repeated by the step guidance. The readings are pinned at the top instead, so that the
+            // weight, the target and the timer stay in sight while the steps and charts scroll below.
+            val pourGuides = brew.recipe?.steps
+                ?.filter { it.kind.isPour }
+                ?.map { it.targetWaterGrams }
+                .orEmpty()
+            val activeGuidance = brew.guidance
+            val paceColor = paceAccent(activeGuidance, started = brewing)
+            // In the compact mode the pour gauge leaves the guidance card for the readings: it measures
+            // the water, and under the weight it is read without moving the eye.
+            val gauge: (@Composable () -> Unit)? =
+                if (compact && showLiveWeight && activeGuidance != null) {
+                    {
+                        PourGauge(
+                            current = brew.weightGrams,
+                            targetNow = activeGuidance.targetNowGrams,
+                            total = brew.recipe?.finalTargetGrams ?: activeGuidance.targetEndGrams,
+                            marks = pourGuides,
+                            accent = paceColor,
+                            height = 16.dp,
                         )
                     }
+                } else {
+                    null
+                }
+            val readout: @Composable (Modifier) -> Unit = { cardModifier ->
+                ReadoutCard(
+                    modifier = cardModifier,
+                    weightGrams = brew.weightGrams,
+                    doseGrams = brew.doseGrams,
+                    flowRate = brew.flowRate,
+                    elapsedMs = brew.elapsedMs,
+                    targetGrams = brew.guidance?.targetEndGrams?.takeIf { brewing },
+                    remainingGrams = brew.guidance
+                        ?.takeIf { brewing && it.stepPhase == StepPhase.POURING }
+                        ?.remainingGrams,
+                    unitLabel = stringResource(R.string.unit_gram),
+                    weightMode = showLiveWeight,
+                    compact = compact,
+                    gauge = gauge,
+                    onDoseClick = editDose,
+                )
+            }
+
+            // The cards are the same, laid out differently: in portrait in a column, sideways in two
+            // columns, because there is no height there and the width is going spare.
+            val recipeTile: @Composable () -> Unit = {
+                if (brew.recording) {
+                    RecordingCard(
+                        pours = brew.recordedPours,
+                        onCancel = viewModel::cancelRecording,
+                    )
+                } else {
+                    RecipeSummaryCard(
+                        recipe = brew.recipe,
+                        actualDose = brew.doseGrams,
+                        onDoseClick = editDose,
+                        keepWater = settings.keepRecipeWater,
+                        onKeepWater = if (finished) null else viewModel::toggleKeepRecipeWater,
+                        scaled = brew.recipeScaled,
+                        expanded = recipeExpanded,
+                        onToggleExpanded = { recipeExpanded = !recipeExpanded },
+                        onPick = { showRecipePicker = true },
+                        onFortySix = { showFortySix = true },
+                        onRecord = viewModel::startRecording,
+                        onClear = { viewModel.selectRecipe(null) },
+                        onEdit = onEditRecipe,
+                    )
                 }
             }
-            return@Scaffold
-        }
+            val guidanceCard: @Composable (Modifier) -> Unit = { cardModifier ->
+                brew.guidance?.let { guidance ->
+                    GuidanceCard(
+                        modifier = cardModifier,
+                        guidance = guidance,
+                        currentGrams = brew.weightGrams,
+                        recipe = brew.recipe,
+                        phase = brew.phase,
+                        measuring = scale.isConnected && !brew.recipeChart,
+                        compact = compact,
+                    )
+                }
+            }
+            val hasCharts = brew.weightSeries.size > 1 && (brew.recipeChart || brew.weightSeries.any { it != 0f })
+            // The axis is stretched to the target of the next step, otherwise its line would end up
+            // beyond the top edge of the chart.
+            val chartFocusMax = brew.guidance?.let { g ->
+                g.nextStep?.targetWaterGrams ?: g.targetEndGrams
+            }
+            val chartSource: @Composable () -> Unit = {
+                if (brew.recipeChart) {
+                    Text(stringResource(R.string.brew_recipe_chart), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            val charts: @Composable () -> Unit = {
+                chartSource()
+                ChartsCard(
+                    weights = brew.weightSeries,
+                    flows = brew.flowSeries,
+                    guides = pourGuides,
+                    focusMax = chartFocusMax,
+                    targetFlowRate = brew.guidance?.targetFlowRate,
+                    flowAvg = brew.flowRateAvg,
+                    availableHeight = if (finished) Dp.Infinity else chartSpace,
+                )
+            }
 
-        Column(Modifier.fillMaxWidth()) {
-            if (brewing) {
-                Box(
-                    Modifier.padding(
+            val takePhoto: @Composable () -> Unit = {
+                FilledTonalButton(
+                    onClick = {
+                        viewModel.openFinishedPhoto(onOpenFinishedPhoto) {
+                            scope.launch { snackbarHostState.showSnackbar(openPhotoError) }
+                        }
+                    },
+                    enabled = !openingPhoto,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Rounded.PhotoCamera, contentDescription = null)
+                    Spacer(Modifier.size(8.dp))
+                    Text(stringResource(R.string.brew_take_photo))
+                }
+            }
+            val historyLink: @Composable () -> Unit = {
+                TextButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.refresh_brew_open_history))
+                }
+            }
+            if (finished && !classic) {
+                LazyColumn(
+                    Modifier.fillMaxSize().padding(padding),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item { FinishedSummary(brew) }
+                    item { takePhoto() }
+                    if (hasCharts) item { charts() }
+                    item { historyLink() }
+                }
+                return@BoxWithConstraints
+            }
+
+            if (wide) {
+                // The scrolling is shared: the columns move together, otherwise the rows in them drift
+                // apart and checking one against the other by eye becomes impossible.
+                val guidance = brew.guidance
+                val split = guidance != null
+                val side = if (split) 16.dp else listSidePadding()
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            start = side,
+                            end = side,
+                            top = padding.calculateTopPadding() + 8.dp,
+                            bottom = padding.calculateBottomPadding() + 24.dp,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    // The recipe goes on top across the full width: it is one for both columns.
+                    if (finished) takePhoto()
+                    if (!brewing) recipeTile()
+
+                    if (!split) {
+                        readout(Modifier)
+                        if (hasCharts) charts()
+                        if (finished) historyLink()
+                        return@Column
+                    }
+
+                    // Адаптивные показания используют BoxWithConstraints; их нельзя измерять
+                    // через intrinsic height. Обе карточки получают ширину и свою высоту.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        readout(Modifier.weight(1f))
+                        guidanceCard(Modifier.weight(1f))
+                    }
+
+                    if (hasCharts) {
+                        chartSource()
+                        Row(
+                            modifier = Modifier.height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            WeightChartCard(
+                                weights = brew.weightSeries,
+                                guides = pourGuides,
+                                focusMax = chartFocusMax,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                            FlowChartCard(
+                                flows = brew.flowSeries,
+                                targetFlowRate = brew.guidance?.targetFlowRate,
+                                flowAvg = brew.flowRateAvg,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
+                    }
+                    if (finished) historyLink()
+                }
+                return@BoxWithConstraints
+            }
+
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                if (brewing) {
+                    Box(
+                        Modifier.padding(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 8.dp,
+                            bottom = cardSpacing,
+                        )
+                    ) { readout(Modifier) }
+                }
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentPadding = PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
-                        top = padding.calculateTopPadding() + 8.dp,
-                        bottom = 12.dp,
-                    )
-                ) { readout(Modifier) }
-            }
-
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = if (brewing) 0.dp else padding.calculateTopPadding() + 8.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (!brewing) {
-                    item { recipeTile() }
-                    item { readout(Modifier) }
+                        top = if (brewing) 0.dp else 8.dp,
+                        bottom = if (classic) 24.dp else 16.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(cardSpacing),
+                ) {
+                    if (finished) item { takePhoto() }
+                    if (!brewing) {
+                        item { recipeTile() }
+                        item { readout(Modifier) }
+                    }
+                    if (brew.guidance != null) item { guidanceCard(Modifier) }
+                    if (hasCharts) item { charts() }
+                    if (finished) item { historyLink() }
                 }
-                if (brew.guidance != null) item { guidanceCard(Modifier) }
-                if (hasCharts) item { charts() }
             }
         }
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text(stringResource(R.string.refresh_brew_reset_title)) },
+            text = { Text(stringResource(R.string.refresh_brew_reset_message)) },
+            confirmButton = { TextButton(onClick = { confirmReset = false; viewModel.reset() }) {
+                Text(stringResource(R.string.action_reset), color = MaterialTheme.colorScheme.error)
+            } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) {
+                Text(stringResource(R.string.action_cancel))
+            } },
+        )
     }
 
     if (showRecipePicker) {
@@ -530,7 +611,7 @@ fun BrewScreen(
             onDismissRequest = { showRecipePicker = false },
             sheetState = sheetState,
         ) {
-            RecipePickerContent(
+            BrewRecipePicker(
                 recipes = recipes,
                 onSelect = {
                     viewModel.selectRecipe(it)
@@ -603,7 +684,7 @@ fun BrewScreen(
 
     if (showDoseDialog) {
         DoseDialog(
-            initial = brew.doseGrams,
+            initial = brew.doseGrams.takeIf { it > 0f } ?: brew.recipe?.doseGrams ?: 0f,
             onConfirm = {
                 viewModel.setDose(it)
                 showDoseDialog = false
@@ -620,43 +701,34 @@ fun BrewScreen(
  */
 @Composable
 private fun CooldownAction(states: StateFlow<CooldownState>, onClick: () -> Unit) {
-    // The countdown is read here rather than in the screen area: it ticks five times a second, and
-    // the brew screen has no business redrawing for the company.
     val state by states.collectAsStateWithLifecycle()
-    val title = stringResource(R.string.cooldown_title)
-    if (!state.running) {
-        IconButton(onClick = onClick, modifier = Modifier.narrowAction()) {
-            Icon(Icons.Rounded.Schedule, contentDescription = title)
+    if (AppTheme.isClassic && state.running) {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(horizontal = 2.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Icon(Icons.Rounded.Schedule, stringResource(R.string.cooldown_title), Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(formatClock(state.remainingSeconds), style = MaterialTheme.typography.labelLarge)
+            }
         }
         return
     }
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.padding(horizontal = 2.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 8.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Schedule,
-                contentDescription = title,
-                modifier = Modifier.size(COOLDOWN_ICON),
-            )
-            Spacer(Modifier.size(4.dp))
-            Text(
-                text = formatClock(state.remainingSeconds),
-                style = MaterialTheme.typography.labelLarge,
-            )
+    IconButton(onClick = onClick, modifier = Modifier.narrowAction()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Rounded.Schedule, stringResource(R.string.cooldown_title),
+                Modifier.size(if (AppTheme.isClassic) 24.dp else 20.dp))
+            if (state.running) Text(formatClock(state.remainingSeconds), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
-
-/** The icon next to the countdown is smaller than usual: it is a label here, not a button. */
-private val COOLDOWN_ICON = 16.dp
 
 @Composable
 private fun ConnectionAction(
@@ -690,25 +762,28 @@ private fun ConnectionAction(
         label = "bluetoothAlpha",
     )
 
+    val classic = AppTheme.isClassic
+    val bluetoothIcon: @Composable () -> Unit = {
+        Icon(
+            imageVector = icon,
+            contentDescription = stringResource(if (connected) R.string.brew_scale_connected else R.string.action_connect),
+            tint = if (connected) AppTheme.accents.onTrack else AppTheme.accents.alarm,
+            modifier = Modifier.size(if (classic) 24.dp else 22.dp).then(if (alarming) Modifier.alpha(alpha) else Modifier),
+        )
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (connected && battery != null) {
-            Text(
-                text = "$battery%",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (classic && connected && battery != null) {
+            Text("$battery%", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = onClick, modifier = Modifier.narrowAction()) {
-            Icon(
-                imageVector = icon,
-                contentDescription = stringResource(R.string.action_connect),
-                tint = when {
-                    connected -> AppTheme.accents.onTrack
-                    alarming -> AppTheme.accents.alarm
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = if (alarming) Modifier.alpha(alpha) else Modifier,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                bluetoothIcon()
+                if (!classic && connected && battery != null) {
+                    Text("$battery%", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }
@@ -722,11 +797,13 @@ private val TileButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.d
 @Composable
 private fun RecipeSummaryCard(
     recipe: Recipe?,
-    scaled: Boolean,
+    actualDose: Float,
+    onDoseClick: (() -> Unit)?,
     keepWater: Boolean,
+    onKeepWater: (() -> Unit)?,
+    scaled: Boolean,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
-    onKeepWater: () -> Unit,
     onPick: () -> Unit,
     onFortySix: () -> Unit,
     onRecord: () -> Unit,
@@ -789,6 +866,7 @@ private fun RecipeSummaryCard(
             return@Card
         }
 
+        val dose = actualDose.takeIf { it > 0f } ?: recipe.doseGrams
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -813,7 +891,8 @@ private fun RecipeSummaryCard(
             ) {
                 StatTile(
                     label = stringResource(R.string.recipe_dose),
-                    value = formatGrams(recipe.doseGrams),
+                    value = formatGrams(dose),
+                    onClick = onDoseClick,
                     modifier = Modifier.weight(1f),
                 )
                 StatTile(
@@ -823,7 +902,7 @@ private fun RecipeSummaryCard(
                 )
                 StatTile(
                     label = stringResource(R.string.recipe_ratio),
-                    value = formatRatio(recipe.doseGrams, recipe.waterGrams),
+                    value = formatRatio(dose, recipe.waterGrams),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -934,24 +1013,22 @@ private fun RecipeSummaryCard(
                     )
                 }
             }
-            // Sometimes more coffee is ground on purpose, for a denser cup: the water volume should
-            // then stay as the recipe wrote it rather than follow the dose.
             FilterChip(
                 selected = keepWater,
-                onClick = onKeepWater,
+                onClick = { onKeepWater?.invoke() },
+                enabled = onKeepWater != null,
                 label = { Text(stringResource(R.string.brew_fixed_water)) },
                 leadingIcon = if (keepWater) {
-                    { Icon(Icons.Rounded.Check, contentDescription = null) }
-                } else {
-                    null
-                },
-                modifier = if (recipe.steps.isEmpty()) Modifier.padding(top = 8.dp) else Modifier,
+                    { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                } else null,
             )
             Text(
-                text = stringResource(R.string.brew_fixed_water_hint),
+                text = stringResource(
+                    if (keepWater) R.string.brew_water_fixed_value else R.string.brew_water_scaled_value,
+                    formatGrams(recipe.waterGrams, 0),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
             )
             Row(
                 modifier = Modifier
@@ -1034,6 +1111,23 @@ private fun RecipeFact(label: String, value: String, modifier: Modifier = Modifi
     }
 }
 
+@Composable
+private fun readoutStyle(compact: Boolean) = when {
+    AppTheme.isClassic -> if (compact) ClassicCompactReadoutStyle else ClassicWeightReadoutStyle
+    compact -> CompactReadoutStyle
+    else -> WeightReadoutStyle
+}
+
+@Composable
+private fun metricStyle() = if (AppTheme.isClassic) ClassicMetricValueStyle else MetricValueStyle
+
+@Composable
+private fun readoutPadding(compact: Boolean) = when {
+    !compact -> 16.dp
+    AppTheme.isClassic -> 14.dp
+    else -> 10.dp
+}
+
 /**
  * The readings. With a scale the main figure is the weight: the pour is led by it. Without a scale
  * the weight is always zero, and the time takes its place: brewing to a recipe is above all a
@@ -1055,9 +1149,8 @@ private fun ReadoutCard(
     compact: Boolean = false,
     /** The pour gauge. In the compact mode it lives here rather than in the guidance card. */
     gauge: (@Composable () -> Unit)? = null,
-    onDoseClick: () -> Unit,
+    onDoseClick: (() -> Unit)?,
 ) {
-    // Without a scale the card is about time alone, and there are no charts to make room for.
     if (!weightMode) {
         TimerReadoutCard(
             modifier = modifier,
@@ -1065,96 +1158,115 @@ private fun ReadoutCard(
             doseGrams = doseGrams,
             targetGrams = targetGrams,
             unitLabel = unitLabel,
+            compact = compact && AppTheme.isClassic,
             onDoseClick = onDoseClick,
         )
         return
     }
 
-    val readoutStyle = if (compact) CompactReadoutStyle else WeightReadoutStyle
+    val readoutStyle = readoutStyle(compact)
 
     Card(modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(if (compact) 14.dp else 16.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.readout_weight),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        // The figure is squeezed rather than wrapped: with a system font at one and
-                        // a half times, "1000.0" would otherwise break the card.
-                        BasicText(
-                            text = formatGrams(weightGrams),
-                            style = readoutStyle.copy(
-                                color = MaterialTheme.colorScheme.onSurface,
-                            ),
-                            maxLines = 1,
-                            autoSize = TextAutoSize.StepBased(
-                                minFontSize = WeightReadoutMinSize,
-                                maxFontSize = readoutStyle.fontSize,
-                            ),
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
+        Column(Modifier.padding(readoutPadding(compact))) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val fontScale = LocalDensity.current.fontScale
+                val stacked = maxWidth / fontScale < 300.dp || fontScale > 1.25f
+                val primary: @Composable (Modifier) -> Unit = { primaryModifier ->
+                    Column(primaryModifier) {
                         Text(
-                            text = unitLabel,
-                            style = MaterialTheme.typography.titleMedium,
+                            text = stringResource(R.string.readout_weight),
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = if (compact) 8.dp else 12.dp),
                         )
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            // The figure is squeezed rather than wrapped: with a system font at one and
+                            // a half times, "1000.0" would otherwise break the card.
+                            BasicText(
+                                text = formatGrams(weightGrams),
+                                style = readoutStyle.copy(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                ),
+                                maxLines = 1,
+                                autoSize = TextAutoSize.StepBased(
+                                    minFontSize = WeightReadoutMinSize,
+                                    maxFontSize = readoutStyle.fontSize,
+                                ),
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            Text(
+                                text = unitLabel,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = if (compact) 8.dp else 12.dp),
+                            )
+                        }
                     }
                 }
                 // Label and figure on one line: the column then stands no taller than the weight
                 // beside it, and the card loses the empty half it used to keep over the label. What
                 // is left to pour is not repeated here — the gauge below and the guidance card say it.
-                if (compact) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        if (targetGrams != null) {
+                val secondary: @Composable () -> Unit = {
+                    if (compact && !stacked) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            if (targetGrams != null) {
+                                CompactMetric(
+                                    label = stringResource(R.string.readout_target),
+                                    value = "${formatGrams(targetGrams, 0)}$unitLabel",
+                                    valueColor = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             CompactMetric(
-                                label = stringResource(R.string.readout_target),
-                                value = "${formatGrams(targetGrams, 0)}$unitLabel",
-                                valueColor = MaterialTheme.colorScheme.primary,
+                                label = stringResource(R.string.readout_time),
+                                value = formatTimerWithTenths(elapsedMs),
                             )
                         }
-                        CompactMetric(
-                            label = stringResource(R.string.readout_time),
-                            value = formatTimerWithTenths(elapsedMs),
-                        )
-                    }
-                    return@Row
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    // The step target stands next to the current weight: the eye must not jump
-                    // across the screen to see how much is left to pour.
-                    if (targetGrams != null) {
-                        Text(
-                            text = stringResource(R.string.readout_target),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = "${formatGrams(targetGrams, 0)}$unitLabel",
-                            style = MetricValueStyle,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        if (remainingGrams != null) {
+                    } else {
+                        Column(horizontalAlignment = if (stacked) Alignment.Start else Alignment.End) {
+                            // The step target stands next to the current weight: the eye must not jump
+                            // across the screen to see how much is left to pour.
+                            if (targetGrams != null) {
+                                Text(
+                                    text = stringResource(R.string.readout_target),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = "${formatGrams(targetGrams, 0)}$unitLabel",
+                                    style = metricStyle(),
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                if (remainingGrams != null) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.readout_remaining,
+                                            formatGrams(remainingGrams, 0),
+                                        ),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Spacer(Modifier.size(if (compact) 6.dp else 10.dp))
+                            }
                             Text(
-                                text = stringResource(
-                                    R.string.readout_remaining,
-                                    formatGrams(remainingGrams, 0),
-                                ),
+                                text = stringResource(R.string.readout_time),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            Text(text = formatTimerWithTenths(elapsedMs), style = metricStyle())
                         }
-                        Spacer(Modifier.size(if (compact) 6.dp else 10.dp))
                     }
-                    Text(
-                        text = stringResource(R.string.readout_time),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(text = formatTimerWithTenths(elapsedMs), style = MetricValueStyle)
+                }
+                // Крупный шрифт не должен отдавать место основного веса правой колонке.
+                if (stacked) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        primary(Modifier.fillMaxWidth())
+                        secondary()
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        primary(Modifier.weight(1f))
+                        secondary()
+                    }
                 }
             }
             if (compact) {
@@ -1213,7 +1325,7 @@ private fun CompactMetric(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(end = 6.dp, bottom = 4.dp),
         )
-        Text(text = value, style = MetricValueStyle, color = valueColor)
+        Text(text = value, style = metricStyle(), color = valueColor)
     }
 }
 
@@ -1227,7 +1339,7 @@ private fun CompactStats(
     doseGrams: Float,
     flowRate: Float,
     weightGrams: Float,
-    onDoseClick: () -> Unit,
+    onDoseClick: (() -> Unit)?,
 ) {
     val gram = stringResource(R.string.unit_gram)
     val text = buildString {
@@ -1250,7 +1362,7 @@ private fun CompactStats(
         modifier = Modifier
             .offset(x = -6.dp)
             .clip(MaterialTheme.shapes.small)
-            .clickable(onClick = onDoseClick)
+            .then(if (onDoseClick == null) Modifier else Modifier.clickable(onClick = onDoseClick))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }
@@ -1263,54 +1375,85 @@ private fun TimerReadoutCard(
     doseGrams: Float,
     targetGrams: Float?,
     unitLabel: String,
-    onDoseClick: () -> Unit,
+    compact: Boolean,
+    onDoseClick: (() -> Unit)?,
 ) {
+    val timerStyle = readoutStyle(compact)
     Card(modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.readout_time),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    BasicText(
-                        text = formatTimerWithTenths(elapsedMs),
-                        style = WeightReadoutStyle.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = WeightReadoutMinSize,
-                            maxFontSize = WeightReadoutStyle.fontSize,
-                        ),
-                    )
-                }
-                if (targetGrams != null) {
-                    Column(horizontalAlignment = Alignment.End) {
+        Column(Modifier.padding(readoutPadding(compact))) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val fontScale = LocalDensity.current.fontScale
+                val stacked = maxWidth / fontScale < 300.dp || fontScale > 1.25f
+                val primary: @Composable (Modifier) -> Unit = { primaryModifier ->
+                    Column(primaryModifier) {
                         Text(
-                            text = stringResource(R.string.readout_target),
+                            text = stringResource(R.string.readout_time),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
-                            text = "${formatGrams(targetGrams, 0)}$unitLabel",
-                            style = MetricValueStyle,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(bottom = 8.dp),
+                        BasicText(
+                            text = formatTimerWithTenths(elapsedMs),
+                            style = timerStyle.copy(
+                                color = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = WeightReadoutMinSize,
+                                maxFontSize = timerStyle.fontSize,
+                            ),
                         )
                     }
                 }
+                val secondary: @Composable () -> Unit = {
+                    if (targetGrams != null) {
+                        Column(horizontalAlignment = if (stacked) Alignment.Start else Alignment.End) {
+                            Text(
+                                text = stringResource(R.string.readout_target),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = "${formatGrams(targetGrams, 0)}$unitLabel",
+                                style = metricStyle(),
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            )
+                        }
+                    }
+                }
+                if (stacked) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        primary(Modifier.fillMaxWidth())
+                        secondary()
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        primary(Modifier.weight(1f))
+                        secondary()
+                    }
+                }
             }
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
             // The dose is entered by hand: it is measured with kitchen scales or a scoop, and the
             // app needs it to recalculate the recipe for it.
-            StatTile(
-                label = stringResource(R.string.readout_dose),
-                value = formatGrams(doseGrams),
-                unit = stringResource(R.string.unit_gram),
-                onClick = onDoseClick,
-            )
+            if (compact) {
+                Text(
+                    text = stringResource(R.string.refresh_brew_set_dose, formatGrams(doseGrams)),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .then(if (onDoseClick == null) Modifier else Modifier.clickable(onClick = onDoseClick))
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                )
+            } else {
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                StatTile(
+                    label = stringResource(R.string.readout_dose),
+                    value = formatGrams(doseGrams),
+                    unit = stringResource(R.string.unit_gram),
+                    onClick = onDoseClick,
+                )
+            }
         }
     }
 }
@@ -1355,7 +1498,7 @@ private fun GuidanceCard(
             containerColor = if (running) container else MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
-        Column(Modifier.padding(if (compact) 14.dp else 16.dp)) {
+        Column(Modifier.padding(readoutPadding(compact))) {
             if (!compact) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // The circle is the same as in the list of steps: it is one and the same step,
@@ -1402,7 +1545,11 @@ private fun GuidanceCard(
                 StepRing(
                     progress = guidance.stepProgress,
                     accent = paceColor,
-                    diameter = if (compact) 88.dp else 116.dp,
+                    diameter = when {
+                        !compact -> 116.dp
+                        AppTheme.isClassic -> 88.dp
+                        else -> 72.dp
+                    },
                     centerText = "${guidance.secondsLeftInStep}",
                     markerFraction = guidance.pourEndFraction.takeIf { it > 0f },
                     fillFraction = if (started) guidance.pourFill(currentGrams, measuring) else 0f,
@@ -1519,6 +1666,12 @@ private fun GuidanceCard(
                 }
             }
 
+            guidance.step.note?.takeIf { it.isNotBlank() }?.let { note ->
+                Text(note, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp))
+            }
+
             // The scale shows what is poured against the plan — without a scale what is poured is
             // unknown, and the bar would stand at zero forever, portraying a hopeless lag. In the
             // compact mode the gauge stands by the readings instead.
@@ -1631,11 +1784,12 @@ private fun ChartsCard(
     focusMax: Float?,
     targetFlowRate: Float?,
     flowAvg: Float,
+    availableHeight: Dp,
 ) {
     // On a short screen the two charts do not fit at full height, and the flow rate runs off the
     // bottom edge. We measure how much height there is at all and squeeze to it.
-    BoxWithConstraints {
-        val (weightHeight, flowHeight) = chartHeights(maxHeight)
+    Box {
+        val (weightHeight, flowHeight) = chartHeights(availableHeight)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 WeightChart(
@@ -1766,167 +1920,140 @@ private fun FlowChart(
 private fun BrewControls(
     phase: BrewPhase,
     connected: Boolean,
-    /** The scale is connected: without it half the buttons here are of no use. */
-    weightMode: Boolean,
+    useScale: Boolean,
     autoStart: Boolean,
     onToggleAutoStart: () -> Unit,
     onTare: () -> Unit,
     onDose: () -> Unit,
     onToggleTimer: () -> Unit,
     onFinish: () -> Unit,
+    onReset: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        // The tare and the dosing are needed before the start: to weigh the coffee and zero the
-        // scale. After that they only take up room — with the beginning of the pour the row goes
-        // away. Without a scale it is not there at all: this is not "unavailable for now" but not
-        // about this person.
-        if (weightMode && phase == BrewPhase.IDLE) {
+    val preparing = phase == BrewPhase.IDLE
+    val active = phase == BrewPhase.RUNNING || phase == BrewPhase.PAUSED
+    val classic = AppTheme.isClassic
+    val buttonHeight = if (classic) 52.dp else 48.dp
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (classic) 12.dp else 6.dp),
+        verticalArrangement = Arrangement.spacedBy(if (classic) 8.dp else 4.dp)) {
+        if (preparing && useScale && (connected || !classic)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onTare,
-                    enabled = connected,
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.action_tare)) }
-                OutlinedButton(
-                    onClick = onDose,
-                    enabled = connected,
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.action_dose)) }
+                OutlinedButton(onClick = onTare, enabled = connected, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.action_tare))
+                }
+                OutlinedButton(onClick = onDose, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.action_dose))
+                }
             }
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        val start: @Composable (Modifier) -> Unit = { buttonModifier ->
             Button(
-                onClick = onToggleTimer,
-                enabled = phase != BrewPhase.FINISHED,
-                modifier = Modifier
-                    .weight(2f)
-                    .height(52.dp),
+                onClick = if (phase == BrewPhase.FINISHED) onReset else onToggleTimer,
+                modifier = buttonModifier.heightIn(min = buttonHeight),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
-                Icon(
-                    imageVector = if (phase == BrewPhase.RUNNING) {
-                        Icons.Rounded.Pause
-                    } else {
-                        Icons.Rounded.PlayArrow
-                    },
-                    contentDescription = null,
-                )
-                Spacer(Modifier.size(8.dp))
-                Text(
-                    stringResource(
-                        when (phase) {
-                            BrewPhase.RUNNING -> R.string.action_pause
-                            BrewPhase.PAUSED -> R.string.action_resume
-                            else -> R.string.action_start
-                        }
-                    )
-                )
+                Icon(when (phase) {
+                    BrewPhase.RUNNING -> Icons.Rounded.Pause
+                    BrewPhase.FINISHED -> Icons.Rounded.RestartAlt
+                    else -> Icons.Rounded.PlayArrow
+                }, null, Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(when (phase) {
+                    BrewPhase.RUNNING -> R.string.action_pause
+                    BrewPhase.PAUSED -> R.string.action_resume
+                    BrewPhase.FINISHED -> R.string.refresh_brew_again
+                    else -> R.string.action_start
+                }))
             }
-            // The switch is only needed before the start, after that "Finish" takes its place.
-            // Auto-start catches water appearing on the scale — without one there is nothing to catch.
-            if (phase == BrewPhase.IDLE && weightMode) {
+        }
+        val showAutoStart = preparing && useScale && connected
+        val secondary: @Composable (Modifier) -> Unit = { buttonModifier ->
+            if (showAutoStart) {
+                val armedState = stringResource(if (autoStart) R.string.brew_auto_start_on else R.string.brew_auto_start_off)
                 FilterChip(
                     selected = autoStart,
                     onClick = onToggleAutoStart,
-                    label = { Text(stringResource(R.string.action_auto_start)) },
-                    leadingIcon = if (autoStart) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null) }
-                    } else {
-                        null
+                    label = {
+                        Text(stringResource(R.string.brew_auto_start_label), style = MaterialTheme.typography.labelMedium)
                     },
+                    leadingIcon = {
+                        Icon(if (autoStart) Icons.Rounded.Check else Icons.Rounded.WarningAmber, null,
+                            Modifier.size(16.dp), tint = if (autoStart) AppTheme.accents.onTrack else AppTheme.accents.alarm)
+                    },
+                    modifier = buttonModifier.semantics { stateDescription = armedState },
                 )
-            }
-            AnimatedVisibility(visible = phase == BrewPhase.RUNNING || phase == BrewPhase.PAUSED) {
-                FilledTonalButton(
-                    onClick = onFinish,
-                    modifier = Modifier.height(52.dp),
-                ) {
-                    Icon(Icons.Rounded.Stop, contentDescription = null)
-                    Spacer(Modifier.size(8.dp))
+            } else if (active) {
+                FilledTonalButton(onClick = onFinish, modifier = buttonModifier.heightIn(min = buttonHeight)) {
+                    Icon(Icons.Rounded.Stop, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.action_finish))
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun RecipePickerContent(
-    recipes: List<Recipe>,
-    onSelect: (Recipe) -> Unit,
-) {
-    Column(Modifier.padding(bottom = 24.dp)) {
-        Text(
-            text = stringResource(R.string.brew_pick_recipe),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-        LazyColumn {
-            items(recipes, key = { it.id }) { recipe ->
-                ListItem(
-                    headlineContent = { Text(recipe.name) },
-                    supportingContent = {
-                        Text(
-                            stringResource(
-                                R.string.recipe_summary,
-                                formatGrams(recipe.doseGrams),
-                                formatGrams(recipe.waterGrams, 0),
-                                formatRatio(recipe.doseGrams, recipe.waterGrams),
-                            )
-                        )
-                    },
-                    trailingContent = {
-                        AssistChip(
-                            onClick = { onSelect(recipe) },
-                            label = { Text(stringResource(R.string.action_choose)) },
-                            colors = AssistChipDefaults.assistChipColors(),
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        if (LocalDensity.current.fontScale > 1.3f) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                start(Modifier.fillMaxWidth())
+                secondary(if (active) Modifier.fillMaxWidth() else Modifier)
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                start(Modifier.weight(1f))
+                secondary(if (active && !classic) Modifier.weight(1f) else Modifier)
             }
         }
     }
 }
 
 @Composable
-private fun DoseDialog(
-    initial: Float,
-    onConfirm: (Float) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var text by remember { mutableStateOf(if (initial > 0f) formatGrams(initial) else "") }
+private fun FinishedSummary(brew: BrewState) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(brew.recipe?.name ?: stringResource(R.string.refresh_brew_done),
+                style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile(label = stringResource(R.string.readout_time), value = formatClock(brew.elapsedSec),
+                    modifier = Modifier.weight(1f))
+                if (brew.recipeChart || brew.weightSeries.any { it != 0f }) {
+                    StatTile(label = stringResource(if (brew.recipeChart) R.string.brew_planned_water else R.string.readout_weight), value = formatGrams(brew.weightGrams, 0),
+                        unit = stringResource(R.string.unit_gram), modifier = Modifier.weight(1f))
+                }
+                StatTile(label = stringResource(R.string.readout_dose), value = formatGrams(brew.doseGrams),
+                    unit = stringResource(R.string.unit_gram), modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DoseDialog(initial: Float, onConfirm: (Float) -> Unit, onDismiss: () -> Unit) {
+    var input by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        val text = if (initial > 0f) formatGrams(initial) else ""
+        mutableStateOf(TextFieldValue(text, selection = TextRange(0, text.length)))
+    }
+    val value = input.text.replace(',', '.').toFloatOrNull()?.takeIf { it > 0f && it <= 1000f }
+    val focusRequester = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dose_dialog_title)) },
         text = {
             OutlinedTextField(
-                value = text,
-                onValueChange = { text = it.replace(',', '.') },
+                value = input,
+                onValueChange = { input = it },
+                modifier = Modifier.focusRequester(focusRequester),
                 singleLine = true,
                 label = { Text(stringResource(R.string.unit_gram)) },
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal
-                ),
+                isError = input.text.isNotBlank() && value == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { value?.let(onConfirm) }),
+                shape = RoundedCornerShape(12.dp),
             )
+            LaunchedEffect(Unit) { focusRequester.requestFocus() }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text.toFloatOrNull() ?: 0f) }) {
-                Icon(Icons.Rounded.Check, null)
-                Spacer(Modifier.size(6.dp))
+            TextButton(enabled = value != null, onClick = { value?.let(onConfirm) }) {
                 Text(stringResource(R.string.action_ok))
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 

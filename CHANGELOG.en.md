@@ -5,6 +5,23 @@ the numbering is [semantic](https://semver.org/).
 
 *[По-русски](CHANGELOG.md)*
 
+## [2.0] — 2026-12-03
+
+### Added
+
+- Choose a new, classic or compact classic interface in Settings.
+- The “Author’s recipes” collection includes 12 recipes for specific coffees. Editing one saves a personal copy.
+- Rate a brew from 1 to 5 stars and add a photo at the finish or later from history. Choose a square crop or keep the original proportions when taking a photo.
+- Share a captioned photo, charts or a photo with charts. All three use the app palette and remember the selected light or dark appearance.
+- When brewing a recipe without connected scales, history and shared charts can show the planned pour curve and identify it as recipe-based.
+- Select an audio channel for brew cues in Settings. Alarm is the default.
+
+### Changed and fixed
+
+- Enter a dose manually and keep it when changing recipes. Switching recipes preserves the scale reading. Auto-start follows the new recipe and respects a manual selection.
+- With automatic connection enabled, Pourista repeats the search while the app is open. After reconnection it accepts the first fresh weight even if the value is unchanged.
+- Brew records and notes are saved together. Paused guidance, step transitions and history search have been improved.
+
 ## [1.9.8] — 2026-10-02
 
 ### Changed
@@ -456,6 +473,7 @@ The first release.
   dynamic colours. The built-in recipes are translated together with the app
   language.
 
+[2.0]: https://github.com/DrSkyFly/Pourista/releases/tag/v2.0
 [1.2.0]: https://github.com/DrSkyFly/Pourista/releases/tag/v1.2.0
 [1.1.0]: https://github.com/DrSkyFly/Pourista/releases/tag/v1.1.0
 [1.0.0]: https://github.com/DrSkyFly/Pourista/releases/tag/v1.0.0

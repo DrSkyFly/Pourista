@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Foto der Brühung</string>
+    <string name="brew_photo_error">Das Foto konnte nicht aufgenommen oder gespeichert werden.</string>
+    <string name="brew_photo_open_error">Die Brühung konnte für die Aufnahme nicht geöffnet werden.</string>
+    <string name="brew_share_photo_caption">Foto mit Beschriftung</string>
+    <string name="brew_share_charts_only">Nur Diagramme</string>
+    <string name="brew_share_photo_charts">Foto mit Diagrammen</string>
+    <string name="brew_share_no_photo">Zu dieser Brühung gibt es kein Foto.</string>
+    <string name="brew_share_no_charts">Zu dieser Brühung gibt es keine Diagramme.</string>
+    <string name="brew_share_error">Das Bild konnte nicht zum Teilen vorbereitet werden.</string>
+    <string name="brew_rating">Bewertung</string>
+    <string name="brew_rating_stars">Bewertung: %1$d von 5</string>
+    <string name="brew_clear_rating">Bewertung entfernen</string>
+</resources>

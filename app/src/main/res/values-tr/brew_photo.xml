@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Demleme fotoğrafı</string>
+    <string name="brew_photo_error">Fotoğraf çekilemedi veya kaydedilemedi</string>
+    <string name="brew_photo_open_error">Fotoğraf çekmek için demleme kaydı açılamadı</string>
+    <string name="brew_share_photo_caption">Açıklamalı fotoğraf</string>
+    <string name="brew_share_charts_only">Yalnızca grafikler</string>
+    <string name="brew_share_photo_charts">Fotoğraf ve grafikler</string>
+    <string name="brew_share_no_photo">Bu demlemenin fotoğrafı yok</string>
+    <string name="brew_share_no_charts">Bu demlemenin grafiği yok</string>
+    <string name="brew_share_error">Görsel paylaşıma hazırlanamadı</string>
+    <string name="brew_rating">Puan</string>
+    <string name="brew_rating_stars">5 üzerinden %1$d</string>
+    <string name="brew_clear_rating">Puanı kaldır</string>
+</resources>

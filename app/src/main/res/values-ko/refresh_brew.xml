@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">추출 준비</string>
+    <string name="refresh_brew_in_progress">추출 중</string>
+    <string name="refresh_brew_result">이번 커피</string>
+    <string name="refresh_brew_again">다시 추출</string>
+    <string name="refresh_brew_options">추출 옵션</string>
+    <string name="refresh_brew_plan">물 붓기 계획</string>
+    <string name="refresh_brew_charts">무게와 유속</string>
+    <string name="refresh_brew_reset_title">이번 추출을 버릴까요?</string>
+    <string name="refresh_brew_reset_message">타이머와 측정값이 초기화되고 저울의 영점이 재설정됩니다. 기록에 남기려면 추출을 종료하세요.</string>
+    <string name="refresh_brew_set_dose">원두량: %1$s g</string>
+    <string name="refresh_brew_scale_ready">저울 연결됨</string>
+    <string name="refresh_brew_connect_scale">저울 연결</string>
+    <string name="refresh_brew_choose_heading">어떤 레시피로 내릴까요?</string>
+    <string name="refresh_brew_recipe">레시피</string>
+    <string name="refresh_brew_generator">4:6 레시피 생성기</string>
+    <string name="refresh_brew_readings_paused">실시간 측정값 없음</string>
+    <string name="refresh_brew_remaining">%1$s g 더 붓기</string>
+    <string name="refresh_brew_target_flow">목표 유속: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">준비되면 다시 시작하세요.</string>
+    <string name="refresh_brew_next_pour">%2$d초 후 다음 푸어: +%1$s g</string>
+    <string name="refresh_brew_done">커피를 맛있게 즐기세요.</string>
+    <string name="refresh_brew_taste_hint">조금 식으면 기록에 맛을 남겨 보세요. 다음 추출을 조정할 때 참고할 수 있어요.</string>
+    <string name="refresh_brew_open_history">기록을 열어 메모 추가</string>
+    <string name="refresh_brew_nothing_found">레시피를 찾지 못했습니다. 다른 이름으로 검색해 보세요.</string>
+    <string name="brew_sound_on">안내음 켜짐</string>
+    <string name="brew_sound_off">안내음 꺼짐</string>
+    <string name="brew_scale_connected">저울이 연결되었습니다. 눌러서 연결을 해제하세요.</string>
+    <string name="brew_water_fixed_value">%1$s g · 레시피에 정해진 물의 양</string>
+    <string name="brew_water_scaled_value">%1$s g · 원두량에 맞춘 물의 양</string>
+    <string name="brew_auto_start_label">자동 시작</string>
+    <string name="brew_auto_start_on">자동 시작 대기 중</string>
+    <string name="brew_auto_start_off">자동 시작 꺼짐</string>
+    <string name="brew_recipe_chart">레시피를 바탕으로 계산한 그래프</string>
+    <string name="brew_planned_water">레시피 물의 양</string>
+</resources>

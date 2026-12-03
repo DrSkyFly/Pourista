@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Todas</string>
+    <string name="recipes_author">Recetas de autor</string>
+    <string name="recipes_no_author">No hay recetas de autor disponibles.</string>
+    <string name="refresh_recipes_favorites">Favoritas</string>
+    <string name="refresh_recipes_recent">Recientes</string>
+    <string name="refresh_recipes_brew">Preparar</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Ninguna receta coincide con la búsqueda. Prueba con otro nombre o quita los filtros.</string>
+    <string name="refresh_recipes_no_favorites">Marca una receta con la estrella para tenerla a mano.</string>
+    <string name="refresh_recipes_no_recent">Aquí aparecerán las recetas que elijas para preparar café.</string>
+    <string name="refresh_recipes_show_all">Ver todas las recetas</string>
+    <string name="refresh_recipes_unfavorite">Quitar de favoritas</string>
+    <string name="refresh_recipes_move_up">Subir</string>
+    <string name="refresh_recipes_move_down">Bajar</string>
+    <string name="refresh_recipes_delete_title">¿Eliminar la receta?</string>
+    <string name="refresh_recipes_delete_message">Se eliminará «%1$s» de tus recetas. Las preparaciones guardadas seguirán en el historial.</string>
+    <string name="refresh_recipes_replace_title">Hay una preparación en curso</string>
+    <string name="refresh_recipes_replace_message">Si eliges «%1$s», se descartará la preparación en curso. Se conservarán la dosis introducida y la lectura de la báscula.</string>
+    <string name="refresh_recipes_replace_confirm">Descartar y elegir</string>
+    <string name="refresh_recipes_keep_brewing">Seguir con esta preparación</string>
+</resources>

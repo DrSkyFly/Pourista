@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">音声チャンネル</string>
+    <string name="settings_sound_channel_hint">ヘッドホン使用時などに合図の音が聞こえない場合は、別のチャンネルをお試しください。</string>
+    <string name="settings_sound_channel_alarm">アラーム</string>
+    <string name="settings_sound_channel_media">メディア</string>
+    <string name="settings_sound_channel_notification">通知</string>
+    <string name="settings_sound_channel_ring">着信音</string>
+    <string name="settings_sound_channel_system">システム音</string>
+    <string name="settings_sound_channel_voice_call">通話音声</string>
+    <string name="settings_sound_channel_dtmf">ダイヤル音（DTMF）</string>
+    <string name="settings_sound_channel_accessibility">ユーザー補助</string>
+    <string name="settings_sound_channel_assistant">音声アシスタント</string>
+</resources>

@@ -162,6 +162,7 @@
     <string name="recipe_new">Nouvelle recette</string>
     <string name="recipe_edit_title">Recette</string>
     <string name="recipe_empty">Aucune recette pour l\'instant. Créez la première avec le bouton ci-dessous.</string>
+    <string name="recipe_save_copy">Enregistrer une copie</string>
     <string name="recipe_copy_suffix">(copie)</string>
     <string name="recipe_name">Nom</string>
     <string name="recipe_brewer">Dripper</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Commentaire</string>
 
     <string name="settings_appearance">Apparence</string>
+    <string name="settings_interface">Interface</string>
+    <string name="interface_new">Nouvelle</string>
+    <string name="interface_classic">Classique</string>
+    <string name="interface_classic_compact">Classique compacte</string>
     <string name="settings_language">Langue</string>
     <string name="language_system">Système</string>
     <string name="settings_theme">Thème</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Décompte avant le versement</string>
     <string name="settings_countdown_hint">Trois signaux courts avant le versement suivant</string>
     <string name="settings_scale">Balance</string>
-    <string name="settings_compact">Écran d’infusion compact</string>
-    <string name="settings_compact_hint">Les mesures et les étapes se resserrent pour que les graphiques tiennent sans défilement. Sans balance il n\'y a pas de graphiques et l\'écran reste aéré.</string>
     <string name="settings_auto_finish">Fin automatique</string>
     <string name="settings_auto_finish_hint">Terminer l\'extraction dès que le dripper ou la tasse quitte la balance</string>
     <string name="settings_pace_tolerance">Tolérance du débit</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Signal avant la cible</string>
     <string name="settings_near_target_hint">Combien de grammes avant la cible de l\'étape prévenir. 0 — pile à l\'arrivée</string>
     <string name="scale_question_title">Avez-vous une balance Bluetooth ?</string>
-    <string name="scale_question_text">Avec une balance, l\'app affiche le poids et le débit. Sans balance, il reste un minuteur qui suit la recette. La réponse se change dans les réglages.</string>
+    <string name="scale_question_text">Avec une balance, l\'app affiche le poids et le débit. Sans balance, le minuteur suit la recette et les graphiques montrent le versement prévu. La réponse se change dans les réglages.</string>
     <string name="scale_question_yes">Oui</string>
     <string name="scale_question_no">Non</string>
     <string name="settings_no_scale">Ne pas utiliser de balance</string>
     <string name="settings_no_scale_hint">L\'icône Bluetooth disparaît, aucune balance n\'est recherchée</string>
-    <string name="settings_auto_connect">Se connecter au lancement</string>
+    <string name="settings_auto_connect">Se connecter automatiquement</string>
     <string name="settings_stop_on_disconnect">Arrêter le chrono si la connexion tombe</string>
     <string name="settings_fix_unit">Garder la balance en grammes</string>
     <string name="settings_fix_unit_hint">Recettes et consignes sont en grammes. Si la balance passe aux onces, l\'app la remet en grammes</string>
@@ -313,8 +316,14 @@
     <string name="settings_scale_log">Journal de la balance</string>
     <string name="settings_scale_log_hint">Écrire les échanges avec la balance dans un fichier et l\'envoyer au développeur</string>
     <string name="settings_release_notes">Historique des versions</string>
+    <string name="notes_2_0">• Choisissez parmi trois interfaces : nouvelle, classique et classique compacte. Découvrez les recettes d’auteur.\n• Ajoutez des photos et des évaluations à vos extractions. Partagez photos et courbes avec un thème clair ou sombre.\n• Saisissez la dose à la main. Sans balance, la courbe suit le plan de la recette.\n• La balance se connecte automatiquement. Vous pouvez choisir le canal audio des signaux sonores.</string>
     <string name="notes_1_9_8">• En mode compact, le titre de l\'étape dit quoi faire, et le poids à tenir passe à la ligne du dessous\n• La ligne « Posez la bouilloire » a disparu</string>
     <string name="notes_1_9_7">• Écran d\'infusion compact : le graphique du poids tient sans défilement. Activé par défaut, désactivable dans les réglages\n• La tolérance de débit se règle aussi en grammes par seconde\n• Le signal avant la cible accepte 0 : il sonne pile à l\'arrivée\n• Pendant l\'enregistrement d\'une recette, le démarrage et l\'arrêt automatiques ne fonctionnaient pas\n• Le compteur de versements enregistrés restait à 0</string>
+    <string name="notes_1_9_6">• Le mouvement circulaire du porte-filtre commence dès la fin du versement. Le temps restant s’ajoute à la pause suivante.\n• Le minuteur de refroidissement redémarre automatiquement après l’enregistrement d’une recette.</string>
+    <string name="notes_1_9_5">• Une pression sur le porte-filtre ou un choc sur la balance n’arrête plus l’extraction en cours de recette.\n• Les variations brusques de poids ne faussent plus le débit ni la courbe.</string>
+    <string name="notes_1_9_4">• Le minuteur de refroidissement se règle de 30 secondes à 20 minutes. Le temps restant s’affiche en haut de l’écran d’extraction.\n• Lancez-le manuellement ou activez son démarrage automatique en fin d’extraction.</string>
+    <string name="notes_1_9_3">• La tare de la Timemore Black Mirror Dot fonctionne désormais à chaque essai.\n• L’application continue d’envoyer ses commandes à la balance sans qu’il soit nécessaire de la redémarrer.\n• Le lissage du débit affiché est réglable dans les paramètres.\n• Les recettes disposent d’un champ pour le filtre.\n• Si le versement dépasse la durée de l’étape, il est raccourci pour s’y adapter.</string>
+    <string name="notes_1_9_2">• Le poids final est relevé avant que vous ne souleviez le porte-filtre.\n• La courbe de poids ne descend plus par paliers en fin d’extraction.\n• Si le Bluetooth est désactivé au lancement, l’application trouve la balance dès sa réactivation.\n• Toucher l’icône Bluetooth quand celui-ci est désactivé ne fait plus planter l’application.</string>
     <string name="notes_1_9_1">• Le débit à l\'écran réagit deux fois plus vite\n• Sur les balances Timemore Black Mirror Dot et Basic 3, le débit vient directement de la balance\n• Débit corrigé : il était sous-estimé au début de l\'infusion et surestimé sur un téléphone chargé</string>
     <string name="notes_1_9_0">• Conversion de mouture : choisissez la marque et le modèle des deux moulins, saisissez votre réglage et lisez l\'équivalent — l\'icône est dans l\'en-tête d\'infusion\n• On y trouve aussi la taille des particules en µm et les méthodes qui conviennent à cette mouture. 206 modèles de 66 marques, sans réseau\n• Bouton « Conversion de mouture » dans l\'éditeur de recette, sous le champ de mouture : le moulin de départ vient de la recette et « Appliquer » écrit le résultat dans les champs</string>
     <string name="notes_1_8_2">• Au premier lancement, l\'app demande si vous avez une balance Bluetooth et ne réclame les autorisations qu\'ensuite\n• Réglage « Ne pas utiliser de balance » : plus d\'icône Bluetooth ni de recherche\n• L\'étape de rotation s\'appelle désormais Swirl</string>

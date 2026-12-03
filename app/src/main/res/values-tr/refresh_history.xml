@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Demleme bulunamadı. Başka bir arama deneyin.</string>
+    <string name="refresh_history_clear_search">Aramayı temizle</string>
+    <string name="refresh_history_cup">Fincanınız</string>
+    <string name="refresh_history_write_failed">Değişiklik kaydedilemedi. Notlarınız hâlâ burada. Tekrar deneyin.</string>
+    <string name="refresh_history_no_pours">Bu kayıtta su dökümü algılanmadı.</string>
+    <string name="refresh_history_save_notes">Notları kaydet</string>
+    <string name="refresh_history_without_measurements">Ölçümler kaydedilmeden demlendi</string>
+    <string name="refresh_history_tasting_note">Kahvenin tadı nasıldı?</string>
+    <string name="refresh_history_tasting_hint">Tatlılık, asidite, gövde… Bir dahaki sefere neyi değiştirirdiniz?</string>
+    <string name="refresh_history_coffee_setup">Kahve ve ekipman</string>
+    <string name="refresh_history_charts">Demleme grafikleri</string>
+    <string name="refresh_history_unsaved_title">Notlar kaydedilsin mi?</string>
+    <string name="refresh_history_unsaved_body">Tadım notlarınız ve diğer değişiklikleriniz henüz kaydedilmedi.</string>
+    <string name="refresh_history_discard">Değişiklikleri iptal et</string>
+    <string name="refresh_history_delete_title">Bu demleme silinsin mi?</string>
+    <string name="refresh_history_delete_body">Bu demleme ve notları geçmişinizden silinecek.</string>
+</resources>

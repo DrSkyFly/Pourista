@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Fincanınızı hazırlayın</string>
+    <string name="refresh_brew_in_progress">Demleniyor</string>
+    <string name="refresh_brew_result">Fincanınız</string>
+    <string name="refresh_brew_again">Tekrar demle</string>
+    <string name="refresh_brew_options">Demleme seçenekleri</string>
+    <string name="refresh_brew_plan">Döküm planı</string>
+    <string name="refresh_brew_charts">Ağırlık ve akış hızı</string>
+    <string name="refresh_brew_reset_title">Bu demlemeden vazgeçilsin mi?</string>
+    <string name="refresh_brew_reset_message">Kronometre ve ölçümler sıfırlanacak, terazinin darası alınacak. Kaydı geçmişte tutmak için demlemeyi bitirin.</string>
+    <string name="refresh_brew_set_dose">Doz: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Terazi bağlı</string>
+    <string name="refresh_brew_connect_scale">Teraziye bağlan</string>
+    <string name="refresh_brew_choose_heading">Ne demleyelim?</string>
+    <string name="refresh_brew_recipe">TARİF</string>
+    <string name="refresh_brew_generator">4:6 tarif oluşturucu</string>
+    <string name="refresh_brew_readings_paused">Anlık ölçüm yok</string>
+    <string name="refresh_brew_remaining">%1$s g daha dökün</string>
+    <string name="refresh_brew_target_flow">Hedef akış hızı: %1$s g/sn</string>
+    <string name="refresh_brew_resume_hint">Hazır olduğunuzda devam edin.</string>
+    <string name="refresh_brew_next_pour">%2$d sn sonra bir sonraki döküm: +%1$s g</string>
+    <string name="refresh_brew_done">Afiyet olsun.</string>
+    <string name="refresh_brew_taste_hint">Kahve soğuyunca tadım notlarınızı geçmişe ekleyin. Bir sonraki demlemede bu notlardan yararlanabilirsiniz.</string>
+    <string name="refresh_brew_open_history">Geçmişi aç ve not ekle</string>
+    <string name="refresh_brew_nothing_found">Tarif bulunamadı. Başka bir ad deneyin.</string>
+    <string name="brew_sound_on">Sesli uyarılar açık</string>
+    <string name="brew_sound_off">Sesli uyarılar kapalı</string>
+    <string name="brew_scale_connected">Terazi bağlı. Bağlantıyı kesmek için dokunun.</string>
+    <string name="brew_water_fixed_value">%1$s g · tarifteki su miktarı</string>
+    <string name="brew_water_scaled_value">%1$s g · kahve dozuna göre</string>
+    <string name="brew_auto_start_label">Otomatik başlat</string>
+    <string name="brew_auto_start_on">Başlatmaya hazır</string>
+    <string name="brew_auto_start_off">Devre dışı</string>
+    <string name="brew_recipe_chart">Tarife göre hesaplanan grafik</string>
+    <string name="brew_planned_water">Tarifteki su miktarı</string>
+</resources>

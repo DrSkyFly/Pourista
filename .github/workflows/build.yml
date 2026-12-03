@@ -45,6 +45,12 @@ jobs:
       - name: Debug build
         run: ./gradlew assembleGithubDebug
 
+      - name: APK runtime components
+        run: |
+          python3 tools/verify_apk_runtime.py \
+            app/build/outputs/apk/github/debug/app-github-debug.apk \
+            --aapt2 "$ANDROID_HOME/build-tools/36.0.0/aapt2"
+
       - name: Test reports
         if: failure()
         uses: actions/upload-artifact@v5

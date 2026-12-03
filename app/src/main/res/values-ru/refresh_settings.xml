@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Точная настройка весов</string>
+    <string name="refresh_settings_advanced_hint">Подсказки по скорости, сглаживание и поведение при отключении</string>
+    <string name="refresh_settings_expanded">Развёрнуто</string>
+    <string name="refresh_settings_collapsed">Свёрнуто</string>
+</resources>

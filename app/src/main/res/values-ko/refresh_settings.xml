@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">저울 세부 설정</string>
+    <string name="refresh_settings_advanced_hint">유속 안내, 측정값 평활화 및 연결 설정</string>
+    <string name="refresh_settings_expanded">펼쳐짐</string>
+    <string name="refresh_settings_collapsed">접힘</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_take_photo">사진 찍기</string>
+    <string name="brew_replace_photo">다시 찍기</string>
+    <string name="brew_photo_format">사진 비율</string>
+    <string name="brew_photo_square">정사각형</string>
+    <string name="brew_photo_original">원본 비율</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">Audiokanal</string>
+    <string name="settings_sound_channel_hint">Sind die Tonsignale nicht zu hören, etwa über Kopfhörer, probiere einen anderen Kanal aus.</string>
+    <string name="settings_sound_channel_alarm">Wecker</string>
+    <string name="settings_sound_channel_media">Medien</string>
+    <string name="settings_sound_channel_notification">Benachrichtigungen</string>
+    <string name="settings_sound_channel_ring">Klingelton</string>
+    <string name="settings_sound_channel_system">Systemtöne</string>
+    <string name="settings_sound_channel_voice_call">Sprachanruf</string>
+    <string name="settings_sound_channel_dtmf">Tastentöne (DTMF)</string>
+    <string name="settings_sound_channel_accessibility">Bedienungshilfen</string>
+    <string name="settings_sound_channel_assistant">Sprachassistent</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">冲煮照片</string>
+    <string name="brew_photo_error">无法拍摄或保存照片。</string>
+    <string name="brew_photo_open_error">无法打开这条冲煮记录进行拍摄。</string>
+    <string name="brew_share_photo_caption">照片和冲煮信息</string>
+    <string name="brew_share_charts_only">仅曲线图</string>
+    <string name="brew_share_photo_charts">照片和曲线图</string>
+    <string name="brew_share_no_photo">这条冲煮记录没有照片。</string>
+    <string name="brew_share_no_charts">这条冲煮记录没有曲线图。</string>
+    <string name="brew_share_error">无法生成用于分享的图片。</string>
+    <string name="brew_rating">评分</string>
+    <string name="brew_rating_stars">评分：%1$d 分，满分 5 分</string>
+    <string name="brew_clear_rating">清除评分</string>
+</resources>

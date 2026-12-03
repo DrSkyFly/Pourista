@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">准备冲煮</string>
+    <string name="refresh_brew_in_progress">冲煮中</string>
+    <string name="refresh_brew_result">这杯咖啡</string>
+    <string name="refresh_brew_again">再冲一杯</string>
+    <string name="refresh_brew_options">冲煮选项</string>
+    <string name="refresh_brew_plan">注水计划</string>
+    <string name="refresh_brew_charts">重量与流速</string>
+    <string name="refresh_brew_reset_title">放弃本次冲煮？</string>
+    <string name="refresh_brew_reset_message">计时和测量值将清空，咖啡秤将归零。如需保留记录，请选择结束冲煮。</string>
+    <string name="refresh_brew_set_dose">粉量：%1$s g</string>
+    <string name="refresh_brew_scale_ready">咖啡秤已连接</string>
+    <string name="refresh_brew_connect_scale">连接咖啡秤</string>
+    <string name="refresh_brew_choose_heading">今天用哪个配方？</string>
+    <string name="refresh_brew_recipe">配方</string>
+    <string name="refresh_brew_generator">4:6 配方生成器</string>
+    <string name="refresh_brew_readings_paused">暂无实时读数</string>
+    <string name="refresh_brew_remaining">再注水 %1$s g</string>
+    <string name="refresh_brew_target_flow">目标流速：%1$s g/s</string>
+    <string name="refresh_brew_resume_hint">准备好后继续。</string>
+    <string name="refresh_brew_next_pour">%2$d 秒后开始下一段注水：+%1$s g</string>
+    <string name="refresh_brew_done">慢慢享用这杯咖啡吧。</string>
+    <string name="refresh_brew_taste_hint">稍微放凉后，在记录里写下品尝感受，方便下次调整。</string>
+    <string name="refresh_brew_open_history">打开记录并添加笔记</string>
+    <string name="refresh_brew_nothing_found">没有找到配方，试试其他名称。</string>
+    <string name="brew_sound_on">提示音已开启</string>
+    <string name="brew_sound_off">提示音已关闭</string>
+    <string name="brew_scale_connected">咖啡秤已连接，点按可断开连接</string>
+    <string name="brew_water_fixed_value">%1$s g · 配方水量</string>
+    <string name="brew_water_scaled_value">%1$s g · 按粉量换算</string>
+    <string name="brew_auto_start_label">自动开始</string>
+    <string name="brew_auto_start_on">已就绪，等待注水</string>
+    <string name="brew_auto_start_off">自动开始未启用</string>
+    <string name="brew_recipe_chart">根据配方估算的曲线</string>
+    <string name="brew_planned_water">配方水量</string>
+</resources>

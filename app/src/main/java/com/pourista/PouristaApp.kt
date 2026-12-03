@@ -5,17 +5,22 @@ import android.content.Context
 import android.net.Uri
 import android.content.res.Configuration
 import android.util.Log
+import androidx.room.withTransaction
 import com.pourista.brew.BrewEngine
 import com.pourista.brew.BrewEvent
 import com.pourista.brew.BrewPhase
 import com.pourista.brew.BrewState
 import com.pourista.brew.CooldownTimer
+import com.pourista.brew.withoutZeroMeasurementSeries
 import com.pourista.data.db.AppDatabase
 import com.pourista.data.io.RecipeJson
 import com.pourista.data.model.BrewNotes
 import com.pourista.data.model.Recipe
 import com.pourista.data.prefs.AppSettings
+import com.pourista.data.prefs.BrewShareTheme
 import com.pourista.data.prefs.SettingsRepository
+import com.pourista.data.prefs.SoundChannel
+import com.pourista.data.presets.AuthorRecipes
 import com.pourista.data.presets.BuiltInRecipes
 import com.pourista.data.presets.FortySixGenerator
 import com.pourista.data.presets.FortySixParams
@@ -25,9 +30,13 @@ import com.pourista.data.repo.RecipeRepository
 import com.pourista.scale.ScaleRepository
 import com.pourista.ui.brew.BrewCuePlayer
 import com.pourista.ui.labelRes
+import com.pourista.ui.photo.BrewPhotoStorage
+import com.pourista.ui.share.BrewImage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +52,10 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -84,6 +96,9 @@ val Context.appContainer: AppContainer
 class AppContainer(private val context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val presetSyncLock = Mutex()
+    private val brewSaveLock = Mutex()
+    private val savedFinishIds = linkedMapOf<Long, Long>()
 
     /** Needed by the screens for access to files: importing and exporting recipes. */
     val appContext: Context get() = context
@@ -119,6 +134,17 @@ class AppContainer(private val context: Context) {
     val settingsState = settings.settings
         .stateIn(scope, SharingStarted.Eagerly, AppSettings())
 
+    fun setBrewShareTheme(theme: BrewShareTheme) {
+        // The share sheet or its history screen can close while DataStore writes the preference.
+        scope.launch(Dispatchers.Main.immediate) {
+            try {
+                settings.setBrewShareTheme(theme)
+            } catch (error: IOException) {
+                Log.w(TAG, "Could not save the export theme", error)
+            }
+        }
+    }
+
     private val _brewSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** A brew has gone into the history — the screen has something to say. */
@@ -148,8 +174,8 @@ class AppContainer(private val context: Context) {
     /**
      * A recipe file opened outside the app: from a messenger, from mail or from a file manager.
      *
-     * The first recipe from the file becomes the current one at once: a file is opened to brew by it,
-     * not to put it in the list and look for it again.
+     * Первый рецепт выбирается для следующей чашки. Во время пролива импорт только пополняет
+     * библиотеку: открытый файл не должен останавливать таймер и тарировать весы.
      */
     fun openRecipeFile(uri: Uri) {
         scope.launch {
@@ -170,33 +196,36 @@ class AppContainer(private val context: Context) {
             ids.firstOrNull()
                 ?.let { id -> recipes.recipeById(id) }
                 ?.let { recipe ->
-                    brewEngine.reset()
-                    brewEngine.selectRecipe(recipe)
-                    settings.setLastRecipe(recipe.id)
-                    recipes.markUsed(recipe.id)
+                    if (brewEngine.prepareRecipe(recipe)) {
+                        settings.setLastRecipe(recipe.id)
+                        recipes.markUsed(recipe.id)
+                    }
                 }
             _openedRecipes.value = ids.size
         }
     }
 
     /**
-     * The cue for the end of the cooldown. The on-screen player will not do for this: the ring happens
-     * minutes after the brew, when the screen could have closed. It is created together with the timer
-     * rather than at the moment of the ring: SoundPool does not read files instantly, and one created
-     * on the ring would have managed to keep quiet.
+     * The one player for every cue of the app. It lives here rather than on a screen: the brew
+     * itself is kept at application level so that a walk to another tab does not drop it — the
+     * chimes of its steps have to survive that walk the same way, and the cooldown rings minutes
+     * after the screen is gone. Created with the container: SoundPool does not read files
+     * instantly, and a player made at the moment of the ring would have kept quiet.
      */
-    @Volatile
-    private var cooldownCues: BrewCuePlayer? = null
+    // Channel changes, playback, and SoundPool load callbacks all run on the main thread.
+    private var cuePlayer = BrewCuePlayer(context, SoundChannel.ALARM)
 
-    /**
-     * Wind the cooldown timer. The player is created under a lock: the timer is wound from a
-     * background coroutine, and two simultaneous starts would leave an extra SoundPool behind for the
-     * rest of the life of the process.
-     */
-    fun startCooldown(seconds: Int) {
-        synchronized(this) {
-            if (cooldownCues == null) cooldownCues = BrewCuePlayer(context)
+    private fun cuePlayerFor(channel: SoundChannel): BrewCuePlayer {
+        if (cuePlayer.channel != channel) {
+            val previousPlayer = cuePlayer
+            cuePlayer = BrewCuePlayer(context, channel)
+            previousPlayer.release()
         }
+        return cuePlayer
+    }
+
+    /** Wind the cooldown timer. */
+    fun startCooldown(seconds: Int) {
         cooldown.start(seconds)
     }
 
@@ -204,13 +233,56 @@ class AppContainer(private val context: Context) {
         syncPresets()
         applyUnitSetting()
         applyCueSettings()
-        pipeWeightToEngine()
+        scope.launch { brewEngine.collectScaleWeight { settingsState.value.useScale } }
         pauseTimerOnDisconnect()
         keepSelectedRecipeFresh()
         saveFinishedBrews()
+        scope.launch(Dispatchers.IO) {
+            try {
+                BrewImage.prune(context)
+                BrewPhotoStorage.prune(context, brews.photoReferences())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not clean up brew images", e)
+            }
+        }
         startCooldownAfterBrew()
+        playBrewCues()
         ringCooldown()
-        autoConnect()
+        observeAutoConnect()
+    }
+
+    /**
+     * Sound and vibration for the course of a brew. Subscribed here and not on the brew screen:
+     * the engine keeps ticking on any tab, and a chime that only sounds while its screen is on
+     * top would go quiet exactly when the person looked away.
+     */
+    private fun playBrewCues() {
+        scope.launch(Dispatchers.Main.immediate) {
+            brewEngine.events.collect { event ->
+                val current = settingsState.value
+                val player = cuePlayerFor(current.soundChannel)
+                when (event) {
+                    is BrewEvent.StepChanged ->
+                        player.stepChange(current.soundCues, current.hapticCues)
+
+                    is BrewEvent.Countdown ->
+                        if (current.countdownCue) {
+                            player.countdown(current.soundCues, current.hapticCues)
+                        }
+
+                    is BrewEvent.NearTarget ->
+                        player.nearTarget(current.soundCues, current.hapticCues)
+
+                    BrewEvent.PlanFinished ->
+                        player.planFinished(current.soundCues, current.hapticCues)
+
+                    is BrewEvent.Finished ->
+                        player.finished(current.soundCues, current.hapticCues)
+                }
+            }
+        }
     }
 
     /**
@@ -220,8 +292,8 @@ class AppContainer(private val context: Context) {
      */
     private fun startCooldownAfterBrew() {
         scope.launch {
-            brewEngine.events.filterIsInstance<BrewEvent.Finished>().collect {
-                val state = brewEngine.state.value
+            brewEngine.events.filterIsInstance<BrewEvent.Finished>().collect { event ->
+                val state = event.state
                 if (!settingsState.value.cooldownAutoStart) return@collect
                 if (state.elapsedMs < MIN_SAVED_MS) return@collect
                 startCooldown(settingsState.value.cooldownSeconds)
@@ -231,10 +303,10 @@ class AppContainer(private val context: Context) {
 
     /** Time is up: the same ring as at the finish of a brew. */
     private fun ringCooldown() {
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             cooldown.rings.collect {
                 val current = settingsState.value
-                cooldownCues?.finished(current.soundCues, current.hapticCues)
+                cuePlayerFor(current.soundChannel).finished(current.soundCues, current.hapticCues)
             }
         }
     }
@@ -245,13 +317,18 @@ class AppContainer(private val context: Context) {
      */
     private fun saveFinishedBrews() {
         scope.launch {
-            brewEngine.events.filterIsInstance<BrewEvent.Finished>().collect {
-                val state = brewEngine.state.value
+            brewEngine.events.filterIsInstance<BrewEvent.Finished>().collect { event ->
+                val state = event.state
                 if (worthKeeping(state)) {
-                    saveBrew(state)
-                    _brewSaved.emit(Unit)
+                    try {
+                        saveFinishedBrew(state)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Could not save finished brew", e)
+                    }
                 }
-                if (state.recording) prepareRecordedDraft()
+                event.recordedRecipe?.let(::prepareRecordedDraft)
             }
         }
     }
@@ -261,13 +338,31 @@ class AppContainer(private val context: Context) {
      * everything shorter than [MIN_SAVED_MS] is quietly skipped.
      */
     private fun worthKeeping(state: BrewState): Boolean {
-        if (state.elapsedMs < MIN_SAVED_MS) return false
-        return state.weightSeries.isNotEmpty() || state.weightGrams > 0f
+        // Таймер без подключённых весов — полноценная заварка, хотя измерений у неё нет.
+        return state.elapsedMs >= MIN_SAVED_MS
     }
 
-    private suspend fun saveBrew(state: BrewState) {
+    /** Автосохранение и камера используют одну запись, даже если нажать кнопку сразу после финиша. */
+    internal suspend fun saveFinishedBrew(completed: BrewState): Long = withContext(NonCancellable) {
+        require(completed.finishToken != 0L)
+        brewSaveLock.withLock {
+            val token = completed.finishToken
+            savedFinishIds[token]?.let { id ->
+                check(brews.containsBrew(id)) { "This finished brew was deleted" }
+                return@withLock id
+            }
+            val id = saveBrew(completed)
+            savedFinishIds[token] = id
+            if (savedFinishIds.size > 16) savedFinishIds.remove(savedFinishIds.keys.first())
+            _brewSaved.tryEmit(Unit)
+            id
+        }
+    }
+
+    private suspend fun saveBrew(completed: BrewState): Long {
+        val state = completed.withoutZeroMeasurementSeries()
         val recipe = state.recipe
-        brews.saveBrew(
+        return brews.saveBrew(
             brewedAt = System.currentTimeMillis(),
             doseGrams = state.doseGrams,
             weightGrams = state.weightGrams,
@@ -277,6 +372,7 @@ class AppContainer(private val context: Context) {
             flowRateAvg = state.flowRateAvg,
             recipeId = recipe?.id?.takeIf { it > 0 },
             recipeName = recipe?.name,
+            recipeChart = state.recipeChart,
             notes = BrewNotes(
                 bean = recipe?.beanName,
                 roaster = recipe?.roaster,
@@ -309,17 +405,13 @@ class AppContainer(private val context: Context) {
     )
 
     /** We turn a recorded pour into a recipe draft — the editor picks it up. */
-    private fun prepareRecordedDraft() {
+    private fun prepareRecordedDraft(recorded: Recipe) {
         val stamp = SimpleDateFormat("d MMMM, HH:mm", Locale.getDefault()).format(Date())
-        val draft = brewEngine.buildRecordedRecipe(
+        val draft = recorded.copy(
             name = "${localized.getString(R.string.recipe_recorded_name)} $stamp",
-            brewer = "",
         )
-        brewEngine.cancelRecording()
-        if (draft != null) {
-            recipeDraft = draft
-            _draftReady.value = true
-        }
+        recipeDraft = draft
+        _draftReady.value = true
     }
 
     /**
@@ -338,7 +430,15 @@ class AppContainer(private val context: Context) {
                     // replacing it with null is even less of an option.
                     if (id == null || id == 0L) emptyFlow() else recipes.observeRecipe(id)
                 }
-                .collect { fresh -> brewEngine.selectRecipe(fresh) }
+                .collect { fresh ->
+                    // The recipe was deleted from the list. The cup being brewed still follows
+                    // the plan it started with — the engine holds a copy, and wiping it mid-pour
+                    // would take the guidance away from a brew that is already under way.
+                    val phase = brewEngine.state.value.phase
+                    val brewing = phase == BrewPhase.RUNNING || phase == BrewPhase.PAUSED
+                    if (fresh == null && brewing) return@collect
+                    brewEngine.selectRecipe(fresh)
+                }
         }
     }
 
@@ -351,41 +451,48 @@ class AppContainer(private val context: Context) {
      * repeatable: if nothing has changed, there is no work at all.
      */
     fun syncPresets() {
-        scope.launch {
-            val current = settings.current()
-            val locale = currentLocaleTag()
-
-            if (current.presetsVersion < BuiltInRecipes.VERSION) {
-                val removed = recipes.deleteUntouchedBuiltIns()
-                // The first run gets the current set alone. After that a reseed also brings back the
-                // recipes we no longer offer to newcomers: whoever had them keeps them.
-                val firstRun = current.presetsVersion == 0
-                // Built-in recipes deleted by the user are not brought back: if there is no aeropress
-                // in the house, it must not rise again with an update.
-                BuiltInRecipes.all(localized, includeRetired = !firstRun)
-                    .filterNot { it.name in current.deletedPresets }
-                    .forEach { recipes.save(it) }
-                settings.setPresetsVersion(BuiltInRecipes.VERSION)
-                settings.setPresetsLocale(locale)
-                Log.d(TAG, "Presets updated: $removed removed, added anew")
-                return@launch
-            }
-
-            if (current.presetsLocale == locale) return@launch
-            // A reseed cannot fix the language: it would wipe the order and the favourites. We change
-            // the texts alone, and only in recipes nobody has touched by hand.
-            BuiltInRecipes.all(localized).forEach { recipes.relocalizeBuiltIn(it) }
-            settings.setPresetsLocale(locale)
-            Log.d(TAG, "The texts of the built-in recipes are translated into $locale")
-        }
+        scope.launch { presetSyncLock.withLock { syncPresetsForCurrentLocale() } }
     }
 
-    /** The language the app currently gives out the resource strings in. */
-    private fun currentLocaleTag(): String =
-        localized.resources.configuration.locales[0].toLanguageTag()
+    private suspend fun syncPresetsForCurrentLocale() {
+        val current = settings.current()
+        val resourcesContext = localized
+        val locale = resourcesContext.resources.configuration.locales[0].toLanguageTag()
+        val authorPresets = AuthorRecipes.all(resourcesContext)
+        database.withTransaction { recipes.syncAuthorRecipes(authorPresets) }
+
+        if (current.presetsVersion < BuiltInRecipes.VERSION) {
+            val removed = recipes.deleteUntouchedBuiltIns()
+            // The first run gets the current set alone. After that a reseed also brings back the
+            // recipes we no longer offer to newcomers: whoever had them keeps them.
+            val firstRun = current.presetsVersion == 0
+            // Built-in recipes deleted by the user are not brought back: if there is no aeropress
+            // in the house, it must not rise again with an update.
+            BuiltInRecipes.all(resourcesContext, includeRetired = !firstRun)
+                .filterNot { it.name in current.deletedPresets }
+                .forEach { recipes.save(it) }
+            settings.setPresetsVersion(BuiltInRecipes.VERSION)
+            settings.setPresetsLocale(locale)
+            Log.d(TAG, "Presets updated: $removed removed, added anew")
+            return
+        }
+
+        if (current.presetsLocale == locale) return
+        // A reseed cannot fix the language: it would wipe the order and the favourites. We change
+        // the texts alone, and only in recipes nobody has touched by hand.
+        BuiltInRecipes.all(resourcesContext).forEach { recipes.relocalizeBuiltIn(it) }
+        settings.setPresetsLocale(locale)
+        Log.d(TAG, "The texts of the built-in recipes are translated into $locale")
+    }
 
     /** The thresholds and the cue modes live in the settings, the engine gets them from here. */
     private fun applyCueSettings() {
+        scope.launch(Dispatchers.Main.immediate) {
+            settingsState
+                .map { it.soundChannel }
+                .distinctUntilChanged()
+                .collect { cuePlayerFor(it) }
+        }
         scope.launch {
             settings.settings
                 .map { it.nearTargetGrams }
@@ -437,6 +544,7 @@ class AppContainer(private val context: Context) {
                 .collect { connected ->
                     if (!connected &&
                         settingsState.value.stopTimerOnDisconnect &&
+                        !brewEngine.state.value.recipeChart &&
                         brewEngine.state.value.phase == BrewPhase.RUNNING
                     ) {
                         brewEngine.pause()
@@ -445,64 +553,17 @@ class AppContainer(private val context: Context) {
         }
     }
 
-    private fun autoConnect() {
-        scope.launch {
-            val current = settings.current()
-            // Until the scale question has been asked we do not go on the air: there are no
-            // permissions anyway, and the search would clutter the log.
-            if (current.needScaleQuestion) return@launch
-            if (current.useScale && current.autoConnectOnLaunch) scale.startScan()
-        }
-    }
-
-    /**
-     * The weight the gain for auto-start is counted from. We keep the minimum since the arming: that
-     * way auto-start fires the same both from a zeroed scale and when something is already standing on
-     * it and the person simply ticked the box before pouring.
-     */
-    @Volatile
-    private var autoStartBaselineGrams = Float.MAX_VALUE
-
-    /**
-     * The weight from the scale goes to the engine; auto-start of the timer lives here too — it has to
-     * work even if the brew screen is not open right now.
-     */
-    private fun pipeWeightToEngine() {
-        scope.launch {
-            scale.state
-                .map { it.weightGrams }
+    private fun observeAutoConnect() {
+        scope.launch(Dispatchers.Main.immediate) {
+            settings.settings
+                .map { !it.needScaleQuestion && it.useScale && it.autoConnectOnLaunch }
                 .distinctUntilChanged()
-                .collect { grams ->
-                    brewEngine.onWeightChanged(grams)
-                    val brew = brewEngine.state.value
-
-                    if (!brew.autoStartArmed || brew.phase != BrewPhase.IDLE) {
-                        autoStartBaselineGrams = Float.MAX_VALUE
-                        return@collect
-                    }
-
-                    if (grams < autoStartBaselineGrams) autoStartBaselineGrams = grams
-                    if (grams - autoStartBaselineGrams >= AUTO_START_DELTA_GRAMS) {
-                        Log.d(
-                            TAG,
-                            "Auto-start: the weight grew from %.1f to %.1f g".format(
-                                autoStartBaselineGrams, grams
-                            ),
-                        )
-                        autoStartBaselineGrams = Float.MAX_VALUE
-                        brewEngine.start()
-                    }
-                }
+                .collect { enabled -> scale.setAutoConnect(enabled) }
         }
-
     }
-
 
     private companion object {
         const val TAG = "BrewAutomation"
-
-        /** How much the weight must grow after arming for this to be water rather than a shiver of the scale. */
-        const val AUTO_START_DELTA_GRAMS = 2f
 
         /** Shorter than this is not a brew but a miss of the button. */
         const val MIN_SAVED_MS = 5_000L

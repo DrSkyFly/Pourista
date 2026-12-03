@@ -48,6 +48,10 @@ class ScaleLogViewModel(private val container: AppContainer) : ViewModel() {
 
     fun hasPermissions(): Boolean = container.scale.hasPermissions()
 
+    override fun onCleared() {
+        if (_recording.value) container.scale.stopDiagnostics()
+    }
+
     private fun header(): List<String> {
         val state = scale.value
         val scales = state.deviceName?.let { "\"$it\"" } ?: "not connected"

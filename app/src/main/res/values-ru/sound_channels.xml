@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">Канал звука</string>
+    <string name="settings_sound_channel_hint">Если звуковые подсказки не слышны, например в наушниках, попробуйте другой канал.</string>
+    <string name="settings_sound_channel_alarm">Будильник</string>
+    <string name="settings_sound_channel_media">Мультимедиа</string>
+    <string name="settings_sound_channel_notification">Уведомления</string>
+    <string name="settings_sound_channel_ring">Мелодия звонка</string>
+    <string name="settings_sound_channel_system">Системные звуки</string>
+    <string name="settings_sound_channel_voice_call">Голосовой вызов</string>
+    <string name="settings_sound_channel_dtmf">Тоны набора (DTMF)</string>
+    <string name="settings_sound_channel_accessibility">Специальные возможности</string>
+    <string name="settings_sound_channel_assistant">Голосовой помощник</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Подготовка к завариванию</string>
+    <string name="refresh_brew_in_progress">Идёт заваривание</string>
+    <string name="refresh_brew_result">Ваша чашка</string>
+    <string name="refresh_brew_again">Заварить ещё</string>
+    <string name="refresh_brew_options">Параметры заваривания</string>
+    <string name="refresh_brew_plan">План пролива</string>
+    <string name="refresh_brew_charts">Вес и скорость</string>
+    <string name="refresh_brew_reset_title">Сбросить заваривание?</string>
+    <string name="refresh_brew_reset_message">Таймер и измерения будут очищены, весы обнулены. Чтобы сохранить чашку в истории, завершите заваривание кнопкой «Финиш».</string>
+    <string name="refresh_brew_set_dose">Доза: %1$s г</string>
+    <string name="refresh_brew_scale_ready">Весы подключены</string>
+    <string name="refresh_brew_connect_scale">Подключить весы</string>
+    <string name="refresh_brew_choose_heading">Что будем заваривать?</string>
+    <string name="refresh_brew_recipe">РЕЦЕПТ</string>
+    <string name="refresh_brew_generator">Генератор 4:6</string>
+    <string name="refresh_brew_readings_paused">Нет свежих показаний</string>
+    <string name="refresh_brew_remaining">Долейте %1$s г</string>
+    <string name="refresh_brew_target_flow">Целевая скорость: %1$s г/с</string>
+    <string name="refresh_brew_resume_hint">Продолжите, когда будете готовы.</string>
+    <string name="refresh_brew_next_pour">Далее: +%1$s г через %2$d с</string>
+    <string name="refresh_brew_done">Кофе готов.</string>
+    <string name="refresh_brew_taste_hint">Когда кофе остынет, запишите впечатления в истории. Это поможет улучшить следующую чашку.</string>
+    <string name="refresh_brew_open_history">Открыть историю и добавить заметку</string>
+    <string name="refresh_brew_nothing_found">Рецепты не найдены. Попробуйте другое название.</string>
+    <string name="brew_sound_on">Звуковые подсказки включены</string>
+    <string name="brew_sound_off">Звуковые подсказки выключены</string>
+    <string name="brew_scale_connected">Весы подключены; нажмите для отключения</string>
+    <string name="brew_water_fixed_value">%1$s г · объём из рецепта</string>
+    <string name="brew_water_scaled_value">%1$s г · пересчёт по дозе</string>
+    <string name="brew_auto_start_label">Автостарт</string>
+    <string name="brew_auto_start_on">Взведён</string>
+    <string name="brew_auto_start_off">Не взведён</string>
+    <string name="brew_recipe_chart">График по рецепту</string>
+    <string name="brew_planned_water">Вода по рецепту</string>
+</resources>

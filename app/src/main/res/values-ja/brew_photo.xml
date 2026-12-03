@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">抽出写真</string>
+    <string name="brew_photo_error">写真を撮影または保存できませんでした。</string>
+    <string name="brew_photo_open_error">撮影するための抽出記録を開けませんでした。</string>
+    <string name="brew_share_photo_caption">抽出情報付きの写真</string>
+    <string name="brew_share_charts_only">グラフのみ</string>
+    <string name="brew_share_photo_charts">写真とグラフ</string>
+    <string name="brew_share_no_photo">この抽出記録には写真がありません。</string>
+    <string name="brew_share_no_charts">この抽出記録にはグラフがありません。</string>
+    <string name="brew_share_error">共有用の画像を作成できませんでした。</string>
+    <string name="brew_rating">評価</string>
+    <string name="brew_rating_stars">5点満点中%1$d点</string>
+    <string name="brew_clear_rating">評価を消去</string>
+</resources>

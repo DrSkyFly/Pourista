@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Nessuna estrazione trovata. Prova con un’altra ricerca.</string>
+    <string name="refresh_history_clear_search">Cancella la ricerca</string>
+    <string name="refresh_history_cup">La tua tazza</string>
+    <string name="refresh_history_write_failed">Impossibile salvare la modifica. Le tue note sono ancora qui. Riprova.</string>
+    <string name="refresh_history_no_pours">Nessuna versata rilevata in questa registrazione.</string>
+    <string name="refresh_history_save_notes">Salva le note</string>
+    <string name="refresh_history_without_measurements">Estrazione senza misurazioni registrate</string>
+    <string name="refresh_history_tasting_note">Com’era il caffè?</string>
+    <string name="refresh_history_tasting_hint">Dolcezza, acidità, corpo… Cosa cambieresti la prossima volta?</string>
+    <string name="refresh_history_coffee_setup">Caffè e attrezzatura</string>
+    <string name="refresh_history_charts">Curve di estrazione</string>
+    <string name="refresh_history_unsaved_title">Salvare le note?</string>
+    <string name="refresh_history_unsaved_body">Le note di degustazione e le altre modifiche sono ancora da salvare.</string>
+    <string name="refresh_history_discard">Scarta le modifiche</string>
+    <string name="refresh_history_delete_title">Eliminare questa estrazione?</string>
+    <string name="refresh_history_delete_body">L’estrazione e le sue note verranno eliminate dalla cronologia.</string>
+</resources>

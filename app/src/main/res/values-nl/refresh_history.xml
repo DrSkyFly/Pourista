@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Geen bereidingen gevonden. Probeer een andere zoekterm.</string>
+    <string name="refresh_history_clear_search">Zoekopdracht wissen</string>
+    <string name="refresh_history_cup">Jouw kop koffie</string>
+    <string name="refresh_history_write_failed">Opslaan is niet gelukt. Je notities staan er nog. Probeer het opnieuw.</string>
+    <string name="refresh_history_no_pours">Er zijn geen schenkbeurten herkend in deze opname.</string>
+    <string name="refresh_history_save_notes">Notities opslaan</string>
+    <string name="refresh_history_without_measurements">Gezet zonder meetgegevens</string>
+    <string name="refresh_history_tasting_note">Hoe smaakte de koffie?</string>
+    <string name="refresh_history_tasting_hint">Zoetheid, zuur, mondgevoel… Wat zou je volgende keer veranderen?</string>
+    <string name="refresh_history_coffee_setup">Koffie en apparatuur</string>
+    <string name="refresh_history_charts">Zetcurven</string>
+    <string name="refresh_history_unsaved_title">Notities opslaan?</string>
+    <string name="refresh_history_unsaved_body">Je proefnotities en andere wijzigingen zijn nog niet opgeslagen.</string>
+    <string name="refresh_history_discard">Wijzigingen verwerpen</string>
+    <string name="refresh_history_delete_title">Deze bereiding verwijderen?</string>
+    <string name="refresh_history_delete_body">De bereiding en de bijbehorende notities verdwijnen uit je geschiedenis.</string>
+</resources>

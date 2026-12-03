@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Préparez votre tasse</string>
+    <string name="refresh_brew_in_progress">Extraction en cours</string>
+    <string name="refresh_brew_result">Votre tasse</string>
+    <string name="refresh_brew_again">Relancer une extraction</string>
+    <string name="refresh_brew_options">Options d’extraction</string>
+    <string name="refresh_brew_plan">Plan de versement</string>
+    <string name="refresh_brew_charts">Poids et débit</string>
+    <string name="refresh_brew_reset_title">Abandonner cette extraction ?</string>
+    <string name="refresh_brew_reset_message">Le minuteur sera remis à zéro, les mesures seront effacées et la balance sera tarée. Touchez « Terminer » pour garder l’extraction dans l’historique.</string>
+    <string name="refresh_brew_set_dose">Dose : %1$s g</string>
+    <string name="refresh_brew_scale_ready">Balance connectée</string>
+    <string name="refresh_brew_connect_scale">Connecter une balance</string>
+    <string name="refresh_brew_choose_heading">Quel café préparez-vous ?</string>
+    <string name="refresh_brew_recipe">RECETTE</string>
+    <string name="refresh_brew_generator">Générateur 4:6</string>
+    <string name="refresh_brew_readings_paused">Aucune mesure en direct</string>
+    <string name="refresh_brew_remaining">Versez encore %1$s g</string>
+    <string name="refresh_brew_target_flow">Débit cible : %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Reprenez quand vous le souhaitez.</string>
+    <string name="refresh_brew_next_pour">Prochain versement dans %2$d s : +%1$s g</string>
+    <string name="refresh_brew_done">Bonne dégustation !</string>
+    <string name="refresh_brew_taste_hint">Une fois le café refroidi, notez son goût dans l’historique. Ces notes vous aideront à ajuster la prochaine tasse.</string>
+    <string name="refresh_brew_open_history">Ouvrir l’historique et ajouter une note</string>
+    <string name="refresh_brew_nothing_found">Aucune recette trouvée. Essayez un autre nom.</string>
+    <string name="brew_sound_on">Signaux sonores activés</string>
+    <string name="brew_sound_off">Signaux sonores désactivés</string>
+    <string name="brew_scale_connected">Balance connectée. Touchez pour la déconnecter.</string>
+    <string name="brew_water_fixed_value">%1$s g · quantité de la recette</string>
+    <string name="brew_water_scaled_value">%1$s g · selon la dose de café</string>
+    <string name="brew_auto_start_label">Démarrage auto</string>
+    <string name="brew_auto_start_on">Prêt à démarrer</string>
+    <string name="brew_auto_start_off">Désactivé</string>
+    <string name="brew_recipe_chart">Courbe théorique de la recette</string>
+    <string name="brew_planned_water">Eau prévue par la recette</string>
+</resources>

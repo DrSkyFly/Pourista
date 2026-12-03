@@ -162,6 +162,7 @@
     <string name="recipe_new">Neues Rezept</string>
     <string name="recipe_edit_title">Rezept</string>
     <string name="recipe_empty">Noch keine Rezepte. Leg das erste mit dem Knopf unten an.</string>
+    <string name="recipe_save_copy">Kopie speichern</string>
     <string name="recipe_copy_suffix">(Kopie)</string>
     <string name="recipe_name">Name</string>
     <string name="recipe_brewer">Dripper</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Kommentar</string>
 
     <string name="settings_appearance">Darstellung</string>
+    <string name="settings_interface">Oberfläche</string>
+    <string name="interface_new">Neu</string>
+    <string name="interface_classic">Klassisch</string>
+    <string name="interface_classic_compact">Klassisch kompakt</string>
     <string name="settings_language">Sprache</string>
     <string name="language_system">System</string>
     <string name="settings_theme">Design</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Countdown vor dem Guss</string>
     <string name="settings_countdown_hint">Drei kurze Signale vor dem nächsten Guss</string>
     <string name="settings_scale">Waage</string>
-    <string name="settings_compact">Kompakter Brühbildschirm</string>
-    <string name="settings_compact_hint">Anzeige und Schritte rücken zusammen, damit die Diagramme ohne Scrollen passen. Ohne Waage gibt es keine Diagramme, und der Bildschirm bleibt großzügig.</string>
     <string name="settings_auto_finish">Automatisch beenden</string>
     <string name="settings_auto_finish_hint">Die Brühung beenden, sobald Dripper oder Tasse von der Waage genommen werden</string>
     <string name="settings_pace_tolerance">Toleranz der Flussrate</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Signal vor dem Ziel</string>
     <string name="settings_near_target_hint">Wie viele Gramm vor dem Ziel des Schritts gewarnt wird. 0 — genau beim Erreichen</string>
     <string name="scale_question_title">Hast du eine Bluetooth-Waage?</string>
-    <string name="scale_question_text">Mit Waage zeigt die App Gewicht und Flussrate. Ohne bleibt ein Timer, der dem Rezept folgt. Die Antwort lässt sich in den Einstellungen ändern.</string>
+    <string name="scale_question_text">Mit Waage zeigt die App Gewicht und Flussrate. Ohne Waage folgt der Timer dem Rezept und die Diagramme zeigen den geplanten Gießverlauf. Die Antwort lässt sich in den Einstellungen ändern.</string>
     <string name="scale_question_yes">Ja</string>
     <string name="scale_question_no">Nein</string>
     <string name="settings_no_scale">Ohne Waage brühen</string>
     <string name="settings_no_scale_hint">Das Bluetooth-Symbol verschwindet, es wird keine Waage gesucht</string>
-    <string name="settings_auto_connect">Beim Start verbinden</string>
+    <string name="settings_auto_connect">Automatisch verbinden</string>
     <string name="settings_stop_on_disconnect">Timer anhalten, wenn die Verbindung abreißt</string>
     <string name="settings_fix_unit">Waage in Gramm halten</string>
     <string name="settings_fix_unit_hint">Rezepte und Hinweise sind in Gramm. Springt die Waage auf Unzen, stellt die App sie zurück</string>
@@ -313,8 +316,14 @@
     <string name="settings_scale_log">Waagen-Log</string>
     <string name="settings_scale_log_hint">Den Austausch mit der Waage in eine Datei schreiben und dem Entwickler schicken</string>
     <string name="settings_release_notes">Änderungsverlauf</string>
+    <string name="notes_2_0">• Wähle zwischen drei Oberflächen: Neu, Klassisch und Klassisch kompakt. Entdecke die Autorenrezepte.\n• Ergänze deine Brühungen um Fotos und Bewertungen. Teile Fotos und Diagramme im hellen oder dunklen Design.\n• Gib die Einwaage von Hand ein. Ohne Waage zeigt das Diagramm den Verlauf nach Rezept.\n• Die Waage verbindet sich automatisch. Den Audiokanal für die Signaltöne kannst du selbst wählen.</string>
     <string name="notes_1_9_8">• Im kompakten Modus steht in der Überschrift des Schritts, was zu tun ist; das zu haltende Gewicht steht darunter\n• Die Zeile „Kanne zur Seite“ ist weg</string>
     <string name="notes_1_9_7">• Kompakter Brühbildschirm: das Gewichtsdiagramm passt ohne Scrollen. Standardmäßig an, in den Einstellungen abschaltbar\n• Die Toleranz der Flussrate lässt sich jetzt auch in Gramm pro Sekunde angeben\n• Der Hinweis vor dem Ziel nimmt 0 an — er kommt genau beim Erreichen\n• Beim Aufzeichnen eines Rezepts liefen Autostart und automatisches Ende nicht\n• Der Zähler der aufgezeichneten Güsse stand immer auf 0</string>
+    <string name="notes_1_9_6">• Das Schwenken beginnt, sobald der Guss endet. Die verbleibende Zeit verlängert die anschließende Pause.\n• Nach dem Aufzeichnen eines Rezepts startet der Abkühltimer wieder automatisch.</string>
+    <string name="notes_1_9_5">• Druck auf den Filterhalter oder ein Stoß gegen die Waage beendet die Brühung nicht mehr vorzeitig.\n• Plötzliche Gewichtssprünge verfälschen Flussrate und Diagramm nicht mehr.</string>
+    <string name="notes_1_9_4">• Der Abkühltimer lässt sich auf 30 Sekunden bis 20 Minuten stellen. Die Restzeit steht oben auf dem Brühbildschirm.\n• Starte ihn von Hand oder lass ihn am Ende der Brühung automatisch starten.</string>
+    <string name="notes_1_9_3">• Die Timemore Black Mirror Dot lässt sich wieder zuverlässig tarieren.\n• Die App sendet wieder Befehle an die Waage, ohne dass ein Neustart nötig ist.\n• In den Einstellungen kannst du die Anzeige der Flussrate glätten.\n• Rezepte haben ein Feld für den Filter.\n• Dauert ein Guss länger als sein Schritt, wird die Gießzeit an den Schritt angepasst.</string>
+    <string name="notes_1_9_2">• Das Endgewicht wird erfasst, bevor du den Filterhalter anhebst.\n• Die Gewichtskurve fällt am Ende nicht mehr stufenweise ab.\n• War Bluetooth beim Start aus, findet die App die Waage, sobald du Bluetooth einschaltest.\n• Ein Tipp auf das Bluetooth-Symbol bei ausgeschaltetem Bluetooth führt nicht mehr zum Absturz.</string>
     <string name="notes_1_9_1">• Die Flussrate auf dem Bildschirm reagiert doppelt so schnell\n• Bei Timemore Black Mirror Dot und Basic 3 kommt die Flussrate direkt von der Waage\n• Flussrate korrigiert: zu Beginn des Brühens war sie zu niedrig, auf einem ausgelasteten Telefon zu hoch</string>
     <string name="notes_1_9_0">• Mahlgrad umrechnen: Marke und Modell beider Mühlen wählen, die eigene Einstellung eingeben und die passende ablesen — das Symbol sitzt in der Brühleiste\n• Dazu die Partikelgröße in µm und die Brühmethoden, zu denen der Mahlgrad passt. 206 Modelle von 66 Marken, ohne Netz\n• Schaltfläche „Mahlgrad umrechnen“ im Rezepteditor unter dem Mahlgrad-Feld: die Ausgangsmühle kommt aus dem Rezept, „Übernehmen“ schreibt das Ergebnis in die Felder</string>
     <string name="notes_1_8_2">• Beim ersten Start fragt die App nach einer Bluetooth-Waage und bittet erst danach um Berechtigungen\n• Einstellung „Ohne Waage brühen“: kein Bluetooth-Symbol, keine Suche\n• Der Schwenk-Schritt heißt jetzt Swirl</string>

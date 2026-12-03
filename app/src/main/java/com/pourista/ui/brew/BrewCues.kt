@@ -9,11 +9,8 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.util.Log
 import androidx.annotation.RawRes
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import com.pourista.R
+import com.pourista.data.prefs.SoundChannel
 
 /**
  * Sound and vibration at the step boundaries: there is no time to look at the screen while
@@ -23,7 +20,7 @@ import com.pourista.R
  * tone sounds sterile, while a live bell or the click of a timer is recognised by the ear
  * instantly, even with the phone half turned away.
  */
-class BrewCuePlayer(context: Context) {
+class BrewCuePlayer(context: Context, val channel: SoundChannel) {
 
     private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)
@@ -34,15 +31,13 @@ class BrewCuePlayer(context: Context) {
     }
 
     /**
-     * The alarm stream rather than the notification one: a kitchen is noisy, and the notification
-     * volume is often turned down. SoundPool keeps the cues unpacked in memory, so there is no
-     * delay for preparing the file between the event and the sound.
+     * SoundPool loads the sounds in advance for playback as soon as a cue is due.
      */
     private val pool: SoundPool = SoundPool.Builder()
         .setMaxStreams(MAX_STREAMS)
         .setAudioAttributes(
             AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setUsage(channel.usage)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
         )
@@ -93,6 +88,7 @@ class BrewCuePlayer(context: Context) {
     }
 
     fun release() {
+        pool.setOnLoadCompleteListener(null)
         loaded.clear()
         pool.release()
     }
@@ -132,14 +128,4 @@ class BrewCuePlayer(context: Context) {
         const val MAX_STREAMS = 4
         const val VOLUME = 1f
     }
-}
-
-@Composable
-fun rememberBrewCuePlayer(): BrewCuePlayer {
-    val context = LocalContext.current
-    val player = remember(context) { BrewCuePlayer(context) }
-    DisposableEffect(player) {
-        onDispose { player.release() }
-    }
-    return player
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Foto dell’estrazione</string>
+    <string name="brew_photo_error">Impossibile scattare o salvare la foto.</string>
+    <string name="brew_photo_open_error">Impossibile aprire l’estrazione per scattare la foto.</string>
+    <string name="brew_share_photo_caption">Foto con didascalia</string>
+    <string name="brew_share_charts_only">Solo grafici</string>
+    <string name="brew_share_photo_charts">Foto con grafici</string>
+    <string name="brew_share_no_photo">Questa estrazione non ha una foto.</string>
+    <string name="brew_share_no_charts">Questa estrazione non ha grafici.</string>
+    <string name="brew_share_error">Impossibile preparare l’immagine per la condivisione.</string>
+    <string name="brew_rating">Valutazione</string>
+    <string name="brew_rating_stars">Valutazione: %1$d su 5</string>
+    <string name="brew_clear_rating">Rimuovi la valutazione</string>
+</resources>

@@ -12,8 +12,24 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.ShortNavigationBar
@@ -23,6 +39,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -48,11 +69,13 @@ import com.pourista.ui.history.BrewDetailViewModel
 import com.pourista.ui.history.HistoryScreen
 import com.pourista.ui.history.HistoryViewModel
 import com.pourista.ui.recipes.RecipeEditorScreen
+import com.pourista.ui.recipes.DRAFT_RECIPE_ID
 import com.pourista.ui.recipes.RecipeEditorViewModel
 import com.pourista.ui.recipes.RecipeListScreen
 import com.pourista.ui.recipes.RecipesViewModel
 import com.pourista.ui.settings.SettingsScreen
 import com.pourista.ui.settings.SettingsViewModel
+import com.pourista.ui.theme.AppTheme
 
 private object Routes {
     const val BREW = "brew"
@@ -63,6 +86,7 @@ private object Routes {
     const val BREW_DETAIL = "brew_detail"
     const val SCALE_LOG = "scale_log"
     const val ARG_ID = "id"
+    const val ARG_TAKE_PHOTO = "takePhoto"
 }
 
 private enum class TopLevel(
@@ -101,7 +125,11 @@ fun AppNavigation() {
     // Sideways the sections move into a side rail: in landscape every row of height counts, while
     // there is room across the width.
     val wide = isWideLayout()
-    val bottomBar: @Composable () -> Unit = { if (!wide) BottomBar(navController) }
+    val bottomBar: @Composable () -> Unit = {
+        if (!wide) {
+            if (AppTheme.isClassic) ClassicBottomBar(navController) else BottomBar(navController)
+        }
+    }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
@@ -138,7 +166,11 @@ private fun AppNavHost(
             BrewScreen(
                 viewModel = viewModel,
                 onEditRecipe = { id -> navController.navigate("${Routes.RECIPE_EDITOR}/$id") },
-                onOpenDraft = { navController.navigate("${Routes.RECIPE_EDITOR}/0") },
+                onOpenDraft = { navController.navigate("${Routes.RECIPE_EDITOR}/$DRAFT_RECIPE_ID") },
+                onOpenHistory = { navController.navigateToTab(Routes.HISTORY) },
+                onOpenFinishedPhoto = { id ->
+                    navController.navigate("${Routes.BREW_DETAIL}/$id?${Routes.ARG_TAKE_PHOTO}=true")
+                },
                 bottomBar = bottomBar,
             )
         }
@@ -148,6 +180,7 @@ private fun AppNavHost(
             val viewModel: RecipesViewModel = viewModel { RecipesViewModel(context.appContainer) }
             RecipeListScreen(
                 viewModel = viewModel,
+                classic = AppTheme.isClassic,
                 onEdit = { id -> navController.navigate("${Routes.RECIPE_EDITOR}/$id") },
                 onCreate = { navController.navigate("${Routes.RECIPE_EDITOR}/0") },
                 onBrew = { navController.navigateToTab(Routes.BREW) },
@@ -160,8 +193,9 @@ private fun AppNavHost(
             val viewModel: HistoryViewModel = viewModel { HistoryViewModel(context.appContainer) }
             HistoryScreen(
                 viewModel = viewModel,
+                classic = AppTheme.isClassic,
                 onOpen = { id -> navController.navigate("${Routes.BREW_DETAIL}/$id") },
-                onOpenDraft = { navController.navigate("${Routes.RECIPE_EDITOR}/0") },
+                onOpenDraft = { navController.navigate("${Routes.RECIPE_EDITOR}/$DRAFT_RECIPE_ID") },
                 bottomBar = bottomBar,
             )
         }
@@ -196,13 +230,20 @@ private fun AppNavHost(
             }
             RecipeEditorScreen(
                 viewModel = viewModel,
+                classic = AppTheme.isClassic,
                 onClose = { navController.popBackStack() },
             )
         }
 
         composable(
-            route = "${Routes.BREW_DETAIL}/{${Routes.ARG_ID}}",
-            arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType }),
+            route = "${Routes.BREW_DETAIL}/{${Routes.ARG_ID}}?${Routes.ARG_TAKE_PHOTO}={${Routes.ARG_TAKE_PHOTO}}",
+            arguments = listOf(
+                navArgument(Routes.ARG_ID) { type = NavType.LongType },
+                navArgument(Routes.ARG_TAKE_PHOTO) {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
         ) { entry ->
             val context = LocalContext.current
             val brewId = entry.arguments?.getLong(Routes.ARG_ID) ?: 0L
@@ -211,8 +252,10 @@ private fun AppNavHost(
             }
             BrewDetailScreen(
                 viewModel = viewModel,
+                classic = AppTheme.isClassic,
                 onClose = { navController.popBackStack() },
-                onOpenDraft = { navController.navigate("${Routes.RECIPE_EDITOR}/0") },
+                onOpenDraft = { navController.navigate("${Routes.RECIPE_EDITOR}/$DRAFT_RECIPE_ID") },
+                takePhoto = entry.arguments?.getBoolean(Routes.ARG_TAKE_PHOTO) == true,
             )
         }
     }
@@ -237,21 +280,49 @@ private fun SideRail(navController: NavHostController) {
 }
 
 @Composable
-private fun BottomBar(navController: NavHostController) {
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
-
-    // A short bar instead of the ordinary one: it is a good centimetre lower, and at the bottom of
-    // the brew screen that centimetre is taken by the buttons.
+private fun ClassicBottomBar(navController: NavHostController) {
+    val entry by navController.currentBackStackEntryAsState()
     ShortNavigationBar {
         TopLevel.entries.forEach { item ->
-            val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
             ShortNavigationBarItem(
-                selected = selected,
+                selected = entry?.destination?.hierarchy?.any { it.route == item.route } == true,
                 onClick = { navController.navigateToTab(item.route) },
                 icon = { Icon(item.icon, contentDescription = null) },
                 label = { Text(stringResource(item.labelRes)) },
             )
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(navController: NavHostController) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+
+    Row(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        TopLevel.entries.forEach { item ->
+            val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
+            val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            Column(
+                Modifier.weight(1f).selectable(
+                    selected = selected, role = Role.Tab,
+                    onClick = { navController.navigateToTab(item.route) },
+                ).heightIn(min = 64.dp).padding(horizontal = 2.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Box(Modifier.width(20.dp).height(2.dp).background(
+                    if (selected) color else Color.Transparent, RoundedCornerShape(2.dp),
+                ))
+                Spacer(Modifier.height(6.dp))
+                Icon(item.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.height(3.dp))
+                Text(stringResource(item.labelRes), style = MaterialTheme.typography.labelSmall,
+                    color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

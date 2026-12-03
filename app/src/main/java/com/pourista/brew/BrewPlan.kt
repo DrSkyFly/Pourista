@@ -13,9 +13,11 @@ import com.pourista.data.model.StepKind
  * poured faster than planned, or the timing was written by eye.
  *
  * The saved time is not lost: it goes into the pause behind the pulled step, and
- * everything further down the recipe starts exactly when it meant to. The recipe
- * may have no pause at all — then one appears. There is a single exception, the
- * drawdown: no more water is coming, nothing to wait for, so it starts earlier too.
+ * everything further down the recipe starts exactly when it meant to. If the recipe
+ * has no pause there, the time stays with the swirl and it runs on to the next pour —
+ * a pause dropped in between is a step nobody wrote, and after a swirl it looks like
+ * a stumble. There is a single exception, the drawdown: no more water is coming,
+ * nothing to wait for, so it starts earlier too.
  */
 internal fun List<RecipeStep>.pulledIn(stepStartSec: Int, shiftSec: Int): List<RecipeStep> {
     if (shiftSec <= 0) return this
@@ -44,22 +46,12 @@ internal fun List<RecipeStep>.pulledIn(stepStartSec: Int, shiftSec: Int): List<R
         // The pause grows by exactly what the pour saved.
         next.kind == StepKind.WAIT -> moved[index + 1] =
             next.copy(startSec = endSec, durationSec = next.endSec - endSec)
-        // The recipe has no pause — add one, otherwise the next pour would
-        // start ahead of time.
-        else -> {
-            val pauseSec = next.startSec - endSec
-            if (pauseSec > 0) {
-                moved.add(
-                    index + 1,
-                    RecipeStep(
-                        kind = StepKind.WAIT,
-                        startSec = endSec,
-                        durationSec = pauseSec,
-                        targetWaterGrams = step.targetWaterGrams,
-                    ),
-                )
-            }
-        }
+        // The recipe has no pause of its own: the saved seconds stay with the swirl,
+        // which runs on until the pour. The pour still begins on its own second.
+        else -> moved[index] = step.copy(
+            startSec = startSec,
+            durationSec = next.startSec - startSec,
+        )
     }
     return moved
 }

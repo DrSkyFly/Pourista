@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Foto do preparo</string>
+    <string name="brew_photo_error">Não foi possível tirar ou salvar a foto</string>
+    <string name="brew_photo_open_error">Não foi possível abrir o preparo para tirar a foto</string>
+    <string name="brew_share_photo_caption">Foto com legendas</string>
+    <string name="brew_share_charts_only">Somente gráficos</string>
+    <string name="brew_share_photo_charts">Foto com gráficos</string>
+    <string name="brew_share_no_photo">Este preparo não tem foto</string>
+    <string name="brew_share_no_charts">Este preparo não tem gráficos</string>
+    <string name="brew_share_error">Não foi possível preparar a imagem para compartilhar</string>
+    <string name="brew_rating">Avaliação</string>
+    <string name="brew_rating_stars">Avaliação: %1$d de 5</string>
+    <string name="brew_clear_rating">Remover avaliação</string>
+</resources>

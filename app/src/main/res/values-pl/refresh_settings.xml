@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Zaawansowane ustawienia wagi</string>
+    <string name="refresh_settings_advanced_hint">Wskazówki dotyczące tempa nalewania, wygładzanie pomiarów i połączenie z wagą</string>
+    <string name="refresh_settings_expanded">Rozwinięte</string>
+    <string name="refresh_settings_collapsed">Zwinięte</string>
+</resources>

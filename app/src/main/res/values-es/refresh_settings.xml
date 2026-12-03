@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Ajustes avanzados de la báscula</string>
+    <string name="refresh_settings_advanced_hint">Guía de caudal, suavizado y conexión</string>
+    <string name="refresh_settings_expanded">Desplegado</string>
+    <string name="refresh_settings_collapsed">Contraído</string>
+</resources>

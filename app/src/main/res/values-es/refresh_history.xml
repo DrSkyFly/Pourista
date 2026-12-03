@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">No se han encontrado preparaciones. Prueba con otra búsqueda.</string>
+    <string name="refresh_history_clear_search">Borrar búsqueda</string>
+    <string name="refresh_history_cup">Tu taza</string>
+    <string name="refresh_history_write_failed">No se pudo guardar el cambio. Tus notas siguen aquí. Inténtalo de nuevo.</string>
+    <string name="refresh_history_no_pours">No se detectaron vertidos en esta grabación.</string>
+    <string name="refresh_history_save_notes">Guardar notas</string>
+    <string name="refresh_history_without_measurements">Preparado sin registrar mediciones</string>
+    <string name="refresh_history_tasting_note">¿Qué tal el sabor?</string>
+    <string name="refresh_history_tasting_hint">Dulzor, acidez, cuerpo… ¿Qué cambiarías la próxima vez?</string>
+    <string name="refresh_history_coffee_setup">Café y equipo</string>
+    <string name="refresh_history_charts">Curvas de preparación</string>
+    <string name="refresh_history_unsaved_title">¿Guardar las notas?</string>
+    <string name="refresh_history_unsaved_body">Las notas de cata y los demás cambios aún están sin guardar.</string>
+    <string name="refresh_history_discard">Descartar cambios</string>
+    <string name="refresh_history_delete_title">¿Eliminar esta preparación?</string>
+    <string name="refresh_history_delete_body">La preparación y sus notas se eliminarán del historial.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Foto van de bereiding</string>
+    <string name="brew_photo_error">De foto kon niet worden gemaakt of opgeslagen.</string>
+    <string name="brew_photo_open_error">De bereiding kon niet worden geopend om een foto te maken.</string>
+    <string name="brew_share_photo_caption">Foto met zetgegevens</string>
+    <string name="brew_share_charts_only">Alleen grafieken</string>
+    <string name="brew_share_photo_charts">Foto met grafieken</string>
+    <string name="brew_share_no_photo">Deze bereiding heeft geen foto.</string>
+    <string name="brew_share_no_charts">Deze bereiding heeft geen grafieken.</string>
+    <string name="brew_share_error">De afbeelding kon niet worden klaargemaakt om te delen.</string>
+    <string name="brew_rating">Beoordeling</string>
+    <string name="brew_rating_stars">Beoordeling: %1$d van 5</string>
+    <string name="brew_clear_rating">Beoordeling wissen</string>
+</resources>

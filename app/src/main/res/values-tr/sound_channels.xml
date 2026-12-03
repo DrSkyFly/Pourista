@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">Ses kanalı</string>
+    <string name="settings_sound_channel_hint">Sesli uyarıları duyamıyorsanız (örneğin kulaklık kullanırken) başka bir kanal deneyin.</string>
+    <string name="settings_sound_channel_alarm">Alarm</string>
+    <string name="settings_sound_channel_media">Medya</string>
+    <string name="settings_sound_channel_notification">Bildirimler</string>
+    <string name="settings_sound_channel_ring">Zil sesi</string>
+    <string name="settings_sound_channel_system">Sistem sesleri</string>
+    <string name="settings_sound_channel_voice_call">Sesli arama</string>
+    <string name="settings_sound_channel_dtmf">Tuş sesleri (DTMF)</string>
+    <string name="settings_sound_channel_accessibility">Erişilebilirlik</string>
+    <string name="settings_sound_channel_assistant">Sesli asistan</string>
+</resources>

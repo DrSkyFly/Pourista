@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Kawa, g</string>
+    <string name="refresh_editor_water">Woda, g</string>
+    <string name="refresh_editor_plan">Plan nalewania</string>
+    <string name="refresh_editor_plan_hint">Dotknij kroku, aby go zmienić.</string>
+    <string name="refresh_editor_optional">Opcjonalne</string>
+    <string name="refresh_editor_automation">Ustawienia parzenia</string>
+    <string name="refresh_editor_automation_hint">Autostart i tryb AeroPress</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d s</string>
+    <string name="refresh_editor_wait_summary">%1$d s</string>
+    <string name="refresh_editor_step_note">Notatka do kroku (opcjonalna)</string>
+    <string name="refresh_editor_remove_step">Usuń krok</string>
+    <string name="refresh_editor_leave_title">Zapisać zmiany?</string>
+    <string name="refresh_editor_leave_message">Zapisz przepis przed wyjściem z edytora.</string>
+    <string name="refresh_editor_keep_editing">Kontynuuj edycję</string>
+    <string name="refresh_editor_discard">Odrzuć zmiany</string>
+    <string name="refresh_editor_delete_title">Usunąć przepis?</string>
+    <string name="refresh_editor_delete_message">Przepis „%1$s” zostanie usunięty z Twojej listy.</string>
+    <string name="refresh_editor_operation_failed">Nie udało się ukończyć operacji. Zmiany nadal są w edytorze. Spróbuj ponownie.</string>
+    <string name="refresh_editor_duration">Czas, s</string>
+    <string name="refresh_editor_add_water">Dolej, g</string>
+    <string name="refresh_editor_pour_time">Czas nalewu, s</string>
+</resources>

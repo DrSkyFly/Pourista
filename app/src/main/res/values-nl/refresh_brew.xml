@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Bereiding voorbereiden</string>
+    <string name="refresh_brew_in_progress">Bezig met zetten</string>
+    <string name="refresh_brew_result">Jouw kop koffie</string>
+    <string name="refresh_brew_again">Nog een keer zetten</string>
+    <string name="refresh_brew_options">Zetopties</string>
+    <string name="refresh_brew_plan">Schenkschema</string>
+    <string name="refresh_brew_charts">Gewicht en flow</string>
+    <string name="refresh_brew_reset_title">Deze bereiding verwerpen?</string>
+    <string name="refresh_brew_reset_message">De timer en meetgegevens worden gewist en de weegschaal gaat terug naar nul. Rond de bereiding af om deze in je geschiedenis te bewaren.</string>
+    <string name="refresh_brew_set_dose">Dosis: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Weegschaal verbonden</string>
+    <string name="refresh_brew_connect_scale">Weegschaal verbinden</string>
+    <string name="refresh_brew_choose_heading">Wat gaan we zetten?</string>
+    <string name="refresh_brew_recipe">RECEPT</string>
+    <string name="refresh_brew_generator">4:6-receptgenerator</string>
+    <string name="refresh_brew_readings_paused">Geen actuele meetwaarden</string>
+    <string name="refresh_brew_remaining">Schenk nog %1$s g</string>
+    <string name="refresh_brew_target_flow">Gewenste flow: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Ga verder zodra je klaar bent.</string>
+    <string name="refresh_brew_next_pour">Volgende opschenking over %2$d s: +%1$s g</string>
+    <string name="refresh_brew_done">Geniet van je koffie.</string>
+    <string name="refresh_brew_taste_hint">Noteer de smaak in je geschiedenis zodra de koffie wat is afgekoeld. Dat helpt je bij de volgende bereiding.</string>
+    <string name="refresh_brew_open_history">Geschiedenis openen en een notitie toevoegen</string>
+    <string name="refresh_brew_nothing_found">Geen recepten gevonden. Probeer een andere naam.</string>
+    <string name="brew_sound_on">Geluidssignalen aan</string>
+    <string name="brew_sound_off">Geluidssignalen uit</string>
+    <string name="brew_scale_connected">Weegschaal verbonden. Tik om de verbinding te verbreken.</string>
+    <string name="brew_water_fixed_value">%1$s g · hoeveelheid uit het recept</string>
+    <string name="brew_water_scaled_value">%1$s g · afgestemd op de koffiedosis</string>
+    <string name="brew_auto_start_label">Autostart</string>
+    <string name="brew_auto_start_on">Klaar voor autostart</string>
+    <string name="brew_auto_start_off">Autostart uit</string>
+    <string name="brew_recipe_chart">Grafiek op basis van het recept</string>
+    <string name="brew_planned_water">Water volgens recept</string>
+</resources>

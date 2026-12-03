@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Розширені налаштування ваг</string>
+    <string name="refresh_settings_advanced_hint">Підказки щодо швидкості вливання, згладжування показань і налаштування з’єднання</string>
+    <string name="refresh_settings_expanded">Розгорнуто</string>
+    <string name="refresh_settings_collapsed">Згорнуто</string>
+</resources>

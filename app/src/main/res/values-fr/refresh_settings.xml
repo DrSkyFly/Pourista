@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Réglages avancés de la balance</string>
+    <string name="refresh_settings_advanced_hint">Guidage du débit, lissage et connexion</string>
+    <string name="refresh_settings_expanded">Déplié</string>
+    <string name="refresh_settings_collapsed">Replié</string>
+</resources>

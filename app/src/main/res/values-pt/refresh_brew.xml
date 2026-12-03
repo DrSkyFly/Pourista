@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Prepare sua xícara</string>
+    <string name="refresh_brew_in_progress">Preparando o café</string>
+    <string name="refresh_brew_result">Sua xícara</string>
+    <string name="refresh_brew_again">Preparar novamente</string>
+    <string name="refresh_brew_options">Opções de preparo</string>
+    <string name="refresh_brew_plan">Plano de despejos</string>
+    <string name="refresh_brew_charts">Peso e vazão</string>
+    <string name="refresh_brew_reset_title">Descartar este preparo?</string>
+    <string name="refresh_brew_reset_message">O cronômetro e as medições serão apagados, e a balança será zerada. Para manter este preparo no histórico, escolha Finalizar.</string>
+    <string name="refresh_brew_set_dose">Dose: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Balança conectada</string>
+    <string name="refresh_brew_connect_scale">Conectar balança</string>
+    <string name="refresh_brew_choose_heading">Que café vamos preparar?</string>
+    <string name="refresh_brew_recipe">RECEITA</string>
+    <string name="refresh_brew_generator">Gerador 4:6</string>
+    <string name="refresh_brew_readings_paused">Sem leituras em tempo real</string>
+    <string name="refresh_brew_remaining">Despeje mais %1$s g</string>
+    <string name="refresh_brew_target_flow">Vazão alvo: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Retome quando quiser continuar o preparo.</string>
+    <string name="refresh_brew_next_pour">Próximo despejo daqui a %2$d s: +%1$s g</string>
+    <string name="refresh_brew_done">Aproveite seu café!</string>
+    <string name="refresh_brew_taste_hint">Quando o café esfriar, anote o sabor no histórico. Isso ajuda a ajustar o próximo preparo.</string>
+    <string name="refresh_brew_open_history">Abrir histórico e adicionar anotação</string>
+    <string name="refresh_brew_nothing_found">Nenhuma receita encontrada. Tente outro nome.</string>
+    <string name="brew_sound_on">Avisos sonoros ativados</string>
+    <string name="brew_sound_off">Avisos sonoros desativados</string>
+    <string name="brew_scale_connected">Balança conectada. Toque para desconectar.</string>
+    <string name="brew_water_fixed_value">%1$s g · quantidade da receita</string>
+    <string name="brew_water_scaled_value">%1$s g · proporcional à dose de café</string>
+    <string name="brew_auto_start_label">Início automático</string>
+    <string name="brew_auto_start_on">Pronto para iniciar</string>
+    <string name="brew_auto_start_off">Desativado</string>
+    <string name="brew_recipe_chart">Gráfico baseado na receita</string>
+    <string name="brew_planned_water">Água prevista na receita</string>
+</resources>

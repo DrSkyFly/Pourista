@@ -1,15 +1,37 @@
 package com.pourista.ui.share
 
+import android.content.ContextWrapper
 import android.graphics.Bitmap
+import android.os.Build
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.pourista.data.prefs.BrewShareTheme
+import com.pourista.ui.theme.AppPalette
+import com.pourista.ui.theme.CalmDarkColors
+import com.pourista.ui.theme.CalmLightColors
+import com.pourista.ui.theme.ClassicDarkColors
+import com.pourista.ui.theme.ClassicLightColors
+import com.pourista.ui.theme.DarkColors
+import com.pourista.ui.theme.FourSixDarkAccents
+import com.pourista.ui.theme.FourSixDarkColors
+import com.pourista.ui.theme.FourSixLightAccents
+import com.pourista.ui.theme.FourSixLightColors
+import com.pourista.ui.theme.LightColors
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.nio.file.Files
+import java.util.concurrent.TimeUnit
 
 /**
  * The picture is drawn off screen, so it cannot be seen by eye in an ordinary test: we look at the
@@ -27,6 +49,7 @@ class BrewImageTest {
         weightLine = Color(0xFFE0BE9C),
         flowLine = Color(0xFFA6BCCE),
         grid = Color(0xFF4B443B),
+        ratingBackground = Color(0xFF303B31),
     )
 
     private fun content() = BrewImageContent(
@@ -58,7 +81,61 @@ class BrewImageTest {
         assertTrue("something should be drawn on the picture, it was $painted", painted > 1_000)
 
         // We save it next to the cache: the file is fetched with adb and looked at by eye.
-        BrewImage.save(context, bitmap, "preview.png")
+        val preview = File(context.cacheDir, "${BrewImage.SHARE_DIRECTORY}/preview.png")
+        preview.parentFile!!.mkdirs()
+        preview.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+        bitmap.recycle()
+    }
+
+    @Test
+    fun chartUsesSelectedExportTheme() {
+        for (theme in BrewShareTheme.entries) {
+            val exportColors = theme.colors(context, AppPalette.FOUR_SIX, classic = false)
+            val bitmap = BrewImage.render(context, content(), exportColors)
+            try {
+                val dark = theme == BrewShareTheme.DARK
+                val paper = if (dark) FourSixDarkColors.surface else FourSixLightColors.surface
+                val flow = (if (dark) FourSixDarkAccents.water else FourSixLightAccents.water).toArgb()
+                assertEquals(paper.toArgb(), bitmap.getPixel(0, 0))
+                val row = IntArray(bitmap.width)
+                val hasFlowLine = (bitmap.height * 2 / 3 until bitmap.height step 3).any { y ->
+                    bitmap.getPixels(row, 0, row.size, 0, y, row.size, 1)
+                    flow in row
+                }
+                assertTrue("The chart must use the ${theme.name} flow color", hasFlowLine)
+            } finally {
+                bitmap.recycle()
+            }
+        }
+    }
+
+    @Test
+    fun exportThemeUsesTheSelectedPaletteInBothAppearanceModes() {
+        for (theme in BrewShareTheme.entries) {
+            val dark = theme == BrewShareTheme.DARK
+            for (classic in listOf(false, true)) {
+                val copper = when {
+                    classic -> if (dark) ClassicDarkColors else ClassicLightColors
+                    dark -> DarkColors
+                    else -> LightColors
+                }
+                val dynamic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                } else copper
+                val schemes = mapOf(
+                    AppPalette.COPPER to copper,
+                    AppPalette.DYNAMIC to dynamic,
+                    AppPalette.CALM to if (dark) CalmDarkColors else CalmLightColors,
+                    AppPalette.FOUR_SIX to if (dark) FourSixDarkColors else FourSixLightColors,
+                )
+                for ((palette, scheme) in schemes) {
+                    val output = theme.colors(context, palette, classic)
+                    assertEquals(scheme.surface, output.background)
+                    assertEquals(scheme.primary, output.weightLine)
+                    assertEquals(scheme.secondaryContainer, output.ratingBackground)
+                }
+            }
+        }
     }
 
     /**
@@ -97,16 +174,45 @@ class BrewImageTest {
         }
     }
 
-    /** The file goes where FileProvider hands it out from. */
     @Test
-    fun savedFileLandsInShareDirectory() {
+    fun identicalExportsReuseTheUriAndDifferentContentKeepsPreviouslySharedBytes() {
+        val root = File(context.cacheDir, BrewImage.SHARE_DIRECTORY).apply { mkdirs() }
+        val cache = Files.createTempDirectory(root.toPath(), "export-test").toFile()
+        val isolated = object : ContextWrapper(context) {
+            override fun getCacheDir(): File = cache
+        }
         val bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+        try {
+            val first = requireNotNull(BrewImage.save(isolated, bitmap))
+            val firstUri = FileProvider.getUriForFile(context, "${context.packageName}.files", first)
+            val bytes = first.readBytes()
+            val oldTime = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(8)
+            assertTrue(first.setLastModified(oldTime))
+            val directory = requireNotNull(first.parentFile)
+            val legacy = File(directory, "pourista-photo-42-previous.png").apply { writeBytes(bytes) }
+            val recent = File(directory, "pourista-42.png").apply { writeBytes(bytes) }
+            assertTrue(legacy.setLastModified(oldTime))
 
-        val file = BrewImage.save(context, bitmap, "test.png")!!
+            val repeat = requireNotNull(BrewImage.save(isolated, bitmap))
+            assertEquals(first, repeat)
+            assertEquals(firstUri, FileProvider.getUriForFile(context, "${context.packageName}.files", repeat))
+            assertTrue(first.lastModified() > oldTime)
+            assertFalse(legacy.exists())
+            assertEquals(setOf(first, recent), requireNotNull(directory.listFiles()).toSet())
 
-        assertEquals(File(context.cacheDir, BrewImage.SHARE_DIRECTORY), file.parentFile)
-        assertTrue("the file should exist", file.exists())
-        file.delete()
+            bitmap.setPixel(0, 0, android.graphics.Color.RED)
+            val changed = requireNotNull(BrewImage.save(isolated, bitmap))
+            assertNotEquals(firstUri, FileProvider.getUriForFile(context, "${context.packageName}.files", changed))
+            val priorBytes = requireNotNull(context.contentResolver.openInputStream(firstUri)).use { it.readBytes() }
+            assertArrayEquals(bytes, priorBytes)
+
+            assertTrue(first.setLastModified(oldTime))
+            BrewImage.prune(isolated)
+            assertEquals(setOf(changed, recent), requireNotNull(directory.listFiles()).toSet())
+        } finally {
+            bitmap.recycle()
+            cache.deleteRecursively()
+        }
     }
 
     private companion object {

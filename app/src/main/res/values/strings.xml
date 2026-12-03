@@ -162,6 +162,7 @@
     <string name="recipe_new">New recipe</string>
     <string name="recipe_edit_title">Recipe</string>
     <string name="recipe_empty">No recipes yet. Create one with the button below.</string>
+    <string name="recipe_save_copy">Save a copy</string>
     <string name="recipe_copy_suffix">(copy)</string>
     <string name="recipe_name">Name</string>
     <string name="recipe_brewer">Brewer</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Comment</string>
 
     <string name="settings_appearance">Appearance</string>
+    <string name="settings_interface">Interface</string>
+    <string name="interface_new">New</string>
+    <string name="interface_classic">Classic</string>
+    <string name="interface_classic_compact">Compact classic</string>
     <string name="settings_language">Language</string>
     <string name="language_system">System</string>
     <string name="settings_theme">Theme</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Countdown before a pour</string>
     <string name="settings_countdown_hint">Three short cues before the next pour</string>
     <string name="settings_scale">Scale</string>
-    <string name="settings_compact">Compact brew screen</string>
-    <string name="settings_compact_hint">The readings and the steps give up their air so the charts fit without scrolling. Without a scale there are no charts, and the screen stays roomy.</string>
     <string name="settings_auto_finish">Automatic finish</string>
     <string name="settings_auto_finish_hint">End the brew once the dripper or the cup is lifted off the scale</string>
     <string name="settings_pace_tolerance">Flow rate tolerance</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Cue before the target</string>
     <string name="settings_near_target_hint">How many grams before the step target to warn. 0 — right when it is reached</string>
     <string name="scale_question_title">Do you have a Bluetooth scale?</string>
-    <string name="scale_question_text">With a scale the app shows the weight and the pour rate. Without one it stays a timer that follows the recipe. You can change the answer in settings.</string>
+    <string name="scale_question_text">With a scale the app shows the weight and the pour rate. Without a scale, the timer follows the recipe and charts show the planned pour. You can change the answer in settings.</string>
     <string name="scale_question_yes">I do</string>
     <string name="scale_question_no">I do not</string>
     <string name="settings_no_scale">Do not use a scale</string>
     <string name="settings_no_scale_hint">The Bluetooth icon disappears, the app does not look for a scale</string>
-    <string name="settings_auto_connect">Connect on app start</string>
+    <string name="settings_auto_connect">Connect automatically</string>
     <string name="settings_stop_on_disconnect">Stop the timer when the connection drops</string>
     <string name="settings_fix_unit">Keep the scale in grams</string>
     <string name="settings_fix_unit_hint">Recipes and cues are in grams. If the scale switches to ounces, the app switches it back</string>
@@ -320,6 +323,7 @@
     <string name="settings_scale_log">Scale log</string>
     <string name="settings_scale_log_hint">Record the exchange with the scale to a file and send it to the developer</string>
     <string name="settings_release_notes">Release notes</string>
+    <string name="notes_2_0">Choose the new, classic or compact classic layout.\nExplore 12 recipes in the Author’s recipes collection. Enter your dose manually or brew without scales and see a chart based on the recipe.\nAdd a photo and a 1–5 star rating to each brew. Share the photo, charts or both in a light or dark theme.\nScales can connect even if you switch them on later. Choose the audio channel for brew cues in Settings.</string>
     <string name="notes_1_9_8">• In the compact mode the headline of the step is what to do, and the weight to keep goes on the line below\n• The “Hands off the kettle” line is gone</string>
     <string name="notes_1_9_7">• A compact brew screen: the weight chart fits without scrolling. On by default, switched off in the settings\n• The flow rate tolerance can now be set in grams per second\n• The cue before the target accepts 0 — it sounds at the target itself\n• Auto-start and the automatic finish did not work while a recipe was being recorded\n• The counter of recorded pours always showed 0</string>
     <string name="notes_1_9_6">• The swirl starts as soon as the pour is over — the time left over goes into the pause behind it\n• The cooldown timer did not start by itself after a recipe was recorded</string>

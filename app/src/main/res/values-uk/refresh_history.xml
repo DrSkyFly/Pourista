@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Заварювань не знайдено. Спробуйте інший запит.</string>
+    <string name="refresh_history_clear_search">Очистити пошук</string>
+    <string name="refresh_history_cup">Ваша чашка</string>
+    <string name="refresh_history_write_failed">Не вдалося зберегти зміни. Ваші нотатки залишилися тут. Спробуйте ще раз.</string>
+    <string name="refresh_history_no_pours">У цьому записі не виявлено проливів.</string>
+    <string name="refresh_history_save_notes">Зберегти нотатки</string>
+    <string name="refresh_history_without_measurements">Заварено без запису вимірювань</string>
+    <string name="refresh_history_tasting_note">Якою була кава на смак?</string>
+    <string name="refresh_history_tasting_hint">Солодкість, кислотність, тіло… Що змінили б наступного разу?</string>
+    <string name="refresh_history_coffee_setup">Кава й обладнання</string>
+    <string name="refresh_history_charts">Графіки заварювання</string>
+    <string name="refresh_history_unsaved_title">Зберегти нотатки?</string>
+    <string name="refresh_history_unsaved_body">Нотатки про смак та інші зміни ще не збережено.</string>
+    <string name="refresh_history_discard">Відкинути зміни</string>
+    <string name="refresh_history_delete_title">Видалити це заварювання?</string>
+    <string name="refresh_history_delete_body">Це заварювання та нотатки до нього буде видалено з історії.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Przygotuj się do parzenia</string>
+    <string name="refresh_brew_in_progress">Parzenie</string>
+    <string name="refresh_brew_result">Twoja filiżanka</string>
+    <string name="refresh_brew_again">Zaparz ponownie</string>
+    <string name="refresh_brew_options">Opcje parzenia</string>
+    <string name="refresh_brew_plan">Plan nalewania</string>
+    <string name="refresh_brew_charts">Masa i przepływ</string>
+    <string name="refresh_brew_reset_title">Odrzucić to parzenie?</string>
+    <string name="refresh_brew_reset_message">Stoper i pomiary zostaną wyzerowane, a waga wytarowana. Aby zachować parzenie w historii, wybierz Zakończ.</string>
+    <string name="refresh_brew_set_dose">Dawka: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Waga połączona</string>
+    <string name="refresh_brew_connect_scale">Połącz z wagą</string>
+    <string name="refresh_brew_choose_heading">Co parzymy?</string>
+    <string name="refresh_brew_recipe">PRZEPIS</string>
+    <string name="refresh_brew_generator">Generator 4:6</string>
+    <string name="refresh_brew_readings_paused">Brak bieżących odczytów</string>
+    <string name="refresh_brew_remaining">Dolej jeszcze %1$s g</string>
+    <string name="refresh_brew_target_flow">Docelowy przepływ: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Wznów parzenie w dogodnej chwili.</string>
+    <string name="refresh_brew_next_pour">Następny nalew za %2$d s: +%1$s g</string>
+    <string name="refresh_brew_done">Smacznej kawy!</string>
+    <string name="refresh_brew_taste_hint">Gdy kawa przestygnie, zapisz w historii, jak smakowała. Przyda się to przy następnym parzeniu.</string>
+    <string name="refresh_brew_open_history">Otwórz historię i dodaj notatkę</string>
+    <string name="refresh_brew_nothing_found">Nie znaleziono przepisów. Spróbuj innej nazwy.</string>
+    <string name="brew_sound_on">Sygnały dźwiękowe włączone</string>
+    <string name="brew_sound_off">Sygnały dźwiękowe wyłączone</string>
+    <string name="brew_scale_connected">Waga połączona. Dotknij, aby rozłączyć.</string>
+    <string name="brew_water_fixed_value">%1$s g · ilość wody z przepisu</string>
+    <string name="brew_water_scaled_value">%1$s g · według dawki kawy</string>
+    <string name="brew_auto_start_label">Autostart</string>
+    <string name="brew_auto_start_on">Gotowy do startu</string>
+    <string name="brew_auto_start_off">Nieaktywny</string>
+    <string name="brew_recipe_chart">Wykres według przepisu</string>
+    <string name="brew_planned_water">Woda według przepisu</string>
+</resources>

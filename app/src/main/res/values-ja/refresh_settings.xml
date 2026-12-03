@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">スケールの詳細設定</string>
+    <string name="refresh_settings_advanced_hint">流速ガイド、表示の平滑化、接続時の動作</string>
+    <string name="refresh_settings_expanded">展開中</string>
+    <string name="refresh_settings_collapsed">折りたたみ中</string>
+</resources>

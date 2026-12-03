@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_2_0">• Escolha entre três interfaces: nova, clássica e clássica compacta.\n• Experimente receitas autorais, tire fotos e avalie seus preparos. Compartilhe fotos e gráficos com tema claro ou escuro.\n• Informe a dose manualmente. Sem balança, o gráfico segue a receita.\n• Conexão automática com a balança e escolha do canal de áudio para os avisos sonoros.</string>
+    <string name="notes_1_9_6">• O swirl começa assim que o despejo termina. O tempo que sobra é acrescentado à pausa seguinte.\n• Corrigido o início automático do temporizador de resfriamento após a gravação de uma receita.</string>
+    <string name="notes_1_9_5">• O preparo já não termina no meio da receita quando você pressiona o dripper ou esbarra na balança.\n• Saltos bruscos na leitura de peso já não distorcem a vazão nem o gráfico.</string>
+    <string name="notes_1_9_4">• Temporizador de resfriamento de 30 segundos a 20 minutos, com contagem regressiva no topo da tela de preparo.\n• Inicie o temporizador manualmente ou ative o início automático ao finalizar o preparo.</string>
+    <string name="notes_1_9_3">• A tara da Timemore Black Mirror Dot já não falha em tentativas alternadas.\n• Corrigida a falha que interrompia o envio de comandos à balança até o app ser reiniciado.\n• Se a leitura de vazão oscilar, ajuste a suavização nas configurações.\n• As receitas agora têm um campo para o filtro.\n• Se a etapa for mais curta que o despejo, a duração do despejo é reduzida automaticamente.</string>
+    <string name="notes_1_9_2">• Corrigido o peso final baixo demais, registrado quando o dripper já estava sendo levantado.\n• Corrigida a queda em degraus no fim do gráfico de peso.\n• Se o app fosse aberto com o Bluetooth desligado, a busca travava mesmo depois de ligá-lo.\n• Tocar no ícone após desligar o Bluetooth já não fecha o app.</string>
+</resources>

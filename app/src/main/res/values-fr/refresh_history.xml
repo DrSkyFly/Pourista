@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Aucune extraction trouvée. Essayez un autre terme.</string>
+    <string name="refresh_history_clear_search">Effacer la recherche</string>
+    <string name="refresh_history_cup">Votre tasse</string>
+    <string name="refresh_history_write_failed">Impossible d’enregistrer la modification. Vos notes sont toujours là. Réessayez.</string>
+    <string name="refresh_history_no_pours">Aucun versement détecté dans cet enregistrement.</string>
+    <string name="refresh_history_save_notes">Enregistrer les notes</string>
+    <string name="refresh_history_without_measurements">Extraction sans mesures enregistrées</string>
+    <string name="refresh_history_tasting_note">Et en tasse ?</string>
+    <string name="refresh_history_tasting_hint">Sucrosité, acidité, corps… Que changeriez-vous la prochaine fois ?</string>
+    <string name="refresh_history_coffee_setup">Café et matériel</string>
+    <string name="refresh_history_charts">Courbes d’extraction</string>
+    <string name="refresh_history_unsaved_title">Enregistrer vos notes ?</string>
+    <string name="refresh_history_unsaved_body">Vos notes de dégustation et les autres modifications n’ont pas encore été enregistrées.</string>
+    <string name="refresh_history_discard">Abandonner les modifications</string>
+    <string name="refresh_history_delete_title">Supprimer cette extraction ?</string>
+    <string name="refresh_history_delete_body">Cette extraction et ses notes seront supprimées de l’historique.</string>
+</resources>

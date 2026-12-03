@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Усі</string>
+    <string name="recipes_author">Авторські рецепти</string>
+    <string name="recipes_no_author">Авторських рецептів поки немає.</string>
+    <string name="refresh_recipes_favorites">Улюблені</string>
+    <string name="refresh_recipes_recent">Нещодавні</string>
+    <string name="refresh_recipes_brew">Заварити</string>
+    <string name="refresh_recipes_facts">%1$s г → %2$s г · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">За цим запитом рецептів не знайдено. Спробуйте іншу назву або скиньте фільтри.</string>
+    <string name="refresh_recipes_no_favorites">Позначте рецепт зірочкою, щоб він був під рукою.</string>
+    <string name="refresh_recipes_no_recent">Тут з’являться рецепти, які ви оберете для заварювання.</string>
+    <string name="refresh_recipes_show_all">Показати всі рецепти</string>
+    <string name="refresh_recipes_unfavorite">Прибрати з улюблених</string>
+    <string name="refresh_recipes_move_up">Перемістити вгору</string>
+    <string name="refresh_recipes_move_down">Перемістити вниз</string>
+    <string name="refresh_recipes_delete_title">Видалити рецепт?</string>
+    <string name="refresh_recipes_delete_message">«%1$s» буде видалено зі списку ваших рецептів. Збережені заварювання залишаться в історії.</string>
+    <string name="refresh_recipes_replace_title">Триває заварювання</string>
+    <string name="refresh_recipes_replace_message">Якщо обрати «%1$s», незавершене заварювання буде скинуто. Введена доза й показання ваг збережуться.</string>
+    <string name="refresh_recipes_replace_confirm">Скинути й вибрати</string>
+    <string name="refresh_recipes_keep_brewing">Залишити поточне заварювання</string>
+</resources>

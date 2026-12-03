@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Regolazioni avanzate della bilancia</string>
+    <string name="refresh_settings_advanced_hint">Guida al flusso, livellamento e connessione</string>
+    <string name="refresh_settings_expanded">Espanso</string>
+    <string name="refresh_settings_collapsed">Compresso</string>
+</resources>

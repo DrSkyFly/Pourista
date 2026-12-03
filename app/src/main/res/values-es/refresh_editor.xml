@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Café, g</string>
+    <string name="refresh_editor_water">Agua, g</string>
+    <string name="refresh_editor_plan">Plan de vertidos</string>
+    <string name="refresh_editor_plan_hint">Toca un paso para ajustarlo.</string>
+    <string name="refresh_editor_optional">Opcional</string>
+    <string name="refresh_editor_automation">Opciones de preparación</string>
+    <string name="refresh_editor_automation_hint">Inicio automático y modo AeroPress</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d s</string>
+    <string name="refresh_editor_wait_summary">%1$d s</string>
+    <string name="refresh_editor_step_note">Nota del paso (opcional)</string>
+    <string name="refresh_editor_remove_step">Quitar paso</string>
+    <string name="refresh_editor_leave_title">¿Guardar los cambios?</string>
+    <string name="refresh_editor_leave_message">Guarda la receta antes de salir del editor.</string>
+    <string name="refresh_editor_keep_editing">Seguir editando</string>
+    <string name="refresh_editor_discard">Descartar cambios</string>
+    <string name="refresh_editor_delete_title">¿Eliminar la receta?</string>
+    <string name="refresh_editor_delete_message">Se eliminará «%1$s» de tus recetas.</string>
+    <string name="refresh_editor_operation_failed">No se pudo completar la operación. Tus cambios siguen aquí. Inténtalo de nuevo.</string>
+    <string name="refresh_editor_duration">Duración, s</string>
+    <string name="refresh_editor_add_water">Agua que añadir, g</string>
+    <string name="refresh_editor_pour_time">Tiempo de vertido, s</string>
+</resources>

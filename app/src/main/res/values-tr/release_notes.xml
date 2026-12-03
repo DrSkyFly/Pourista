@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_2_0">• Üç arayüz arasından seçim yapın: yeni, klasik ve kompakt klasik.\n• İmzalı tarifleri deneyin, demlemelerinize fotoğraf ve puan ekleyin. Fotoğraf ve grafikleri açık veya koyu temayla paylaşın.\n• Kahve dozunu elle girebilirsiniz. Terazi yoksa grafik tarife göre çizilir.\n• Teraziye otomatik bağlantı ve sesli uyarılar için kanal seçimi eklendi.</string>
+    <string name="notes_1_9_6">• Döküm biter bitmez swirl başlar. Artan süre sonraki beklemeye eklenir.\n• Tarif kaydından sonra soğuma sayacının otomatik başlamaması düzeltildi.</string>
+    <string name="notes_1_9_5">• Demleyiciye bastırınca veya teraziye dokununca demlemenin tarifin ortasında bitmesi düzeltildi.\n• Ağırlıktaki ani sıçramalar artık akış hızını ve grafiği etkilemiyor.</string>
+    <string name="notes_1_9_4">• Soğuma sayacı 30 saniye ile 20 dakika arasında ayarlanabilir. Kalan süre demleme ekranının üstünde görünür.\n• Sayacı elle başlatabilir veya demleme bittiğinde otomatik başlamasını sağlayabilirsiniz.</string>
+    <string name="notes_1_9_3">• Timemore Black Mirror Dot terazide daranın ancak iki denemede bir alınması düzeltildi.\n• Uygulamayı yeniden başlatana kadar teraziye komut gönderilememesi sorunu giderildi.\n• Dalgalanan akış hızı değerini ayarlardan yumuşatabilirsiniz.\n• Tariflere filtre alanı eklendi.\n• Adım süresi dökümden kısaysa döküm süresi artık otomatik kısaltılır.</string>
+    <string name="notes_1_9_2">• Demleyici kaldırılırken okunan ağırlık kayda düşük geçiyordu; bu sorun giderildi.\n• Ağırlık grafiğinin sonundaki basamaklı düşüş düzeltildi.\n• Uygulamayı Bluetooth kapalıyken açınca arama takılı kalıyor, Bluetooth sonradan açılsa da terazi bulunamıyordu.\n• Bluetooth kapatıldıktan sonra simgesine dokunmak artık uygulamayı kapatmıyor.</string>
+</resources>

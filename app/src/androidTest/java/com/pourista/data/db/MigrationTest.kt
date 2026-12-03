@@ -192,6 +192,82 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate11To12_preservesMeasuredAndTimerOnlyBrews() {
+        val name = "migration-test-chart-source.db"
+        helper.createDatabase(name, 11).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO brews (brewed_at, dose_grams, weight_grams, elapsed_ms,
+                                   flow_rate_avg, weight_series, flow_series)
+                VALUES (1, 15, 250, 30000, 4, '0;250', '0;4'),
+                       (2, 15, 0, 30000, 0, '', '')
+                """.trimIndent()
+            )
+        }
+
+        helper.runMigrationsAndValidate(name, 12, true, AppDatabase.MIGRATION_11_12).use { db ->
+            db.query("SELECT weight_series, recipe_chart FROM brews ORDER BY brewed_at").use { cursor ->
+                assertEquals(2, cursor.count)
+                assertTrue(cursor.moveToFirst())
+                assertEquals("0;250", cursor.getString(0))
+                assertEquals(0, cursor.getInt(1))
+                assertTrue(cursor.moveToNext())
+                assertEquals("", cursor.getString(0))
+                assertEquals(0, cursor.getInt(1))
+            }
+        }
+    }
+
+    @Test
+    fun migrate12To13_preservesPersonalAndBuiltInRecipesWithSameName() {
+        val name = "migration-test-author-recipes.db"
+        helper.createDatabase(name, 12).use { db ->
+            for (builtIn in 0..1) {
+                db.execSQL(
+                    """
+                    INSERT INTO recipes (name, brewer, dose_grams, water_grams, water_temp_c,
+                                         is_built_in, is_favorite, created_at, updated_at)
+                    VALUES ('Pour', 'V60', 15, 250, 93, ?, 0, 1, 1)
+                    """.trimIndent(), arrayOf<Any>(builtIn)
+                )
+            }
+        }
+        helper.runMigrationsAndValidate(name, 13, true, AppDatabase.MIGRATION_12_13).use { db ->
+            db.query("SELECT is_built_in, author_key FROM recipes ORDER BY is_built_in").use { cursor ->
+                assertEquals(2, cursor.count)
+                for (builtIn in 0..1) {
+                    assertTrue(cursor.moveToNext())
+                    assertEquals(builtIn, cursor.getInt(0))
+                    assertTrue(cursor.isNull(1))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun migrate13To14_keepsTheChartAndLeavesRatingAndPhotoEmpty() {
+        val name = "migration-test-brew-photo.db"
+        helper.createDatabase(name, 13).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO brews (brewed_at, dose_grams, weight_grams, elapsed_ms,
+                                   flow_rate_avg, weight_series, flow_series, recipe_chart)
+                VALUES (1, 15, 250, 30000, 4, '0;250', '0;4', 1)
+                """.trimIndent()
+            )
+        }
+        helper.runMigrationsAndValidate(name, 14, true, AppDatabase.MIGRATION_13_14).use { db ->
+            db.query("SELECT weight_series, recipe_chart, rating, photo_ref FROM brews").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("0;250", cursor.getString(0))
+                assertEquals(1, cursor.getInt(1))
+                assertTrue(cursor.isNull(2))
+                assertTrue(cursor.isNull(3))
+            }
+        }
+    }
+
     /** A note with no brew must not break the foreign key of the new table. */
     @Test
     fun migrate7To8_dropsOrphanNotes() {

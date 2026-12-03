@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">오디오 채널</string>
+    <string name="settings_sound_channel_hint">안내음이 들리지 않으면(예: 헤드폰 사용 시) 다른 채널을 선택해 보세요.</string>
+    <string name="settings_sound_channel_alarm">알람</string>
+    <string name="settings_sound_channel_media">미디어</string>
+    <string name="settings_sound_channel_notification">알림</string>
+    <string name="settings_sound_channel_ring">벨소리</string>
+    <string name="settings_sound_channel_system">시스템 소리</string>
+    <string name="settings_sound_channel_voice_call">통화 음성</string>
+    <string name="settings_sound_channel_dtmf">다이얼 키패드 소리(DTMF)</string>
+    <string name="settings_sound_channel_accessibility">접근성</string>
+    <string name="settings_sound_channel_assistant">음성 어시스턴트</string>
+</resources>

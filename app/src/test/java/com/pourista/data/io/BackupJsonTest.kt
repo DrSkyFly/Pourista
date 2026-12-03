@@ -5,6 +5,7 @@ import com.pourista.data.model.BrewRecord
 import com.pourista.data.model.Recipe
 import com.pourista.data.model.RecipeStep
 import com.pourista.data.model.StepKind
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -100,6 +101,29 @@ class BackupJsonTest {
         assertEquals(brew.recipeName, back.recipeName)
         // On a new installation the recipe lies under a different id: the link is not carried over.
         assertNull(back.recipeId)
+    }
+
+    @Test
+    fun `backup preserves the source of recipe charts and defaults old brews to measured`() {
+        val projected = brew.copy(recipeChart = true)
+        val text = BackupJson.encode(emptyList(), listOf(projected), now = 1L)
+        assertTrue(BackupJson.decode(text).brews.single().recipeChart)
+        val old = """{"format":"pourista.backup","version":1,"brews":[{"at":100}]}"""
+        assertFalse(BackupJson.decode(old).brews.single().recipeChart)
+    }
+
+    @Test
+    fun `backup preserves valid ratings and excludes device-local photo references`() {
+        val rated = brew.copy(rating = 5, photoRef = "private-photo.jpg")
+        val text = BackupJson.encode(emptyList(), listOf(rated), now = 1L)
+        assertFalse(text.contains("private-photo.jpg"))
+        val restored = BackupJson.decode(text).brews.single()
+        assertEquals(5, restored.rating)
+        assertNull(restored.photoRef)
+        for (invalid in listOf("null", "0", "6", "2.5")) {
+            val old = """{"format":"pourista.backup","version":1,"brews":[{"at":123,"rating":$invalid}]}"""
+            assertNull(BackupJson.decode(old).brews.single().rating)
+        }
     }
 
     @Test

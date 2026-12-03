@@ -162,6 +162,7 @@
     <string name="recipe_new">新建配方</string>
     <string name="recipe_edit_title">配方</string>
     <string name="recipe_empty">还没有配方。用下面的按钮建一个吧。</string>
+    <string name="recipe_save_copy">保存副本</string>
     <string name="recipe_copy_suffix">（副本）</string>
     <string name="recipe_name">名称</string>
     <string name="recipe_brewer">滤杯</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">备注</string>
 
     <string name="settings_appearance">外观</string>
+    <string name="settings_interface">界面</string>
+    <string name="interface_new">新版</string>
+    <string name="interface_classic">经典</string>
+    <string name="interface_classic_compact">经典紧凑</string>
     <string name="settings_language">语言</string>
     <string name="language_system">跟随系统</string>
     <string name="settings_theme">主题</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">注水前倒计时</string>
     <string name="settings_countdown_hint">下一段注水前响三声短提示</string>
     <string name="settings_scale">咖啡秤</string>
-    <string name="settings_compact">紧凑的冲煮界面</string>
-    <string name="settings_compact_hint">读数和步骤收紧留白，图表无需滚动即可看全。没有秤就没有图表，界面保持宽松。</string>
     <string name="settings_auto_finish">自动结束</string>
     <string name="settings_auto_finish_hint">滤杯或杯子一离开秤面就结束这次冲煮</string>
     <string name="settings_pace_tolerance">流速容差</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">接近目标时提示</string>
     <string name="settings_near_target_hint">在距离该步骤目标多少克时提示。0 表示正好达到时</string>
     <string name="scale_question_title">你有蓝牙咖啡秤吗？</string>
-    <string name="scale_question_text">有秤时，应用会显示重量和注水速度；没有秤，它就是一个跟着配方走的计时器。答案可以在设置中修改。</string>
+    <string name="scale_question_text">有秤时，应用会显示重量和注水速度。没有秤时，计时器会跟随配方，图表会显示配方设定的注水过程。答案可以在设置中修改。</string>
     <string name="scale_question_yes">有</string>
     <string name="scale_question_no">没有</string>
     <string name="settings_no_scale">不使用咖啡秤</string>
     <string name="settings_no_scale_hint">蓝牙图标消失，也不再搜索咖啡秤</string>
-    <string name="settings_auto_connect">启动时自动连接</string>
+    <string name="settings_auto_connect">自动连接</string>
     <string name="settings_stop_on_disconnect">连接断开就暂停计时</string>
     <string name="settings_fix_unit">让秤保持克</string>
     <string name="settings_fix_unit_hint">配方和提示都用克。秤要是切到盎司，App 会切回来</string>
@@ -347,4 +350,10 @@
     <string name="scale_log_subject">Pourista · 咖啡秤日志</string>
 
     <string name="settings_sound_credits">提示音来自 freesound.org：Robinhood76（CC BY-NC 4.0）、SpiceProgram（CC BY 3.0）、CalebLopez 和 JohnsonBrandEditing（CC0）</string>
+    <string name="notes_2_0">新版、经典和经典紧凑三种界面任你选择。\n新增 12 份作者配方。粉量可手动输入，没有咖啡秤时也能根据配方生成冲煮曲线。\n为冲煮记录添加照片和 1 至 5 星评分，以浅色或深色主题分享照片、曲线图，或两者一起分享。\n稍后再打开咖啡秤也能自动连接。提示音的播放通道可在设置中选择。</string>
+    <string name="notes_1_9_6">• 注水结束后立即进入摇匀步骤，省下的时间会加到随后的等待阶段。\n• 修复了记录配方后冷却计时器未自动启动的问题。</string>
+    <string name="notes_1_9_5">• 修复了按压滤杯或碰到咖啡秤时冲煮意外结束的问题。\n• 重量的瞬间跳变不再影响流速和曲线图。</string>
+    <string name="notes_1_9_4">• 冷却计时器可设为 30 秒至 20 分钟，倒计时显示在冲煮页面顶部。\n• 可手动开启，也可设置为冲煮结束后自动启动。</string>
+    <string name="notes_1_9_3">• 修复了 Timemore Black Mirror Dot 去皮时好时坏的问题。\n• 修复了应用停止向秤发送指令、必须重启才能恢复的问题。\n• 流速读数波动时，可在设置中调整平滑程度。\n• 配方新增滤纸字段。\n• 注水用时超出步骤时长时，会自动缩短至该步骤内。</string>
+    <string name="notes_1_9_2">• 修复了提起滤杯后才记录重量，导致最终重量偏低的问题。\n• 修复了重量曲线末尾呈阶梯状下降的问题。\n• 修复了在蓝牙关闭时启动应用，随后开启蓝牙仍找不到秤的问题。\n• 修复了关闭蓝牙后点按蓝牙图标导致闪退的问题。</string>
 </resources>

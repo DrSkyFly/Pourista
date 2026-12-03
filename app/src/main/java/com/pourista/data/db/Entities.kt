@@ -27,6 +27,9 @@ data class BrewEntity(
     @ColumnInfo(name = "flow_series") val flowSeries: String,
     @ColumnInfo(name = "recipe_id") val recipeId: Long? = null,
     @ColumnInfo(name = "recipe_name") val recipeName: String? = null,
+    @ColumnInfo(name = "recipe_chart", defaultValue = "0") val recipeChart: Boolean = false,
+    @ColumnInfo(name = "rating") val rating: Int? = null,
+    @ColumnInfo(name = "photo_ref") val photoRef: String? = null,
 )
 
 /** Notes on a brew: bean, roaster, grinder, grind setting, filter, temperature. */
@@ -62,7 +65,7 @@ data class BrewWithNotes(
 )
 
 /** A recipe: brewing and grinding parameters; the steps are stored separately. */
-@Entity(tableName = "recipes")
+@Entity(tableName = "recipes", indices = [Index(value = ["author_key"], unique = true)])
 data class RecipeEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0,
     @ColumnInfo(name = "name") val name: String,
@@ -95,6 +98,7 @@ data class RecipeEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "last_used_at") val lastUsedAt: Long?,
+    @ColumnInfo(name = "author_key") val authorKey: String? = null,
 )
 
 /**

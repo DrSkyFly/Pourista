@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">抽出記録が見つかりません。別の言葉で検索してください。</string>
+    <string name="refresh_history_clear_search">検索をクリア</string>
+    <string name="refresh_history_cup">今回の一杯</string>
+    <string name="refresh_history_write_failed">変更を保存できませんでした。メモは画面に残っています。もう一度お試しください。</string>
+    <string name="refresh_history_no_pours">この記録では注湯を検出できませんでした。</string>
+    <string name="refresh_history_save_notes">メモを保存</string>
+    <string name="refresh_history_without_measurements">計測データのない抽出です</string>
+    <string name="refresh_history_tasting_note">どんな味でしたか？</string>
+    <string name="refresh_history_tasting_hint">甘み、酸味、コクは？ 次に変えたいことも書いておきましょう。</string>
+    <string name="refresh_history_coffee_setup">コーヒー豆と器具</string>
+    <string name="refresh_history_charts">抽出グラフ</string>
+    <string name="refresh_history_unsaved_title">メモを保存しますか？</string>
+    <string name="refresh_history_unsaved_body">テイスティングメモなどの変更はまだ保存されていません。</string>
+    <string name="refresh_history_discard">変更を破棄</string>
+    <string name="refresh_history_delete_title">この抽出記録を削除しますか？</string>
+    <string name="refresh_history_delete_body">この抽出記録とメモが履歴から削除されます。</string>
+</resources>

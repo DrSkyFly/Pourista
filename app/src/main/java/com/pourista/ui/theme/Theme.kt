@@ -1,9 +1,11 @@
 package com.pourista.ui.theme
 
 import android.app.Activity
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -35,6 +37,7 @@ enum class AppPalette { DYNAMIC, CALM, COPPER, FOUR_SIX }
 
 private val LocalBrewAccents = staticCompositionLocalOf { LightAccents }
 private val LocalPalette = staticCompositionLocalOf { AppPalette.COPPER }
+private val LocalClassic = staticCompositionLocalOf { false }
 
 object AppTheme {
     val accents: BrewAccents
@@ -42,6 +45,9 @@ object AppTheme {
 
     val palette: AppPalette
         @Composable @ReadOnlyComposable get() = LocalPalette.current
+
+    val isClassic: Boolean
+        @Composable @ReadOnlyComposable get() = LocalClassic.current
 
     /**
      * The colours of the screen header. In the "4:6" palette it is turquoise, as in the original; in
@@ -58,39 +64,44 @@ object AppTheme {
                 actionIconContentColor = FourSixOnBar,
                 navigationIconContentColor = FourSixOnBar,
             )
-        } else {
+        } else if (isClassic) {
             TopAppBarDefaults.topAppBarColors()
+        } else {
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
     /** In the "4:6" palette the header is rounded at the bottom, as in the original. */
     @Composable
     fun topBarModifier(): Modifier =
         if (palette == AppPalette.FOUR_SIX) {
-            Modifier.clip(RoundedCornerShape(bottomStart = BAR_CORNER, bottomEnd = BAR_CORNER))
+            val corner = if (isClassic) 24.dp else 16.dp
+            Modifier.clip(RoundedCornerShape(bottomStart = corner, bottomEnd = corner))
         } else {
             Modifier
         }
 
-    /**
-     * The backing of the recipe tile. It is coloured only where it does not argue with the main
-     * colour: next to yellow the turquoise is heavy, and the tile stays dark.
-     */
     val recipeTile: Color
-        @Composable get() = if (palette == AppPalette.FOUR_SIX) {
-            MaterialTheme.colorScheme.surfaceContainer
-        } else {
-            MaterialTheme.colorScheme.secondaryContainer
+        @Composable get() = when {
+            !isClassic -> MaterialTheme.colorScheme.surfaceContainerLow
+            palette == AppPalette.FOUR_SIX -> MaterialTheme.colorScheme.surfaceContainer
+            else -> MaterialTheme.colorScheme.secondaryContainer
         }
 }
 
-private val BAR_CORNER = 24.dp
-
-/**
- * Shapes. Larger than the standard ones: Material's 12 dp card rounding is left over from the first
- * versions, while the present language of the system is softer and rounder. Buttons and fields do
- * not take part here, they have a shape of their own.
- */
 private val PouristaShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp),
+)
+
+private val ClassicShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
@@ -98,23 +109,18 @@ private val PouristaShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
-@Composable
-fun PouristaTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
-    palette: AppPalette = AppPalette.DYNAMIC,
-    content: @Composable () -> Unit,
-) {
-    val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
-    val context = LocalContext.current
+private val ClassicLightAccents = LightAccents.copy(onTrackContainer = Color(0xFFDCE8DD))
+private val ClassicDarkAccents = DarkAccents.copy(onTrackContainer = Color(0xFF2C3F32))
+
+internal data class AppColors(val scheme: ColorScheme, val accents: BrewAccents)
+
+internal fun resolveAppColors(context: Context, palette: AppPalette, classic: Boolean, dark: Boolean): AppColors {
     val dynamic = palette == AppPalette.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val colorScheme = when {
         dynamic -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         palette == AppPalette.FOUR_SIX -> if (dark) FourSixDarkColors else FourSixLightColors
         palette == AppPalette.CALM -> if (dark) CalmDarkColors else CalmLightColors
+        classic -> if (dark) ClassicDarkColors else ClassicLightColors
         dark -> DarkColors
         else -> LightColors
     }
@@ -123,9 +129,27 @@ fun PouristaTheme(
     val accents = when {
         palette == AppPalette.FOUR_SIX -> if (dark) FourSixDarkAccents else FourSixLightAccents
         palette == AppPalette.CALM -> if (dark) CalmDarkAccents else CalmLightAccents
+        classic -> if (dark) ClassicDarkAccents else ClassicLightAccents
         dark -> DarkAccents
         else -> LightAccents
     }
+    return AppColors(colorScheme, accents)
+}
+
+@Composable
+fun PouristaTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    palette: AppPalette = AppPalette.DYNAMIC,
+    classic: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val dark = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    val context = LocalContext.current
+    val (colorScheme, accents) = resolveAppColors(context, palette, classic, dark)
 
     // The system bar icons: under the 4:6 header it is always turquoise, so there they are light
     // regardless of the theme, while at the bottom the colour comes from the app background.
@@ -144,11 +168,12 @@ fun PouristaTheme(
     CompositionLocalProvider(
         LocalBrewAccents provides accents,
         LocalPalette provides palette,
+        LocalClassic provides classic,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = FutulaTypography,
-            shapes = PouristaShapes,
+            typography = if (classic) ClassicTypography else FutulaTypography,
+            shapes = if (classic) ClassicShapes else PouristaShapes,
             content = content,
         )
     }

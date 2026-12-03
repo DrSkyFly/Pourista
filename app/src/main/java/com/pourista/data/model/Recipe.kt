@@ -111,7 +111,10 @@ data class Recipe(
     val updatedAt: Long = 0,
     val lastUsedAt: Long? = null,
     val steps: List<RecipeStep> = emptyList(),
+    /** Stable across translations and separate from the user's own copy of the recipe. */
+    val authorKey: String? = null,
 ) {
+    val isAuthorRecipe: Boolean get() = authorKey != null
     val ratio: Float get() = if (doseGrams > 0f) waterGrams / doseGrams else 0f
 
     val totalSec: Int get() = steps.maxOfOrNull { it.endSec } ?: 0
@@ -165,6 +168,18 @@ private const val WATER_ROUNDING_GRAMS = 5f
 private fun roundToStep(value: Float): Float =
     kotlin.math.round(value / WATER_ROUNDING_GRAMS) * WATER_ROUNDING_GRAMS
 
+fun Recipe.personalCopy(newName: String): Recipe = copy(
+    id = 0,
+    name = newName,
+    authorKey = null,
+    isBuiltIn = false,
+    isFavorite = false,
+    createdAt = 0,
+    updatedAt = 0,
+    lastUsedAt = null,
+    steps = steps.map { it.copy(id = 0) },
+)
+
 fun RecipeWithSteps.toDomain(): Recipe = Recipe(
     id = recipe.id,
     name = recipe.name,
@@ -186,6 +201,7 @@ fun RecipeWithSteps.toDomain(): Recipe = Recipe(
     createdAt = recipe.createdAt,
     updatedAt = recipe.updatedAt,
     lastUsedAt = recipe.lastUsedAt,
+    authorKey = recipe.authorKey,
     steps = steps.sortedBy { it.position }.map { it.toDomain() },
 )
 
@@ -221,6 +237,7 @@ fun Recipe.toEntity(now: Long): RecipeEntity = RecipeEntity(
     createdAt = if (createdAt == 0L) now else createdAt,
     updatedAt = now,
     lastUsedAt = lastUsedAt,
+    authorKey = authorKey,
 )
 
 fun List<RecipeStep>.toEntities(recipeId: Long): List<RecipeStepEntity> =

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Zdjęcie parzenia</string>
+    <string name="brew_photo_error">Nie udało się zrobić lub zapisać zdjęcia</string>
+    <string name="brew_photo_open_error">Nie udało się otworzyć parzenia, aby zrobić zdjęcie</string>
+    <string name="brew_share_photo_caption">Zdjęcie z podpisami</string>
+    <string name="brew_share_charts_only">Tylko wykresy</string>
+    <string name="brew_share_photo_charts">Zdjęcie z wykresami</string>
+    <string name="brew_share_no_photo">To parzenie nie ma zdjęcia</string>
+    <string name="brew_share_no_charts">To parzenie nie ma wykresów</string>
+    <string name="brew_share_error">Nie udało się przygotować obrazu do udostępnienia</string>
+    <string name="brew_rating">Ocena</string>
+    <string name="brew_rating_stars">Ocena: %1$d z 5</string>
+    <string name="brew_clear_rating">Usuń ocenę</string>
+</resources>

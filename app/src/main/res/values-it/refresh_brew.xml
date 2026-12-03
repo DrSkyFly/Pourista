@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Prepara la tua tazza</string>
+    <string name="refresh_brew_in_progress">Estrazione in corso</string>
+    <string name="refresh_brew_result">La tua tazza</string>
+    <string name="refresh_brew_again">Prepara di nuovo</string>
+    <string name="refresh_brew_options">Opzioni di estrazione</string>
+    <string name="refresh_brew_plan">Piano delle versate</string>
+    <string name="refresh_brew_charts">Peso e flusso</string>
+    <string name="refresh_brew_reset_title">Scartare questa estrazione?</string>
+    <string name="refresh_brew_reset_message">Il timer e la bilancia verranno azzerati e le misurazioni cancellate. Tocca «Termina» per salvare l’estrazione nella cronologia.</string>
+    <string name="refresh_brew_set_dose">Dose: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Bilancia connessa</string>
+    <string name="refresh_brew_connect_scale">Connetti una bilancia</string>
+    <string name="refresh_brew_choose_heading">Che caffè prepariamo?</string>
+    <string name="refresh_brew_recipe">RICETTA</string>
+    <string name="refresh_brew_generator">Generatore 4:6</string>
+    <string name="refresh_brew_readings_paused">Nessuna misurazione in tempo reale</string>
+    <string name="refresh_brew_remaining">Versa altri %1$s g</string>
+    <string name="refresh_brew_target_flow">Flusso previsto: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Riprendi quando vuoi.</string>
+    <string name="refresh_brew_next_pour">Prossima versata tra %2$d s: +%1$s g</string>
+    <string name="refresh_brew_done">Buon caffè!</string>
+    <string name="refresh_brew_taste_hint">Quando il caffè si raffredda, annota il gusto nella cronologia. Ti aiuterà a regolare la prossima estrazione.</string>
+    <string name="refresh_brew_open_history">Apri la cronologia e aggiungi una nota</string>
+    <string name="refresh_brew_nothing_found">Nessuna ricetta trovata. Prova con un altro nome.</string>
+    <string name="brew_sound_on">Segnali sonori attivi</string>
+    <string name="brew_sound_off">Segnali sonori disattivati</string>
+    <string name="brew_scale_connected">Bilancia connessa. Tocca per disconnetterla.</string>
+    <string name="brew_water_fixed_value">%1$s g · quantità della ricetta</string>
+    <string name="brew_water_scaled_value">%1$s g · in base alla dose di caffè</string>
+    <string name="brew_auto_start_label">Avvio automatico</string>
+    <string name="brew_auto_start_on">Pronto all’avvio</string>
+    <string name="brew_auto_start_off">Disattivato</string>
+    <string name="brew_recipe_chart">Curva prevista dalla ricetta</string>
+    <string name="brew_planned_water">Acqua prevista dalla ricetta</string>
+</resources>

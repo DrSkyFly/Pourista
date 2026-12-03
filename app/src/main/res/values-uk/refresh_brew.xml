@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Підготуйте чашку</string>
+    <string name="refresh_brew_in_progress">Триває заварювання</string>
+    <string name="refresh_brew_result">Ваша чашка</string>
+    <string name="refresh_brew_again">Заварити ще раз</string>
+    <string name="refresh_brew_options">Параметри заварювання</string>
+    <string name="refresh_brew_plan">План проливів</string>
+    <string name="refresh_brew_charts">Вага і швидкість вливання</string>
+    <string name="refresh_brew_reset_title">Скинути це заварювання?</string>
+    <string name="refresh_brew_reset_message">Таймер і вимірювання буде скинуто, а ваги обнулено. Щоб зберегти заварювання в історії, завершіть його.</string>
+    <string name="refresh_brew_set_dose">Доза: %1$s г</string>
+    <string name="refresh_brew_scale_ready">Ваги підключено</string>
+    <string name="refresh_brew_connect_scale">Підключити ваги</string>
+    <string name="refresh_brew_choose_heading">Що заварюємо?</string>
+    <string name="refresh_brew_recipe">РЕЦЕПТ</string>
+    <string name="refresh_brew_generator">Генератор 4:6</string>
+    <string name="refresh_brew_readings_paused">Немає поточних показань</string>
+    <string name="refresh_brew_remaining">Долийте ще %1$s г</string>
+    <string name="refresh_brew_target_flow">Цільова швидкість: %1$s г/с</string>
+    <string name="refresh_brew_resume_hint">Продовжте, коли будете готові.</string>
+    <string name="refresh_brew_next_pour">Наступний пролив через %2$d с: +%1$s г</string>
+    <string name="refresh_brew_done">Смакуйте каву!</string>
+    <string name="refresh_brew_taste_hint">Коли кава охолоне, занотуйте її смак в історії. Це допоможе скоригувати наступне заварювання.</string>
+    <string name="refresh_brew_open_history">Відкрити історію й додати нотатку</string>
+    <string name="refresh_brew_nothing_found">Рецептів не знайдено. Спробуйте іншу назву.</string>
+    <string name="brew_sound_on">Звукові підказки ввімкнено</string>
+    <string name="brew_sound_off">Звукові підказки вимкнено</string>
+    <string name="brew_scale_connected">Ваги підключено. Торкніться, щоб від’єднати.</string>
+    <string name="brew_water_fixed_value">%1$s г · об’єм за рецептом</string>
+    <string name="brew_water_scaled_value">%1$s г · відповідно до дози кави</string>
+    <string name="brew_auto_start_label">Автостарт</string>
+    <string name="brew_auto_start_on">Готовий до запуску</string>
+    <string name="brew_auto_start_off">Вимкнено</string>
+    <string name="brew_recipe_chart">Графік за рецептом</string>
+    <string name="brew_planned_water">Вода за рецептом</string>
+</resources>

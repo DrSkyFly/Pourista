@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">원두량(g)</string>
+    <string name="refresh_editor_water">물의 양(g)</string>
+    <string name="refresh_editor_plan">물 붓기 계획</string>
+    <string name="refresh_editor_plan_hint">단계를 눌러 수정하세요.</string>
+    <string name="refresh_editor_optional">선택 사항</string>
+    <string name="refresh_editor_automation">추출 동작</string>
+    <string name="refresh_editor_automation_hint">자동 시작 및 에어로프레스 모드</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d초</string>
+    <string name="refresh_editor_wait_summary">%1$d초</string>
+    <string name="refresh_editor_step_note">단계 메모(선택 사항)</string>
+    <string name="refresh_editor_remove_step">단계 삭제</string>
+    <string name="refresh_editor_leave_title">변경 사항을 저장할까요?</string>
+    <string name="refresh_editor_leave_message">편집을 마치기 전에 레시피를 저장할 수 있습니다.</string>
+    <string name="refresh_editor_keep_editing">계속 편집</string>
+    <string name="refresh_editor_discard">변경 사항 버리기</string>
+    <string name="refresh_editor_delete_title">레시피를 삭제할까요?</string>
+    <string name="refresh_editor_delete_message">레시피 목록에서 ‘%1$s’ 항목이 삭제됩니다.</string>
+    <string name="refresh_editor_operation_failed">작업을 완료하지 못했습니다. 편집 내용은 그대로 있으니 다시 시도해 주세요.</string>
+    <string name="refresh_editor_duration">단계 시간(초)</string>
+    <string name="refresh_editor_add_water">추가할 물(g)</string>
+    <string name="refresh_editor_pour_time">붓는 시간(초)</string>
+</resources>

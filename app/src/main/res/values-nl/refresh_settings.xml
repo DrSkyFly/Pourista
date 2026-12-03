@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Weegschaal afstellen</string>
+    <string name="refresh_settings_advanced_hint">Schenkadvies, afvlakking en verbindingsinstellingen</string>
+    <string name="refresh_settings_expanded">Uitgeklapt</string>
+    <string name="refresh_settings_collapsed">Ingeklapt</string>
+</resources>

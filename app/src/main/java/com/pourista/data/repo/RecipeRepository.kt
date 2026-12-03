@@ -2,6 +2,7 @@ package com.pourista.data.repo
 
 import com.pourista.data.db.RecipeDao
 import com.pourista.data.model.Recipe
+import com.pourista.data.model.personalCopy
 import com.pourista.data.model.toDomain
 import com.pourista.data.model.toEntities
 import com.pourista.data.model.toEntity
@@ -19,6 +20,7 @@ class RecipeRepository(private val dao: RecipeDao) {
     suspend fun recipeById(id: Long): Recipe? = dao.recipeById(id)?.toDomain()
 
     suspend fun save(recipe: Recipe, now: Long = System.currentTimeMillis()): Long {
+        if (recipe.isAuthorRecipe) return saveNewOnTop(recipe.personalCopy(recipe.name), now)
         val id = dao.upsertRecipeWithSteps(
             recipe = recipe.toEntity(now),
             steps = recipe.steps.toEntities(recipe.id),
@@ -57,15 +59,7 @@ class RecipeRepository(private val dao: RecipeDao) {
 
     /** A copy of a recipe for editing: built-in recipes are not edited in place. */
     suspend fun duplicate(recipe: Recipe, newName: String): Long = saveNewOnTop(
-        recipe.copy(
-            id = 0,
-            name = newName,
-            isBuiltIn = false,
-            isFavorite = false,
-            createdAt = 0,
-            lastUsedAt = null,
-            steps = recipe.steps.map { it.copy(id = 0) },
-        )
+        recipe.personalCopy(newName)
     )
 
     /**
@@ -79,6 +73,7 @@ class RecipeRepository(private val dao: RecipeDao) {
                 recipe.copy(
                     id = 0,
                     isBuiltIn = false,
+                    authorKey = null,
                     createdAt = 0,
                     lastUsedAt = null,
                     steps = recipe.steps.map { it.copy(id = 0) },
@@ -86,8 +81,23 @@ class RecipeRepository(private val dao: RecipeDao) {
             )
         }.reversed()
 
-    /** Everything in the database — for a backup. */
-    suspend fun exportAll(): List<Recipe> = dao.allRecipes().map { it.toDomain() }
+    suspend fun exportAll(): List<Recipe> = dao.recipesForBackup().map { it.toDomain() }
+
+    /** Called inside a database transaction so a language change publishes the complete collection. */
+    suspend fun syncAuthorRecipes(recipes: List<Recipe>, now: Long = System.currentTimeMillis()) {
+        val existing = dao.authorRecipes().associate { it.recipe.authorKey to it.toDomain() }
+        for (preset in recipes) {
+            val current = existing[preset.authorKey]
+            val next = preset.copy(
+                id = current?.id ?: 0,
+                createdAt = current?.createdAt ?: now,
+                updatedAt = current?.updatedAt ?: now,
+                lastUsedAt = current?.lastUsedAt,
+            )
+            if (current?.copy(steps = current.steps.map { it.copy(id = 0) }) == next) continue
+            dao.upsertRecipeWithSteps(next.toEntity(next.updatedAt), next.steps.toEntities(next.id))
+        }
+    }
 
     /**
      * Restoring from a backup. A recipe with the same name is skipped: a fresh installation

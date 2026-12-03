@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_format">Photo format</string>
+    <string name="brew_photo_square">Square</string>
+    <string name="brew_photo_original">Original</string>
+</resources>

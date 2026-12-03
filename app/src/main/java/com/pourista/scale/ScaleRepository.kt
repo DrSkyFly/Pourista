@@ -18,6 +18,7 @@ import com.welie.blessed.BluetoothPeripheral
 import com.welie.blessed.ConnectionState
 import com.welie.blessed.WriteType
 import com.welie.blessed.asUInt8
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,8 +30,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.startCoroutine
 import kotlin.math.abs
 
 enum class ConnectionStatus {
@@ -55,12 +60,23 @@ data class ScaleState(
      */
     val flowRate: Float? = null,
     val batteryPercent: Int? = null,
+    /** Первое измерение именно этого соединения может совпасть с последним весом предыдущего. */
+    val hasFreshWeight: Boolean = false,
+    val connectionId: Long = 0,
 ) {
     val isConnected: Boolean get() = status == ConnectionStatus.CONNECTED
     val isBusy: Boolean
         get() = status == ConnectionStatus.SCANNING ||
             status == ConnectionStatus.CONNECTING ||
             status == ConnectionStatus.RECONNECTING
+}
+
+/** В активном приложении возвращаемся к поиску в эфире, если соединение так и не стало рабочим. */
+internal fun ScaleState.needsFreshScan(waitingMs: Long): Boolean = when (status) {
+    ConnectionStatus.RECONNECTING -> true
+    ConnectionStatus.CONNECTING -> waitingMs >= 24_000L
+    ConnectionStatus.CONNECTED -> !hasFreshWeight && waitingMs >= 40_000L
+    else -> false
 }
 
 /**
@@ -86,14 +102,28 @@ class ScaleRepository(context: Context) {
                 Log.e(TAG, "Failure while working with the scale", error)
             },
     )
+    // Serialize scan ownership, connection callbacks, and changes from the UI.
+    private val connectionScope = CoroutineScope(scope.coroutineContext + Dispatchers.Main.immediate)
 
     private val _state = MutableStateFlow(ScaleState())
     val state: StateFlow<ScaleState> = _state.asStateFlow()
 
     private var peripheral: BluetoothPeripheral? = null
     private var reconnectJob: Job? = null
+    private var releaseJob: Job? = null
+    private var manualScanPending = false
     private var heartbeatJob: Job? = null
     private var tareJob: Job? = null
+
+    /** Ends a search that found nothing: an open-ended scan drains the battery for nobody. */
+    private var scanTimeoutJob: Job? = null
+    private var scanIsAutomatic = false
+    private var autoDiscoveryJob: Job? = null
+    private var autoConnectEnabled = false
+    private var appForeground = false
+    private var resumeManualScan = false
+    private var linkAttemptStartedAt = 0L
+    private var connectionSequence = 0L
 
     /**
      * The protocol of the connected scale. Until the first find it is our own: it is the only
@@ -117,10 +147,6 @@ class ScaleRepository(context: Context) {
     /** When the scale was last asked to come back to grams. */
     private var lastUnitCommandAt = 0L
 
-    /** Whether at least one parsed weight has arrived since connecting. */
-    @Volatile
-    private var readingSeen = false
-
     /** A protocol recording is running: the log is kept while it is here. */
     @Volatile
     private var diagnostics: ScaleDiagnostics? = null
@@ -137,22 +163,19 @@ class ScaleRepository(context: Context) {
           handler holds nothing but a log line. So we watch the adapter ourselves.
         */
         central.observeAdapterState { adapterState ->
-            when (adapterState) {
-                BluetoothAdapter.STATE_ON -> onBluetoothOn()
-                BluetoothAdapter.STATE_OFF -> onBluetoothOff()
+            connectionScope.launch {
+                when (adapterState) {
+                    BluetoothAdapter.STATE_ON -> onBluetoothOn()
+                    BluetoothAdapter.STATE_OFF -> onBluetoothOff()
+                }
             }
         }
     }
 
-    /**
-     * Bluetooth has been turned on. The search resumes only if we were the ones who did not
-     * start it because the adapter was off: in every other case the scale is not wanted right
-     * now, and there is no reason to go on the air.
-     */
     private fun onBluetoothOn() {
         if (_state.value.status != ConnectionStatus.BLUETOOTH_OFF) return
-        Log.d(TAG, "Bluetooth turned on, resuming the search")
-        startScan()
+        _state.update { it.copy(status = ConnectionStatus.IDLE) }
+        if (resumeManualScan) startScan()
     }
 
     /**
@@ -165,6 +188,8 @@ class ScaleRepository(context: Context) {
         reconnectJob?.cancel()
         heartbeatJob?.cancel()
         tareJob?.cancel()
+        resumeManualScan = resumeManualScan || (scanTimeoutJob != null && !scanIsAutomatic)
+        stopScan(ConnectionStatus.BLUETOOTH_OFF)
         peripheral = null
         _state.update { ScaleState(status = ConnectionStatus.BLUETOOTH_OFF) }
     }
@@ -178,6 +203,7 @@ class ScaleRepository(context: Context) {
      */
     fun simulate(connected: Boolean, grams: Float = 0f, title: String = "LFSmart Scale") {
         if (!BuildConfig.DEBUG) return
+        stopScan()
         _state.update {
             if (!connected) {
                 ScaleState()
@@ -187,6 +213,8 @@ class ScaleRepository(context: Context) {
                     deviceName = title,
                     weightGrams = grams,
                     batteryPercent = 96,
+                    hasFreshWeight = true,
+                    connectionId = if (it.isConnected) it.connectionId else ++connectionSequence,
                 )
             }
         }
@@ -211,74 +239,157 @@ class ScaleRepository(context: Context) {
         ContextCompat.checkSelfPermission(appContext, it) == PackageManager.PERMISSION_GRANTED
     }
 
-    @SuppressLint("MissingPermission")
-    fun startScan() {
-        if (!hasPermissions()) {
-            Log.d(TAG, "No Bluetooth permissions, not starting the search")
+    fun setAutoConnect(enabled: Boolean) {
+        if (autoConnectEnabled == enabled) return
+        autoConnectEnabled = enabled
+        if (enabled) userDisconnected = false
+        updateAutoDiscovery()
+    }
+
+    fun setAppForeground(foreground: Boolean) {
+        appForeground = foreground
+        updateAutoDiscovery()
+    }
+
+    private fun updateAutoDiscovery() {
+        if (!appForeground || !autoConnectEnabled) {
+            autoDiscoveryJob?.cancel()
+            autoDiscoveryJob = null
+            if (scanIsAutomatic) stopScan()
             return
         }
-        // Without this check the status would go to "searching" while no search started at
-        // all, and the next call would run into the check a line below.
+        if (autoDiscoveryJob?.isActive == true) return
+        autoDiscoveryJob = connectionScope.launch {
+            while (isActive) {
+                if (!userDisconnected && !diagnosticScan) {
+                    if (_state.value.needsFreshScan(SystemClock.elapsedRealtime() - linkAttemptStartedAt)) {
+                        Log.d(TAG, "Restarting discovery after an incomplete scale connection")
+                        releaseConnection()
+                    } else {
+                        scan(automatic = true)
+                    }
+                }
+                delay(AUTO_DISCOVERY_INTERVAL_MS)
+            }
+        }
+    }
+
+    fun startScan() {
+        userDisconnected = false
+        when (_state.value.status) {
+            ConnectionStatus.SCANNING -> stopScan()
+            ConnectionStatus.CONNECTING, ConnectionStatus.RECONNECTING -> releaseConnection()
+            else -> Unit
+        }
+        scan(automatic = false)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun scan(automatic: Boolean) {
+        if (releaseJob?.isActive == true) {
+            if (!automatic) manualScanPending = true
+            return
+        }
+        if (_state.value.isConnected || _state.value.isBusy || !hasPermissions()) return
         if (!bluetoothEnabled()) {
-            Log.d(TAG, "Bluetooth is off, not starting the search")
+            if (!automatic) resumeManualScan = true
             _state.update { it.copy(status = ConnectionStatus.BLUETOOTH_OFF) }
             return
         }
-        if (_state.value.isConnected || _state.value.status == ConnectionStatus.SCANNING) return
-        userDisconnected = false
+        resumeManualScan = false
+        if (diagnosticScan) {
+            diagnosticScan = false
+            runCatching { central.stopScan() }
+        }
         observeConnectionStateOnce()
         _state.update { it.copy(status = ConnectionStatus.SCANNING) }
+        scanIsAutomatic = automatic
+        Log.d(TAG, if (automatic) "Starting automatic scale search" else "Starting manual scale search")
+        val timeout = connectionScope.launch {
+            delay(if (autoConnectEnabled && appForeground) AUTO_SCAN_WINDOW_MS else SCAN_TIMEOUT_MS)
+            Log.d(TAG, "No scale found, stopping the search")
+            stopScan()
+        }
+        scanTimeoutJob = timeout
         runCatching {
             // We look over the whole air and match the names ourselves: the library compares
             // case-sensitively, and a scale advertised as "TIMEMORE_Dot" did not fall under a
             // lowercase "timemore".
             central.scanForPeripherals(
                 { found, scanResult ->
-                    val name = found.advertisedName(scanResult)
-                    val matched = ScaleDrivers.forName(name) ?: return@scanForPeripherals
-                    val mark = if (matched.experimental) ", support is in beta" else ""
-                    Log.d(TAG, "Found a scale $name (${matched.title}$mark), RSSI ${scanResult.rssi}")
-                    central.stopScan()
-                    peripheral = found
-                    driver = matched
-                    _state.update {
-                        it.copy(status = ConnectionStatus.CONNECTING, deviceName = name)
+                    connectionScope.launch {
+                        if (scanTimeoutJob !== timeout) return@launch
+                        val advertised = found.advertisedName(scanResult)
+                        val advertisedDriver = ScaleDrivers.forName(advertised)
+                        val name = if (advertisedDriver != null) advertised else found.name
+                        val matched = advertisedDriver ?: ScaleDrivers.forName(name) ?: return@launch
+                        val mark = if (matched.experimental) ", support is in beta" else ""
+                        Log.d(TAG, "Found a scale $name (${matched.title}$mark), RSSI ${scanResult.rssi}")
+                        stopScan(ConnectionStatus.CONNECTING)
+                        linkAttemptStartedAt = SystemClock.elapsedRealtime()
+                        peripheral = found
+                        driver = matched
+                        _state.update { it.copy(deviceName = name) }
+                        connect(found)
                     }
-                    connect(found)
                 },
                 { failure ->
-                    Log.d(TAG, "The search failed: $failure")
-                    _state.update { it.copy(status = ConnectionStatus.IDLE) }
+                    connectionScope.launch {
+                        if (scanTimeoutJob !== timeout) return@launch
+                        Log.d(TAG, "The search failed: $failure")
+                        stopScan()
+                    }
                 },
             )
         }.onFailure { error ->
             Log.d(TAG, "Could not start the search: $error")
-            _state.update { it.copy(status = ConnectionStatus.IDLE) }
+            stopScan()
         }
     }
 
     @SuppressLint("MissingPermission")
-    fun stopScan() {
-        central.stopScan()
-        if (_state.value.status == ConnectionStatus.SCANNING) {
-            _state.update { it.copy(status = ConnectionStatus.IDLE) }
-        }
+    private fun stopScan(nextStatus: ConnectionStatus = ConnectionStatus.IDLE) {
+        val timeout = scanTimeoutJob ?: return
+        scanTimeoutJob = null
+        scanIsAutomatic = false
+        timeout.cancel()
+        runCatching { central.stopScan() }
+        _state.update { it.copy(status = nextStatus) }
     }
 
     @SuppressLint("MissingPermission")
     fun disconnect() {
         userDisconnected = true
+        manualScanPending = false
+        resumeManualScan = false
+        releaseConnection()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun releaseConnection() {
         reconnectJob?.cancel()
         heartbeatJob?.cancel()
         tareJob?.cancel()
-        runCatching { central.stopScan() }
+        stopScan()
         // The library may have forgotten the device already — that happens after the adapter is
         // turned off. It then throws an exception when asked to disconnect.
-        peripheral?.let { device ->
-            scope.launch { runCatching { central.cancelConnection(device) } }
-        }
+        val device = peripheral
         peripheral = null
         _state.update { ScaleState() }
+        if (device != null) {
+            val released = CompletableDeferred<Unit>()
+            requestLinkChange({ central.cancelConnection(device) }) { released.complete(Unit) }
+            releaseJob = connectionScope.launch {
+                // Сканирование при ещё открытом GATT получает от Blessed «already connecting».
+                // При выключении Bluetooth библиотека может не вызвать callback отмены.
+                withTimeoutOrNull(RELEASE_TIMEOUT_MS) { released.await() }
+                releaseJob = null
+                if (manualScanPending && !userDisconnected) {
+                    manualScanPending = false
+                    scan(automatic = false)
+                }
+            }
+        }
     }
 
     /**
@@ -349,10 +460,7 @@ class ScaleRepository(context: Context) {
         diagnostics = null
         if (diagnosticScan) {
             diagnosticScan = false
-            central.stopScan()
-            if (_state.value.status == ConnectionStatus.SCANNING) {
-                _state.update { it.copy(status = ConnectionStatus.IDLE) }
-            }
+            runCatching { central.stopScan() }
         }
         return log.text()
     }
@@ -403,6 +511,7 @@ class ScaleRepository(context: Context) {
             log.note("No Bluetooth permission — could not look over the air")
             return
         }
+        stopScan()
         diagnosticScan = true
         val seen = mutableSetOf<String>()
         runCatching {
@@ -424,74 +533,96 @@ class ScaleRepository(context: Context) {
     }
 
     private fun connect(target: BluetoothPeripheral) {
-        scope.launch {
-            runCatching { central.connectPeripheral(target) }
-                .onFailure {
-                    Log.d(TAG, "Could not connect: $it")
+        requestLinkChange({ central.connectPeripheral(target) }) { result ->
+            result.onFailure {
+                Log.d(TAG, "Could not connect: $it")
+                if (peripheral === target && _state.value.status == ConnectionStatus.CONNECTING) {
+                    peripheral = null
                     _state.update { state -> state.copy(status = ConnectionStatus.IDLE) }
                 }
+            }
         }
+    }
+
+    // У Blessed один callback на попытку соединения и её отмену. После отмены первая
+    // операция может не вернуться: не оставляем её дочерней задачей репозитория.
+    private fun requestLinkChange(request: suspend () -> Unit, done: (Result<Unit>) -> Unit) {
+        request.startCoroutine(Continuation(Dispatchers.Main.immediate, done))
     }
 
     private fun observeConnectionStateOnce() {
         if (connectionObserverStarted) return
         connectionObserverStarted = true
         central.observeConnectionState { device, state ->
-            Log.d(TAG, "Scale ${device.name}: $state")
-            when (state) {
-                ConnectionState.CONNECTING ->
-                    _state.update { it.copy(status = ConnectionStatus.CONNECTING) }
+            connectionScope.launch {
+                if (peripheral !== device || userDisconnected) return@launch
+                Log.d(TAG, "Scale ${device.name}: $state")
+                when (state) {
+                    ConnectionState.CONNECTING, ConnectionState.DISCONNECTING -> Unit
 
-                ConnectionState.CONNECTED -> {
-                    peripheral = device
-                    _state.update {
-                        it.copy(status = ConnectionStatus.CONNECTED, deviceName = device.name)
+                    ConnectionState.CONNECTED -> {
+                        val connectionId = ++connectionSequence
+                        linkAttemptStartedAt = SystemClock.elapsedRealtime()
+                        _state.update {
+                            it.copy(status = ConnectionStatus.CONNECTED,
+                                hasFreshWeight = false, connectionId = connectionId)
+                        }
+                        startObserving(device, connectionId)
                     }
-                    startObserving(device)
-                }
 
-                ConnectionState.DISCONNECTING -> Unit
-
-                ConnectionState.DISCONNECTED -> {
-                    heartbeatJob?.cancel()
-                    _state.update {
-                        it.copy(
-                            status = if (userDisconnected) {
-                                ConnectionStatus.IDLE
-                            } else {
-                                ConnectionStatus.RECONNECTING
-                            },
-                            // The last weight is left on the screen, while a flow rate with no
-                            // new packets would mean a pour that is not happening.
-                            flowRate = null,
-                            batteryPercent = null,
-                        )
+                    ConnectionState.DISCONNECTED -> {
+                        val reconnect = _state.value.status != ConnectionStatus.CONNECTING
+                        heartbeatJob?.cancel()
+                        _state.update {
+                            it.copy(
+                                status = if (reconnect) ConnectionStatus.RECONNECTING else ConnectionStatus.IDLE,
+                                // Keep the last weight, but clear live flow and battery readings.
+                                flowRate = null,
+                                batteryPercent = null,
+                                hasFreshWeight = false,
+                            )
+                        }
+                        if (reconnect) scheduleReconnect(device) else peripheral = null
                     }
-                    if (!userDisconnected) scheduleReconnect(device)
                 }
             }
         }
     }
 
+    /**
+     * Brings the link back: several tries with a pause between them, not a single shot. One
+     * try missed a scale switched off and on again, and when the library had not yet taken
+     * the disconnect in, the status hung on "reconnecting" with nobody working on it.
+     *
+     * A loop already running is left alone: every failed attempt echoes back through the
+     * connection observer, and restarting the loop from there would make it endless.
+     */
     private fun scheduleReconnect(device: BluetoothPeripheral) {
-        reconnectJob?.cancel()
-        reconnectJob = scope.launch {
+        if (reconnectJob?.isActive == true) return
+        reconnectJob = connectionScope.launch {
+            repeat(RECONNECT_ATTEMPTS) {
+                delay(RECONNECT_DELAY_MS)
+                if (userDisconnected || _state.value.isConnected) return@launch
+                // A device the library knows nothing about it refuses to hand over — with an
+                // exception rather than with a null.
+                val known = runCatching { central.getPeripheral(device.address) }.getOrNull()
+                if (known?.getState() == ConnectionState.DISCONNECTED) {
+                    peripheral = known
+                    connect(known)
+                }
+            }
             delay(RECONNECT_DELAY_MS)
-            if (userDisconnected) return@launch
-            // A device the library knows nothing about it refuses to hand over — with an
-            // exception rather than with a null.
-            val known = runCatching { central.getPeripheral(device.address) }.getOrNull()
-            if (known?.getState() == ConnectionState.DISCONNECTED) {
-                connect(device)
+            // The scale stayed silent through every try: it is off, stop pretending otherwise.
+            if (_state.value.status == ConnectionStatus.RECONNECTING) {
+                releaseConnection()
             }
         }
     }
 
-    private fun startObserving(device: BluetoothPeripheral) {
+    private fun startObserving(device: BluetoothPeripheral, connectionId: Long) {
         val active = refineDriver(device)
         active.reset()
-        readingSeen = false
-        scope.launch {
+        connectionScope.launch {
             try {
                 val weight = device.getCharacteristic(active.service, active.weightCharacteristic)
                 val battery = active.batteryService?.let { service ->
@@ -500,6 +631,7 @@ class ScaleRepository(context: Context) {
 
                 if (weight != null) {
                     device.observe(weight) { value ->
+                        if (!isCurrentConnection(connectionId)) return@observe
                         val reading = active.parseWeight(value) ?: run {
                             // On some scales the battery arrives in a frame of its own into the
                             // same characteristic as the weight.
@@ -511,7 +643,6 @@ class ScaleRepository(context: Context) {
                             return@observe
                         }
                         logPacket(value, reading)
-                        readingSeen = true
                         // The scale may show ounces: recipes and guidance are in grams, so we
                         // put it back if the model can do that. Packets come ten a second, while
                         // the unit does not switch instantly — otherwise the scale would manage
@@ -526,8 +657,9 @@ class ScaleRepository(context: Context) {
                             }
                         }
                         _state.update { state ->
-                            state.copy(
+                            if (!state.isConnected || state.connectionId != connectionId) state else state.copy(
                                 weightGrams = reading.grams,
+                                hasFreshWeight = true,
                                 flowRate = reading.flowRate,
                                 batteryPercent = reading.batteryPercent ?: state.batteryPercent,
                             )
@@ -539,7 +671,10 @@ class ScaleRepository(context: Context) {
                 // same packet as the weight.
                 if (battery != null) {
                     device.observe(battery) { value ->
-                        _state.update { it.copy(batteryPercent = value.asUInt8()?.toInt()) }
+                        _state.update { state ->
+                            if (state.connectionId != connectionId || !state.isConnected) state
+                            else state.copy(batteryPercent = value.asUInt8()?.toInt())
+                        }
                     }
                 }
 
@@ -563,14 +698,18 @@ class ScaleRepository(context: Context) {
                 // drop commands sent one after another.
                 startup.forEachIndexed { index, command ->
                     if (index > 0) delay(COMMAND_GAP_MS)
+                    if (!isCurrentConnection(connectionId)) return@launch
                     sendCommand(device, command)
                 }
-                startHeartbeat(device, active)
+                if (isCurrentConnection(connectionId)) startHeartbeat(device, active)
             } catch (e: Exception) {
                 Log.d(TAG, "Could not subscribe to the characteristics: $e")
             }
         }
     }
+
+    private fun isCurrentConnection(id: Long): Boolean =
+        _state.value.let { it.isConnected && it.connectionId == id }
 
     /**
      * Refines the driver by the services of the device. The name shows the model but not the
@@ -583,9 +722,10 @@ class ScaleRepository(context: Context) {
         if (device.getCharacteristic(current.service, current.weightCharacteristic) != null) {
             return current
         }
+        val name = _state.value.deviceName ?: device.name
         val better = ScaleDrivers.all.firstOrNull { candidate ->
             candidate !== current &&
-                candidate.matches(device.name) &&
+                candidate.matches(name) &&
                 device.getCharacteristic(candidate.service, candidate.weightCharacteristic) != null
         } ?: return current
 
@@ -609,7 +749,7 @@ class ScaleRepository(context: Context) {
                 if (!_state.value.isConnected) break
                 // The scale may have missed the introduction — then there is no weight at all.
                 // We repeat it until the first packet shows up.
-                if (!readingSeen) {
+                if (!_state.value.hasFreshWeight) {
                     active.onConnectCommands().forEach {
                         sendCommand(device, it, silent = true)
                         delay(COMMAND_GAP_MS)
@@ -714,7 +854,7 @@ class ScaleRepository(context: Context) {
      */
     @SuppressLint("MissingPermission")
     private fun BluetoothPeripheral.advertisedName(result: ScanResult): String =
-        name.ifBlank { result.scanRecord?.deviceName.orEmpty() }
+        result.scanRecord?.deviceName?.takeIf { it.isNotBlank() } ?: name
 
     private fun BluetoothGattCharacteristic.propertyNames(): String = buildList {
         if (properties and BluetoothGattCharacteristic.PROPERTY_READ != 0) add("read")
@@ -729,6 +869,18 @@ class ScaleRepository(context: Context) {
     companion object {
         private const val TAG = "ScaleRepository"
         private const val RECONNECT_DELAY_MS = 10_000L
+        private const val RELEASE_TIMEOUT_MS = 8_000L
+
+        /** How many times the link is brought up again before the scale counts as switched off. */
+        private const val RECONNECT_ATTEMPTS = 6
+
+        /** A scale on the table shows up in seconds; a minute of silence means there is none. */
+        private const val SCAN_TIMEOUT_MS = 60_000L
+        /** За 12 секунд принимаем рекламу; следующий цикл открывает новую регистрацию сканирования. */
+        private const val AUTO_SCAN_WINDOW_MS = 12_000L
+
+        /** Check for an idle radio between attempts, including after a platform scan failure. */
+        private const val AUTO_DISCOVERY_INTERVAL_MS = 8_000L
         private const val PACKET_LOG_INTERVAL_MS = 1_000L
 
         /** The pause between commands: sent back to back, the scale loses them. */

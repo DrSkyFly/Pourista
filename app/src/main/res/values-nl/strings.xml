@@ -162,6 +162,7 @@
     <string name="recipe_new">Nieuw recept</string>
     <string name="recipe_edit_title">Recept</string>
     <string name="recipe_empty">Nog geen recepten. Maak het eerste met de knop hieronder.</string>
+    <string name="recipe_save_copy">Kopie opslaan</string>
     <string name="recipe_copy_suffix">(kopie)</string>
     <string name="recipe_name">Naam</string>
     <string name="recipe_brewer">Dripper</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Opmerking</string>
 
     <string name="settings_appearance">Weergave</string>
+    <string name="settings_interface">Interface</string>
+    <string name="interface_new">Nieuw</string>
+    <string name="interface_classic">Klassiek</string>
+    <string name="interface_classic_compact">Klassiek compact</string>
     <string name="settings_language">Taal</string>
     <string name="language_system">Systeem</string>
     <string name="settings_theme">Thema</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Aftellen voor het schenken</string>
     <string name="settings_countdown_hint">Drie korte signalen voor de volgende schenkbeurt</string>
     <string name="settings_scale">Weegschaal</string>
-    <string name="settings_compact">Compact brouwscherm</string>
-    <string name="settings_compact_hint">Metingen en stappen geven ruimte prijs zodat de grafieken zonder scrollen passen. Zonder weegschaal zijn er geen grafieken en blijft het scherm ruim.</string>
     <string name="settings_auto_finish">Automatisch afronden</string>
     <string name="settings_auto_finish_hint">Het zetsel afsluiten zodra de dripper of de kop van de weegschaal gaat</string>
     <string name="settings_pace_tolerance">Speling in de flow</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Signaal voor het doel</string>
     <string name="settings_near_target_hint">Hoeveel gram voor het doel van de stap waarschuwen. 0 — precies bij het bereiken</string>
     <string name="scale_question_title">Heb je een bluetooth-weegschaal?</string>
-    <string name="scale_question_text">Met een weegschaal toont de app gewicht en flow. Zonder blijft het een timer die het recept volgt. Het antwoord kun je in de instellingen wijzigen.</string>
+    <string name="scale_question_text">Met een weegschaal toont de app gewicht en flow. Zonder weegschaal volgt de timer het recept en tonen de grafieken het geplande schenkverloop. Het antwoord kun je in de instellingen wijzigen.</string>
     <string name="scale_question_yes">Ja</string>
     <string name="scale_question_no">Nee</string>
     <string name="settings_no_scale">Geen weegschaal gebruiken</string>
     <string name="settings_no_scale_hint">Het Bluetooth-pictogram verdwijnt, er wordt geen weegschaal gezocht</string>
-    <string name="settings_auto_connect">Verbinden bij het starten</string>
+    <string name="settings_auto_connect">Automatisch verbinden</string>
     <string name="settings_stop_on_disconnect">Timer stoppen als de verbinding wegvalt</string>
     <string name="settings_fix_unit">Weegschaal in grammen houden</string>
     <string name="settings_fix_unit_hint">Recepten en aanwijzingen zijn in grammen. Springt de weegschaal naar ounces, dan zet de app hem terug</string>
@@ -347,4 +350,10 @@
     <string name="scale_log_subject">Pourista · logboek weegschaal</string>
 
     <string name="settings_sound_credits">Signaalgeluiden van freesound.org: Robinhood76 (CC BY-NC 4.0), SpiceProgram (CC BY 3.0), CalebLopez en JohnsonBrandEditing (CC0)</string>
+    <string name="notes_2_0">Kies uit drie interfaces: Nieuw, Klassiek en Klassiek compact.\nOntdek 12 recepten van de maker. Voer de koffiedosis handmatig in of zet zonder weegschaal en bekijk de grafiek op basis van het recept.\nVoeg een foto en 1 tot 5 sterren toe aan je bereiding. Deel de foto, de grafieken of beide in een licht of donker thema.\nDe app kan ook automatisch verbinden als je de weegschaal later aanzet. Kies het audiokanaal voor de geluidssignalen in de instellingen.</string>
+    <string name="notes_1_9_6">• Het swirlen begint zodra je klaar bent met schenken. De resterende tijd komt bij de volgende pauze.\n• De afkoeltimer start nu ook automatisch na het opnemen van een recept.</string>
+    <string name="notes_1_9_5">• De bereiding stopt niet meer halverwege als je op de dripper drukt of tegen de weegschaal stoot.\n• Plotselinge gewichtspieken tellen niet meer mee in de flow of de grafiek.</string>
+    <string name="notes_1_9_4">• Stel de afkoeltimer in van 30 seconden tot 20 minuten. Bovenaan het zetscherm zie je de resterende tijd.\n• Start de timer zelf of laat hem automatisch beginnen zodra de bereiding klaar is.</string>
+    <string name="notes_1_9_3">• Tarreren werkte soms niet op de Timemore Black Mirror Dot. Dat is verholpen.\n• Soms stuurde de app pas na een herstart weer opdrachten naar de weegschaal. Dat is verholpen.\n• Je kunt de afvlakking van de flow instellen als de meting schommelt.\n• Recepten hebben nu een veld voor het filter.\n• Duurt het schenken langer dan de stap, dan wordt de schenktijd ingekort.</string>
+    <string name="notes_1_9_2">• Het gewicht werd pas tijdens het optillen van de dripper vastgelegd en viel daardoor te laag uit. Het wordt nu eerder gemeten.\n• De gewichtsgrafiek loopt aan het eind niet meer trapsgewijs omlaag.\n• Als je de app met Bluetooth uit startte, bleef hij zoeken zonder de weegschaal te vinden zodra je Bluetooth aanzette. Dit is opgelost.\n• De app crasht niet meer als je na het uitschakelen van Bluetooth op het Bluetooth-pictogram tikt.</string>
 </resources>

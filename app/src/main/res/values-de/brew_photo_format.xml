@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_take_photo">Foto aufnehmen</string>
+    <string name="brew_replace_photo">Foto erneut aufnehmen</string>
+    <string name="brew_photo_format">Fotoformat</string>
+    <string name="brew_photo_square">Quadratisch</string>
+    <string name="brew_photo_original">Original</string>
+</resources>

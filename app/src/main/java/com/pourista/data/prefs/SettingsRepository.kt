@@ -1,6 +1,7 @@
 package com.pourista.data.prefs
 
 import android.content.Context
+import android.media.AudioAttributes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -38,16 +39,33 @@ data class FortySixPreset(
     val lockRatio: Boolean,
 )
 
+enum class InterfaceMode {
+    NEW, CLASSIC, CLASSIC_COMPACT;
+
+    val isClassic: Boolean get() = this != NEW
+}
+
+enum class BrewShareTheme { LIGHT, DARK }
+
+enum class SoundChannel(val usage: Int) {
+    ALARM(AudioAttributes.USAGE_ALARM),
+    MEDIA(AudioAttributes.USAGE_MEDIA),
+    NOTIFICATION(AudioAttributes.USAGE_NOTIFICATION),
+    RING(AudioAttributes.USAGE_NOTIFICATION_RINGTONE),
+    SYSTEM(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION),
+    VOICE_CALL(AudioAttributes.USAGE_VOICE_COMMUNICATION),
+    DTMF(AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING),
+    ACCESSIBILITY(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY),
+    ASSISTANT(AudioAttributes.USAGE_ASSISTANT),
+}
+
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val palette: AppPalette = AppPalette.DYNAMIC,
+    val interfaceMode: InterfaceMode = InterfaceMode.NEW,
     val keepScreenOn: Boolean = true,
-    /**
-     * A tighter brew screen: the readings and the step guidance give up their air so that the
-     * charts fit under them without scrolling. Whoever wants the air back turns it off.
-     */
-    val compactBrew: Boolean = true,
     val soundCues: Boolean = true,
+    val soundChannel: SoundChannel = SoundChannel.ALARM,
     val hapticCues: Boolean = true,
     val countdownCue: Boolean = true,
     /** How many grams before the step target to give a cue. */
@@ -105,6 +123,8 @@ data class AppSettings(
     val cooldownSeconds: Int = DEFAULT_COOLDOWN_SECONDS,
     /** Wind the cooldown timer by itself as soon as the brew is over. */
     val cooldownAutoStart: Boolean = false,
+    /** Follows the interface theme until a theme is selected for sharing. */
+    val brewShareTheme: BrewShareTheme? = null,
 ) {
     /**
      * Time to ask about the scale: there has been no answer yet, and the app has never been
@@ -119,12 +139,14 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val themeMode = stringPreferencesKey("theme_mode")
+        val brewShareTheme = stringPreferencesKey("brew_share_theme")
         val palette = stringPreferencesKey("palette")
+        val interfaceMode = stringPreferencesKey("interface_mode")
         /** The old shape of the setting: before the palettes the wallpaper was a checkbox. */
         val dynamicColor = booleanPreferencesKey("dynamic_color")
         val keepScreenOn = booleanPreferencesKey("keep_screen_on")
-        val compactBrew = booleanPreferencesKey("compact_brew")
         val soundCues = booleanPreferencesKey("sound_cues")
+        val soundChannel = stringPreferencesKey("sound_channel")
         val hapticCues = booleanPreferencesKey("haptic_cues")
         val countdownCue = booleanPreferencesKey("countdown_cue")
         val nearTargetGrams = floatPreferencesKey("near_target_grams")
@@ -171,9 +193,13 @@ class SettingsRepository(private val context: Context) {
             palette = prefs[Keys.palette]?.let { value ->
                 runCatching { AppPalette.valueOf(value) }.getOrNull()
             } ?: if (prefs[Keys.dynamicColor] == false) AppPalette.COPPER else AppPalette.DYNAMIC,
+            interfaceMode = InterfaceMode.entries.firstOrNull { it.name == prefs[Keys.interfaceMode] }
+                ?: InterfaceMode.NEW,
+            brewShareTheme = BrewShareTheme.entries.firstOrNull { it.name == prefs[Keys.brewShareTheme] },
             keepScreenOn = prefs[Keys.keepScreenOn] ?: true,
-            compactBrew = prefs[Keys.compactBrew] ?: true,
             soundCues = prefs[Keys.soundCues] ?: true,
+            soundChannel = SoundChannel.entries.firstOrNull { it.name == prefs[Keys.soundChannel] }
+                ?: SoundChannel.ALARM,
             hapticCues = prefs[Keys.hapticCues] ?: true,
             countdownCue = prefs[Keys.countdownCue] ?: true,
             nearTargetGrams = prefs[Keys.nearTargetGrams] ?: DEFAULT_NEAR_TARGET_GRAMS,
@@ -221,11 +247,17 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) = edit { it[Keys.themeMode] = mode.name }
 
+    suspend fun setBrewShareTheme(theme: BrewShareTheme) = edit { it[Keys.brewShareTheme] = theme.name }
+
     suspend fun setPalette(palette: AppPalette) = edit { it[Keys.palette] = palette.name }
+
+    suspend fun setInterfaceMode(mode: InterfaceMode) = edit { it[Keys.interfaceMode] = mode.name }
 
     suspend fun setKeepScreenOn(enabled: Boolean) = edit { it[Keys.keepScreenOn] = enabled }
 
     suspend fun setSoundCues(enabled: Boolean) = edit { it[Keys.soundCues] = enabled }
+
+    suspend fun setSoundChannel(channel: SoundChannel) = edit { it[Keys.soundChannel] = channel.name }
 
     suspend fun setHapticCues(enabled: Boolean) = edit { it[Keys.hapticCues] = enabled }
 
@@ -242,8 +274,6 @@ class SettingsRepository(private val context: Context) {
         edit { it[Keys.flowSmoothing] = smoothing.name }
 
     suspend fun setAutoFinish(enabled: Boolean) = edit { it[Keys.autoFinish] = enabled }
-
-    suspend fun setCompactBrew(enabled: Boolean) = edit { it[Keys.compactBrew] = enabled }
 
     suspend fun setUseScale(enabled: Boolean) = edit { it[Keys.useScale] = enabled }
 

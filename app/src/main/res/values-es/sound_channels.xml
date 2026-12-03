@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">Canal de audio</string>
+    <string name="settings_sound_channel_hint">Si no oyes los avisos sonoros, por ejemplo con auriculares, prueba otro canal.</string>
+    <string name="settings_sound_channel_alarm">Alarma</string>
+    <string name="settings_sound_channel_media">Multimedia</string>
+    <string name="settings_sound_channel_notification">Notificaciones</string>
+    <string name="settings_sound_channel_ring">Tono de llamada</string>
+    <string name="settings_sound_channel_system">Sonidos del sistema</string>
+    <string name="settings_sound_channel_voice_call">Llamada de voz</string>
+    <string name="settings_sound_channel_dtmf">Tonos de marcación (DTMF)</string>
+    <string name="settings_sound_channel_accessibility">Accesibilidad</string>
+    <string name="settings_sound_channel_assistant">Asistente de voz</string>
+</resources>

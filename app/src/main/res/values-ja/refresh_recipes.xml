@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">すべて</string>
+    <string name="recipes_author">作者のレシピ</string>
+    <string name="recipes_no_author">作者のレシピはありません。</string>
+    <string name="refresh_recipes_favorites">お気に入り</string>
+    <string name="refresh_recipes_recent">最近使ったレシピ</string>
+    <string name="refresh_recipes_brew">抽出する</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">該当するレシピがありません。別の名前で検索するか、絞り込みを解除してください。</string>
+    <string name="refresh_recipes_no_favorites">レシピに星を付けると、ここからすぐに開けます。</string>
+    <string name="refresh_recipes_no_recent">抽出に選んだレシピがここに表示されます。</string>
+    <string name="refresh_recipes_show_all">すべてのレシピを表示</string>
+    <string name="refresh_recipes_unfavorite">お気に入りから削除</string>
+    <string name="refresh_recipes_move_up">上へ移動</string>
+    <string name="refresh_recipes_move_down">下へ移動</string>
+    <string name="refresh_recipes_delete_title">レシピを削除しますか？</string>
+    <string name="refresh_recipes_delete_message">「%1$s」をレシピ一覧から削除します。保存済みの抽出記録は履歴に残ります。</string>
+    <string name="refresh_recipes_replace_title">抽出中です</string>
+    <string name="refresh_recipes_replace_message">「%1$s」を選ぶと、進行中の抽出を破棄します。入力した粉量とスケールの計測値は引き継がれます。</string>
+    <string name="refresh_recipes_replace_confirm">破棄して選択</string>
+    <string name="refresh_recipes_keep_brewing">今の抽出を続ける</string>
+</resources>

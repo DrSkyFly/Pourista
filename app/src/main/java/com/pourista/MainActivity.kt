@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.core.content.IntentCompat
 import com.pourista.core.AppLocale
@@ -26,17 +27,14 @@ import com.pourista.ui.AppNavigation
 import com.pourista.ui.components.ReleaseNotesDialog
 import com.pourista.ui.components.ScaleQuestionDialog
 import com.pourista.ui.theme.PouristaTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private val permissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-            val settings = container.settingsState.value
-            if (granted.values.all { it } && settings.useScale && settings.autoConnectOnLaunch) {
-                container.scale.startScan()
-            }
-        }
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
     private val container: AppContainer get() = appContainer
 
@@ -52,24 +50,31 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        // We ask for permissions only once the scale question has been asked and answered with
-        // "yes". The settings are read from the storage: on a fresh installation the common state
-        // still holds the defaults, and the dialog would pop up before the question.
+        // Both the first-run answer and enabling a scale later in Settings pass through this flow.
+        // A permission dialog may pause the activity. Returning from it must not prompt again.
         lifecycleScope.launch {
-            val settings = container.settings.current()
-            val ready = settings.useScale && !settings.needScaleQuestion
-            if (ready && !container.scale.hasPermissions()) {
-                permissionLauncher.launch(ScaleRepository.requiredPermissions())
-            }
+            container.settings.settings
+                .map { it.useScale && !it.needScaleQuestion }
+                .flowWithLifecycle(lifecycle)
+                .distinctUntilChanged()
+                .collect { useScale ->
+                    if (useScale && !container.scale.hasPermissions()) {
+                        permissionLauncher.launch(ScaleRepository.requiredPermissions())
+                    }
+                }
         }
 
-        openRecipeFrom(intent)
+        // Only on the first creation. After a process death the system recreates the activity
+        // with the same intent, and a task started by a .pour file would import it again on
+        // every return from the recents.
+        if (savedInstanceState == null) openRecipeFrom(intent)
 
         setContent {
             val settings by container.settingsState.collectAsStateWithLifecycle()
             PouristaTheme(
                 themeMode = settings.themeMode,
                 palette = settings.palette,
+                classic = settings.interfaceMode.isClassic,
             ) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     AppNavigation()
@@ -77,6 +82,16 @@ class MainActivity : ComponentActivity() {
                 FirstRun()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (++startedActivities == 1) container.scale.setAppForeground(true)
+    }
+
+    override fun onStop() {
+        if (--startedActivities == 0) container.scale.setAppForeground(false)
+        super.onStop()
     }
 
     /** The app was already open, and a file was tapped outside it. */
@@ -122,7 +137,6 @@ class MainActivity : ComponentActivity() {
                 container.settings.setUseScale(hasScale)
                 container.settings.setScaleAsked()
             }
-            if (hasScale) permissionLauncher.launch(ScaleRepository.requiredPermissions())
         }
 
         when (ask) {
@@ -153,5 +167,10 @@ class MainActivity : ComponentActivity() {
             Unit
         }
         ReleaseNotesDialog(onDismiss = close)
+    }
+
+    private companion object {
+        // Opening a .pour file can start a second MainActivity before the first one stops.
+        var startedActivities = 0
     }
 }

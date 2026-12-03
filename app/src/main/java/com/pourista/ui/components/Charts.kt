@@ -29,7 +29,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -52,7 +55,7 @@ fun SeriesChart(
     modifier: Modifier = Modifier,
     height: Dp = 120.dp,
     lineColor: Color = MaterialTheme.colorScheme.primary,
-    fillColor: Color = lineColor.copy(alpha = 0.18f),
+    fillColor: Color = lineColor.copy(alpha = 0.10f),
     /** Recipe targets: drawn with a visible dashed line and a label. */
     guides: List<Float> = emptyList(),
     guideColor: Color = MaterialTheme.colorScheme.tertiary,
@@ -71,8 +74,8 @@ fun SeriesChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val measurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
-    val guideStyle = TextStyle(fontSize = 10.sp, color = guideColor)
+    val labelStyle = TextStyle(fontSize = 11.sp, color = labelColor, fontFeatureSettings = "tnum")
+    val guideStyle = labelStyle.copy(color = guideColor, fontWeight = FontWeight.Medium)
 
     val dataMax = values.maxOrNull() ?: 0f
     val (axisMax, ticks) = chartAxis(
@@ -143,10 +146,10 @@ internal fun DrawScope.drawSeries(
             val value = tickStep * tick
             val y = yOf(value)
             drawLine(
-                color = gridColor.copy(alpha = if (tick == 0) 0.9f else 0.4f),
+                color = gridColor.copy(alpha = if (tick == 0) 0.65f else 0.35f),
                 start = Offset(plotLeft, y),
                 end = Offset(size.width, y),
-                strokeWidth = 1.dp.toPx(),
+                strokeWidth = 0.75.dp.toPx(),
             )
             // Zero is not labelled: the bottom of the chart is clear enough without a figure,
             // and a line there collides with the time labels.
@@ -166,11 +169,11 @@ internal fun DrawScope.drawSeries(
         if (guide <= 0f || guide > axisMax) return@forEach
         val y = yOf(guide)
         drawLine(
-            color = guideColor,
+            color = guideColor.copy(alpha = 0.8f),
             start = Offset(plotLeft, y),
             end = Offset(size.width, y),
-            strokeWidth = 1.5.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
+            strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
         )
         val layout = measurer.measure(AnnotatedString(formatTick(guide)), guideStyle)
         drawText(
@@ -206,7 +209,7 @@ internal fun DrawScope.drawSeries(
         path = line,
         color = lineColor,
         style = Stroke(
-            width = 2.5.dp.toPx(),
+            width = 2.dp.toPx(),
             cap = StrokeCap.Round,
             join = StrokeJoin.Round,
         ),
@@ -219,8 +222,8 @@ internal fun DrawScope.drawSeries(
         while (second <= durationSec) {
             val x = plotLeft + plotWidth * (second / durationSec.toFloat())
             drawLine(
-                color = gridColor.copy(alpha = 0.25f),
-                start = Offset(x, 0f),
+                color = gridColor.copy(alpha = 0.65f),
+                start = Offset(x, plotBottom - 3.dp.toPx()),
                 end = Offset(x, plotBottom),
                 strokeWidth = 1.dp.toPx(),
             )
@@ -325,7 +328,7 @@ fun LabeledChart(
     focusMax: Float? = null,
     height: Dp = 120.dp,
     axisSteps: List<Float> = WEIGHT_AXIS_STEPS,
-    durationSec: Int = values.size,
+    durationSec: Int = values.lastIndex.coerceAtLeast(0),
 ) {
     // The point under the finger: hold it and we show what was here and when.
     var scrub by remember(values.size) { mutableStateOf<Int?>(null) }
@@ -335,13 +338,16 @@ fun LabeledChart(
         "${formatClock(second)} · ${formatTick(values[index])} $unit"
     }
 
-    Column(modifier = modifier) {
+    val description = readout ?: values.lastOrNull()?.let { "${formatTick(it)} $unit" }
+    Column(modifier = modifier.semantics(mergeDescendants = true) {
+        contentDescription = listOfNotNull(title, description).joinToString(": ")
+    }) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = title, style = MaterialTheme.typography.labelLarge)
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
             Text(
                 text = readout ?: unit,
                 style = MaterialTheme.typography.labelMedium,

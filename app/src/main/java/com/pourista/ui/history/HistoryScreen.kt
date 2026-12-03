@@ -1,25 +1,25 @@
 package com.pourista.ui.history
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -38,12 +38,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pourista.R
 import com.pourista.ui.listSidePadding
 import com.pourista.core.formatGrams
-import com.pourista.core.formatRatio
 import com.pourista.core.formatTimerWithTenths
 import com.pourista.data.model.BrewRecord
 import com.pourista.ui.components.EmptyState
@@ -62,17 +65,19 @@ fun HistoryScreen(
     onOpenDraft: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
+    classic: Boolean = false,
 ) {
     val brews by viewModel.brews.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
 
-    // The header moves away on scroll: in the history every card is tall, and giving up a whole
-    // screen row to a single word is a waste.
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val deletedText = stringResource(R.string.history_deleted)
     val undoText = stringResource(R.string.action_undo)
+
+    val recordedName = stringResource(R.string.recipe_recorded_name)
+    val noPours = stringResource(R.string.refresh_history_no_pours)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -106,13 +111,17 @@ fun HistoryScreen(
                 item {
                     EmptyState(
                         icon = Icons.Rounded.History,
-                        text = stringResource(R.string.history_empty),
+                        text = stringResource(
+                            if (query.isBlank()) R.string.history_empty
+                            else R.string.refresh_history_no_results,
+                        ),
+                        actionText = if (query.isNotBlank()) stringResource(R.string.refresh_history_clear_search) else null,
+                        onAction = if (query.isNotBlank()) ({ viewModel.setQuery("") }) else null,
                     )
                 }
             }
 
             items(brews, key = { it.id }) { record ->
-                val recordedName = stringResource(R.string.recipe_recorded_name)
                 SwipeToDelete(
                     onDelete = {
                         viewModel.delete(record)
@@ -128,15 +137,20 @@ fun HistoryScreen(
                     // record vanishes with a lurch and the neighbours jump.
                     modifier = Modifier.animateItem(),
                 ) {
-                    BrewHistoryCard(
-                        record = record,
-                        onClick = { onOpen(record.id) },
-                        onMakeRecipe = {
-                            val name = record.recipeName?.takeIf { it.isNotBlank() }
-                                ?: "$recordedName ${formatDateTime(record.brewedAt)}"
-                            if (viewModel.buildRecipe(record, name)) onOpenDraft()
-                        },
-                    )
+                    if (classic) {
+                        ClassicHistoryCard(
+                            record = record,
+                            onOpen = { onOpen(record.id) },
+                            onMakeRecipe = {
+                                val name = record.recipeName?.takeIf { it.isNotBlank() }
+                                    ?: "$recordedName ${formatDateTime(record.brewedAt)}"
+                                if (viewModel.buildRecipe(record, name)) onOpenDraft()
+                                else scope.launch { snackbarHostState.showSnackbar(noPours) }
+                            },
+                        )
+                    } else {
+                        BrewHistoryCard(record = record, onClick = { onOpen(record.id) })
+                    }
                 }
             }
         }
@@ -183,96 +197,112 @@ private fun SwipeToDelete(
 private fun BrewHistoryCard(
     record: BrewRecord,
     onClick: () -> Unit,
-    onMakeRecipe: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
+    val bean = record.notes.bean?.takeIf { it.isNotBlank() }
+    val recipe = record.recipeName?.takeIf { it.isNotBlank() }
+        ?: record.notes.brewer?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.history_untitled)
+    val hasChart = record.hasChartData()
+
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = record.recipeName?.takeIf { it.isNotBlank() }
-                            ?: record.notes.brewer?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.history_untitled),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = formatDateTime(record.brewedAt),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text(
+                    text = formatDateTime(record.brewedAt),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                record.rating?.let { rating ->
+                    HistoryRatingLabel(rating)
+                }
+            }
+            Text(
+                text = bean ?: recipe,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (bean != null) {
+                Text(
+                    text = recipe,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                val gram = stringResource(R.string.unit_gram)
+                Text(
+                    text = listOfNotNull(
+                        record.doseGrams.takeIf { it > 0f }?.let { "${formatGrams(it)} $gram" },
+                        record.weightGrams.takeIf { hasChart && it > 0f }
+                            ?.let { "${formatGrams(it, 0)} $gram" },
+                        formatTimerWithTenths(record.elapsedMs),
+                        if (record.recipeChart) stringResource(R.string.brew_recipe_chart) else null,
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                if (hasChart) {
+                    SeriesChart(
+                        values = record.weightSeries,
+                        modifier = Modifier.width(76.dp),
+                        height = 24.dp,
+                        fillColor = Color.Transparent,
+                        showAxis = false,
                     )
                 }
-                // A recipe from a pour only when there is something to take apart: without a scale
-                // the chart is empty, and there is nothing to assemble the steps from.
-                if (record.weightSeries.size > 1) {
-                    IconButton(onClick = onMakeRecipe) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.PlaylistAdd,
-                            contentDescription = stringResource(R.string.history_make_recipe),
-                        )
-                    }
-                }
-                Text(
-                    text = formatTimerWithTenths(record.elapsedMs),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
             }
-
-            // Brewed without a scale — there are no grams in the record, and a "0 g → 0 g" line would
-            // only confuse. We then show the dose alone, if it was entered.
-            val summary = when {
-                record.weightGrams > 0f -> stringResource(
-                    R.string.history_summary,
-                    formatGrams(record.doseGrams),
-                    formatGrams(record.weightGrams, 0),
-                    formatRatio(record.doseGrams, record.weightGrams),
-                )
-
-                record.doseGrams > 0f -> stringResource(
-                    R.string.history_dose_only,
-                    formatGrams(record.doseGrams),
-                )
-
-                else -> null
-            }
-            if (summary != null) {
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-
-            // A grind setting without a grinder is half the information: "22" means different things
-            // on different mills. We write it in one line, so the card does not grow.
             val grind = listOfNotNull(
                 record.notes.grinder?.takeIf { it.isNotBlank() },
-                record.notes.grindSetting?.takeIf { it.isNotBlank() }
-                    ?.let { stringResource(R.string.recipe_grind_value, it) },
-            ).joinToString(" · ").takeIf { it.isNotBlank() }
-            if (grind != null) {
+                record.notes.grindSetting?.takeIf { it.isNotBlank() },
+            ).joinToString(" · ")
+            if (grind.isNotBlank()) {
                 Text(
                     text = grind,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-
-            if (record.weightSeries.size > 1) {
-                // In the list the chart is not a drawing but a stroke: by it one recognises the shape
-                // of the pour, while the figures are looked at in the brew card.
-                SeriesChart(
-                    values = record.weightSeries,
-                    modifier = Modifier.padding(top = 12.dp),
-                    height = 56.dp,
-                    showAxis = false,
+            record.notes.extra?.takeIf { it.isNotBlank() }?.let { note ->
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun HistoryRatingLabel(rating: Int) {
+    val ratingDescription = stringResource(R.string.brew_rating_stars, rating)
+    Row(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = ratingDescription },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Icon(Icons.Rounded.Star, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(rating.toString(), style = MaterialTheme.typography.labelLarge)
     }
 }
 

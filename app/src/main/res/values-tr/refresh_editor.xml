@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Kahve, g</string>
+    <string name="refresh_editor_water">Su, g</string>
+    <string name="refresh_editor_plan">Döküm planı</string>
+    <string name="refresh_editor_plan_hint">Düzenlemek için bir adıma dokunun.</string>
+    <string name="refresh_editor_optional">İsteğe bağlı</string>
+    <string name="refresh_editor_automation">Demleme ayarları</string>
+    <string name="refresh_editor_automation_hint">Otomatik başlatma ve AeroPress modu</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d sn</string>
+    <string name="refresh_editor_wait_summary">%1$d sn</string>
+    <string name="refresh_editor_step_note">Adım notu (isteğe bağlı)</string>
+    <string name="refresh_editor_remove_step">Adımı kaldır</string>
+    <string name="refresh_editor_leave_title">Değişiklikler kaydedilsin mi?</string>
+    <string name="refresh_editor_leave_message">Düzenleyiciden çıkmadan önce tarifi kaydedin.</string>
+    <string name="refresh_editor_keep_editing">Düzenlemeye devam et</string>
+    <string name="refresh_editor_discard">Değişiklikleri iptal et</string>
+    <string name="refresh_editor_delete_title">Tarif silinsin mi?</string>
+    <string name="refresh_editor_delete_message">“%1$s” tarif listenizden silinecek.</string>
+    <string name="refresh_editor_operation_failed">İşlem tamamlanamadı. Değişiklikleriniz hâlâ burada. Tekrar deneyin.</string>
+    <string name="refresh_editor_duration">Süre, sn</string>
+    <string name="refresh_editor_add_water">Eklenecek su, g</string>
+    <string name="refresh_editor_pour_time">Döküm süresi, sn</string>
+</resources>

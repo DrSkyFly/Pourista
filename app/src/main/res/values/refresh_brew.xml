@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Prepare your cup</string>
+    <string name="refresh_brew_in_progress">Brewing</string>
+    <string name="refresh_brew_result">Your cup</string>
+    <string name="refresh_brew_again">Brew again</string>
+    <string name="refresh_brew_options">Brew options</string>
+    <string name="refresh_brew_plan">Pour plan</string>
+    <string name="refresh_brew_charts">Weight and flow</string>
+    <string name="refresh_brew_reset_title">Discard this brew?</string>
+    <string name="refresh_brew_reset_message">The timer and measurements will be cleared and the scale will be zeroed. Finish the brew instead to keep it in history.</string>
+    <string name="refresh_brew_set_dose">Dose: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Scale connected</string>
+    <string name="refresh_brew_connect_scale">Connect a scale</string>
+    <string name="refresh_brew_choose_heading">What are we brewing?</string>
+    <string name="refresh_brew_recipe">RECIPE</string>
+    <string name="refresh_brew_generator">4:6 generator</string>
+    <string name="refresh_brew_readings_paused">No live readings</string>
+    <string name="refresh_brew_remaining">Pour %1$s g more</string>
+    <string name="refresh_brew_target_flow">Target flow: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Resume when you are ready.</string>
+    <string name="refresh_brew_next_pour">Next: +%1$s g in %2$d s</string>
+    <string name="refresh_brew_done">Enjoy your coffee.</string>
+    <string name="refresh_brew_taste_hint">When it cools, note the taste in history. It will help you refine the next cup.</string>
+    <string name="refresh_brew_open_history">Open history and add a note</string>
+    <string name="refresh_brew_nothing_found">No recipes found. Try another name.</string>
+    <string name="brew_sound_on">Sound cues on</string>
+    <string name="brew_sound_off">Sound cues off</string>
+    <string name="brew_scale_connected">Scale connected; tap to disconnect</string>
+    <string name="brew_water_fixed_value">%1$s g · recipe volume</string>
+    <string name="brew_water_scaled_value">%1$s g · follows coffee dose</string>
+    <string name="brew_auto_start_label">Auto-start</string>
+    <string name="brew_auto_start_on">Armed</string>
+    <string name="brew_auto_start_off">Not armed</string>
+    <string name="brew_recipe_chart">Recipe-based chart</string>
+    <string name="brew_planned_water">Recipe water</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Photo de l’extraction</string>
+    <string name="brew_photo_error">Impossible de prendre ou d’enregistrer la photo.</string>
+    <string name="brew_photo_open_error">Impossible d’ouvrir l’extraction pour prendre une photo.</string>
+    <string name="brew_share_photo_caption">Photo légendée</string>
+    <string name="brew_share_charts_only">Courbes seules</string>
+    <string name="brew_share_photo_charts">Photo avec courbes</string>
+    <string name="brew_share_no_photo">Cette extraction n’a pas de photo.</string>
+    <string name="brew_share_no_charts">Cette extraction n’a pas de courbes.</string>
+    <string name="brew_share_error">Impossible de préparer l’image pour le partage.</string>
+    <string name="brew_rating">Évaluation</string>
+    <string name="brew_rating_stars">Évaluation : %1$d sur 5</string>
+    <string name="brew_clear_rating">Effacer l’évaluation</string>
+</resources>

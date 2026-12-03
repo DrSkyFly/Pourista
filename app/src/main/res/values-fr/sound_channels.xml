@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">Canal audio</string>
+    <string name="settings_sound_channel_hint">Si vous n’entendez pas les signaux sonores, par exemple avec un casque, essayez un autre canal.</string>
+    <string name="settings_sound_channel_alarm">Alarme</string>
+    <string name="settings_sound_channel_media">Multimédia</string>
+    <string name="settings_sound_channel_notification">Notifications</string>
+    <string name="settings_sound_channel_ring">Sonnerie</string>
+    <string name="settings_sound_channel_system">Sons du système</string>
+    <string name="settings_sound_channel_voice_call">Appel vocal</string>
+    <string name="settings_sound_channel_dtmf">Tonalités du clavier (DTMF)</string>
+    <string name="settings_sound_channel_accessibility">Accessibilité</string>
+    <string name="settings_sound_channel_assistant">Assistant vocal</string>
+</resources>

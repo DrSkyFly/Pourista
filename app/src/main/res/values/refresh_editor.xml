@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Coffee, g</string>
+    <string name="refresh_editor_water">Water, g</string>
+    <string name="refresh_editor_plan">Pour plan</string>
+    <string name="refresh_editor_plan_hint">Tap a step to adjust it.</string>
+    <string name="refresh_editor_optional">Optional</string>
+    <string name="refresh_editor_automation">Brewing behaviour</string>
+    <string name="refresh_editor_automation_hint">Auto-start and AeroPress mode</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d s</string>
+    <string name="refresh_editor_wait_summary">%1$d s</string>
+    <string name="refresh_editor_step_note">Step note (optional)</string>
+    <string name="refresh_editor_remove_step">Remove step</string>
+    <string name="refresh_editor_leave_title">Save your changes?</string>
+    <string name="refresh_editor_leave_message">Keep this recipe before leaving the editor.</string>
+    <string name="refresh_editor_keep_editing">Keep editing</string>
+    <string name="refresh_editor_discard">Discard changes</string>
+    <string name="refresh_editor_delete_title">Delete recipe?</string>
+    <string name="refresh_editor_delete_message">“%1$s” will be removed from your recipes.</string>
+    <string name="refresh_editor_operation_failed">Could not finish the operation. Your changes are still here — please try again.</string>
+    <string name="refresh_editor_duration">Time, s</string>
+    <string name="refresh_editor_add_water">Add, g</string>
+    <string name="refresh_editor_pour_time">Pour, s</string>
+</resources>

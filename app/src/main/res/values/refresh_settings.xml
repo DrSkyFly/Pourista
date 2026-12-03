@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Fine-tune your scale</string>
+    <string name="refresh_settings_advanced_hint">Flow guidance, smoothing and connection behavior</string>
+    <string name="refresh_settings_expanded">Expanded</string>
+    <string name="refresh_settings_collapsed">Collapsed</string>
+</resources>

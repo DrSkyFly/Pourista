@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  We hand outside only what gets shared: scale logs and brew pictures. Both folders are
-  temporary, in the cache.
+  Камера и меню отправки получают доступ только к временным файлам в кэше.
 -->
 <paths>
     <cache-path name="logs" path="logs/" />
     <cache-path name="share" path="share/" />
+    <cache-path name="brew_camera" path="brew_camera/" />
 </paths>

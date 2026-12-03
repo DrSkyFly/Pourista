@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_take_photo">Сфотографировать</string>
+    <string name="brew_replace_photo">Переснять</string>
+    <string name="brew_photo_label">Фото заваривания</string>
+    <string name="brew_photo_error">Не удалось сделать или сохранить фото</string>
+    <string name="brew_photo_open_error">Не удалось открыть заваривание для съёмки</string>
+    <string name="brew_share_photo_caption">Фото с подписями</string>
+    <string name="brew_share_charts_only">Только графики</string>
+    <string name="brew_share_photo_charts">Фото с графиками</string>
+    <string name="brew_share_no_photo">У заваривания нет фото</string>
+    <string name="brew_share_no_charts">У заваривания нет графиков</string>
+    <string name="brew_share_error">Не удалось подготовить изображение к отправке</string>
+    <string name="brew_rating">Оценка</string>
+    <string name="brew_rating_stars">Оценка %1$d из 5</string>
+    <string name="brew_clear_rating">Снять оценку</string>
+</resources>

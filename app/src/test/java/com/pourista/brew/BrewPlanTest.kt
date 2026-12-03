@@ -27,7 +27,7 @@ class BrewPlanTest {
     }
 
     @Test
-    fun `the recipe has no pause so one appears`() {
+    fun `the recipe has no pause so the swirl keeps the saved time`() {
         val plan = listOf(
             step(StepKind.POUR, 0, 30, 300f),
             step(StepKind.SWIRL, 30, 5, 300f),
@@ -36,12 +36,30 @@ class BrewPlanTest {
 
         val pulled = plan.pulledIn(stepStartSec = 30, shiftSec = 10)
 
-        assertEquals(listOf(0 to 20, 20 to 5, 25 to 10, 35 to 10), pulled.times())
-        assertEquals(StepKind.WAIT, pulled[2].kind)
-        // The pause holds the same amount of water as after the swirl.
-        assertEquals(300f, pulled[2].targetWaterGrams, 0.01f)
+        // No step is added: the swirl runs from the end of the pour to the next one.
+        assertEquals(3, pulled.size)
+        assertEquals(listOf(0 to 20, 20 to 15, 35 to 10), pulled.times())
+        assertEquals(StepKind.SWIRL, pulled[1].kind)
         // The second pour starts exactly when it meant to.
-        assertEquals(35, pulled[3].startSec)
+        assertEquals(35, pulled[2].startSec)
+    }
+
+    @Test
+    fun `a long swirl simply runs on to the pour`() {
+        // A swirl written to fill the whole gap to the pour. The bloom finished three seconds
+        // early, and those three seconds must not turn into a pause of their own.
+        val plan = listOf(
+            step(StepKind.BLOOM, 0, 20, 50f),
+            step(StepKind.SWIRL, 20, 30, 50f),
+            step(StepKind.POUR, 50, 30, 250f),
+        )
+
+        val pulled = plan.pulledIn(stepStartSec = 20, shiftSec = 3)
+
+        assertEquals(3, pulled.size)
+        assertEquals(listOf(0 to 17, 17 to 33, 50 to 30), pulled.times())
+        // The pour still starts exactly when it meant to.
+        assertEquals(50, pulled[2].startSec)
     }
 
     @Test
@@ -79,9 +97,10 @@ class BrewPlanTest {
             step(StepKind.POUR, 45, 60, 360f),
         )
 
-        val pulled = plan.pulledIn(stepStartSec = 15, shiftSec = 3)
+        val pulled = plan.pulledIn(stepStartSec = 15, shiftSec = 8)
 
-        assertEquals(listOf(0 to 12, 12 to 30, 42 to 3, 45 to 60), pulled.times())
+        assertEquals(listOf(0 to 7, 7 to 38, 45 to 60), pulled.times())
+        assertEquals(StepKind.STIR, pulled[1].kind)
     }
 
     @Test

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">Sound channel</string>
+    <string name="settings_sound_channel_hint">Try another channel if you can’t hear the cues, for example in headphones.</string>
+    <string name="settings_sound_channel_alarm">Alarm</string>
+    <string name="settings_sound_channel_media">Media</string>
+    <string name="settings_sound_channel_notification">Notifications</string>
+    <string name="settings_sound_channel_ring">Ringtone</string>
+    <string name="settings_sound_channel_system">System sounds</string>
+    <string name="settings_sound_channel_voice_call">Voice call</string>
+    <string name="settings_sound_channel_dtmf">Dial pad tones (DTMF)</string>
+    <string name="settings_sound_channel_accessibility">Accessibility</string>
+    <string name="settings_sound_channel_assistant">Voice assistant</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Кава, г</string>
+    <string name="refresh_editor_water">Вода, г</string>
+    <string name="refresh_editor_plan">План проливів</string>
+    <string name="refresh_editor_plan_hint">Торкніться кроку, щоб його змінити.</string>
+    <string name="refresh_editor_optional">Необов’язково</string>
+    <string name="refresh_editor_automation">Налаштування заварювання</string>
+    <string name="refresh_editor_automation_hint">Автостарт і режим AeroPress</string>
+    <string name="refresh_editor_pour_summary">+%1$s г · %2$d с</string>
+    <string name="refresh_editor_wait_summary">%1$d с</string>
+    <string name="refresh_editor_step_note">Нотатка до кроку (необов’язково)</string>
+    <string name="refresh_editor_remove_step">Видалити крок</string>
+    <string name="refresh_editor_leave_title">Зберегти зміни?</string>
+    <string name="refresh_editor_leave_message">Збережіть рецепт перед виходом із редактора.</string>
+    <string name="refresh_editor_keep_editing">Продовжити редагування</string>
+    <string name="refresh_editor_discard">Відкинути зміни</string>
+    <string name="refresh_editor_delete_title">Видалити рецепт?</string>
+    <string name="refresh_editor_delete_message">«%1$s» буде видалено зі списку ваших рецептів.</string>
+    <string name="refresh_editor_operation_failed">Не вдалося завершити дію. Зміни залишилися в редакторі. Спробуйте ще раз.</string>
+    <string name="refresh_editor_duration">Час, с</string>
+    <string name="refresh_editor_add_water">Додати води, г</string>
+    <string name="refresh_editor_pour_time">Час вливання, с</string>
+</resources>

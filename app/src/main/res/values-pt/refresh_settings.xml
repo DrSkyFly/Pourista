@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Ajustes avançados da balança</string>
+    <string name="refresh_settings_advanced_hint">Orientações de vazão, suavização das leituras e conexão com a balança</string>
+    <string name="refresh_settings_expanded">Expandido</string>
+    <string name="refresh_settings_collapsed">Recolhido</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">Terazinin gelişmiş ayarları</string>
+    <string name="refresh_settings_advanced_hint">Akış hızı önerileri, ölçüm yumuşatma ve bağlantı ayarları</string>
+    <string name="refresh_settings_expanded">Genişletildi</string>
+    <string name="refresh_settings_collapsed">Daraltıldı</string>
+</resources>

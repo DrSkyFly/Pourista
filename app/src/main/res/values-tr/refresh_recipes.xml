@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Tümü</string>
+    <string name="recipes_author">İmzalı tarifler</string>
+    <string name="recipes_no_author">İmzalı tarif bulunmuyor.</string>
+    <string name="refresh_recipes_favorites">Favoriler</string>
+    <string name="refresh_recipes_recent">Son kullanılanlar</string>
+    <string name="refresh_recipes_brew">Demle</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Aramanıza uygun tarif bulunamadı. Başka bir ad deneyin veya filtreleri temizleyin.</string>
+    <string name="refresh_recipes_no_favorites">Bir tarife kolayca ulaşmak için onu yıldızla işaretleyin.</string>
+    <string name="refresh_recipes_no_recent">Demlemek için seçtiğiniz tarifler burada görünür.</string>
+    <string name="refresh_recipes_show_all">Tüm tarifleri göster</string>
+    <string name="refresh_recipes_unfavorite">Favorilerden çıkar</string>
+    <string name="refresh_recipes_move_up">Yukarı taşı</string>
+    <string name="refresh_recipes_move_down">Aşağı taşı</string>
+    <string name="refresh_recipes_delete_title">Tarif silinsin mi?</string>
+    <string name="refresh_recipes_delete_message">“%1$s” tarif listenizden silinecek. Kayıtlı demlemeler geçmişinizde kalacak.</string>
+    <string name="refresh_recipes_replace_title">Demleme sürüyor</string>
+    <string name="refresh_recipes_replace_message">“%1$s” tarifini seçmek devam eden demlemeyi sıfırlar. Girdiğiniz doz ve terazideki ağırlık korunur.</string>
+    <string name="refresh_recipes_replace_confirm">Demlemeyi sıfırla ve seç</string>
+    <string name="refresh_recipes_keep_brewing">Mevcut demlemeyi sürdür</string>
+</resources>

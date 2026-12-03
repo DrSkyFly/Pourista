@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_format">Формат фото</string>
+    <string name="brew_photo_square">Квадратное</string>
+    <string name="brew_photo_original">Исходное</string>
+</resources>

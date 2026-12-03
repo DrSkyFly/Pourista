@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Brühung vorbereiten</string>
+    <string name="refresh_brew_in_progress">Brühung läuft</string>
+    <string name="refresh_brew_result">Deine Tasse</string>
+    <string name="refresh_brew_again">Erneut brühen</string>
+    <string name="refresh_brew_options">Brühoptionen</string>
+    <string name="refresh_brew_plan">Gießplan</string>
+    <string name="refresh_brew_charts">Gewicht und Flussrate</string>
+    <string name="refresh_brew_reset_title">Diese Brühung verwerfen?</string>
+    <string name="refresh_brew_reset_message">Der Timer und die Messwerte werden zurückgesetzt. Die Waage wird tariert. Tippe auf „Beenden“, um die Brühung im Verlauf zu speichern.</string>
+    <string name="refresh_brew_set_dose">Einwaage: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Waage verbunden</string>
+    <string name="refresh_brew_connect_scale">Waage verbinden</string>
+    <string name="refresh_brew_choose_heading">Was möchtest du brühen?</string>
+    <string name="refresh_brew_recipe">REZEPT</string>
+    <string name="refresh_brew_generator">4:6-Generator</string>
+    <string name="refresh_brew_readings_paused">Keine Live-Messwerte</string>
+    <string name="refresh_brew_remaining">Noch %1$s g aufgießen</string>
+    <string name="refresh_brew_target_flow">Ziel-Flussrate: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Wenn du bereit bist, tippe auf „Weiter“.</string>
+    <string name="refresh_brew_next_pour">Nächster Guss: +%1$s g in %2$d s</string>
+    <string name="refresh_brew_done">Genieß deinen Kaffee.</string>
+    <string name="refresh_brew_taste_hint">Notiere im Verlauf, wie der Kaffee nach dem Abkühlen schmeckt. So kannst du die nächste Tasse anpassen.</string>
+    <string name="refresh_brew_open_history">Verlauf öffnen und Notiz hinzufügen</string>
+    <string name="refresh_brew_nothing_found">Keine Rezepte gefunden. Probiere einen anderen Namen.</string>
+    <string name="brew_sound_on">Signaltöne an</string>
+    <string name="brew_sound_off">Signaltöne aus</string>
+    <string name="brew_scale_connected">Waage verbunden. Zum Trennen tippen.</string>
+    <string name="brew_water_fixed_value">%1$s g · Menge laut Rezept</string>
+    <string name="brew_water_scaled_value">%1$s g · an die Einwaage angepasst</string>
+    <string name="brew_auto_start_label">Autostart</string>
+    <string name="brew_auto_start_on">Startbereit</string>
+    <string name="brew_auto_start_off">Nicht startbereit</string>
+    <string name="brew_recipe_chart">Kurve nach Rezept</string>
+    <string name="brew_planned_water">Wassermenge laut Rezept</string>
+</resources>

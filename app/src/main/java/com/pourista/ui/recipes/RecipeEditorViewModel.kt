@@ -3,11 +3,15 @@ package com.pourista.ui.recipes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pourista.AppContainer
+import com.pourista.R
+import com.pourista.core.AppLocale
 import com.pourista.data.model.DEFAULT_POUR_FLOW_RATE
 import com.pourista.data.model.Recipe
+import com.pourista.data.model.personalCopy
 import com.pourista.data.model.RecipeStep
 import com.pourista.data.model.USER_RECIPE_SORT_ORDER
 import com.pourista.data.model.StepKind
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +21,7 @@ import kotlinx.coroutines.launch
 
 data class EditorState(
     val loading: Boolean = true,
+    val editingAuthorCopy: Boolean = false,
     val id: Long = 0,
     val name: String = "",
     val brewer: String = "",
@@ -76,6 +81,13 @@ data class EditorState(
     }
 }
 
+/**
+ * The editor id that means "the draft from a recording". A route of its own rather than the
+ * zero of a new recipe: the draft lies in the container until somebody opens it, and "New
+ * recipe" pressed meanwhile must not pick up a recording it was never asked about.
+ */
+const val DRAFT_RECIPE_ID = -1L
+
 class RecipeEditorViewModel(
     private val container: AppContainer,
     private val recipeId: Long,
@@ -85,15 +97,39 @@ class RecipeEditorViewModel(
     val state: StateFlow<EditorState> = _state.asStateFlow()
 
     private var nextKey = 1L
+    private var initialState: EditorState? = null
+    private var openedRecording = false
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+    private val _operationFailed = MutableStateFlow(false)
+    val operationFailed: StateFlow<Boolean> = _operationFailed.asStateFlow()
+
+    // Сравниваем с загруженным состоянием: открытие готового рецепта не считается правкой.
+    // Записанный пролив ещё не сохранён и требует защиты даже без ручных изменений.
+    val hasUnsavedChanges: Boolean
+        get() = !_state.value.loading && (openedRecording || _state.value != initialState)
+
+    fun clearOperationError() { _operationFailed.value = false }
 
     init {
         viewModelScope.launch {
             // A draft from the recording mode opens as a new recipe: it is not in the database yet,
-            // and until the person saves it, it will not be there.
-            val draft = if (recipeId <= 0) container.recipeDraft else null
-            container.recipeDraft = null
+            // and until the person saves it, it will not be there. It is consumed only by its own
+            // route — and cleared only here, so that opening another recipe does not throw it away.
+            val draft = if (recipeId == DRAFT_RECIPE_ID) {
+                container.recipeDraft.also { container.recipeDraft = null }
+            } else {
+                null
+            }
             val recipe = if (recipeId > 0) container.recipes.recipeById(recipeId) else draft
-            _state.value = recipe?.toEditorState() ?: blankState()
+            val editable = if (recipe?.isAuthorRecipe == true) {
+                val suffix = AppLocale.wrap(container.appContext).getString(R.string.recipe_copy_suffix)
+                recipe.personalCopy("${recipe.name} $suffix")
+            } else recipe
+            val loaded = editable?.toEditorState()?.copy(editingAuthorCopy = recipe?.isAuthorRecipe == true) ?: blankState()
+            initialState = loaded
+            openedRecording = draft != null
+            _state.value = loaded
         }
     }
 
@@ -239,31 +275,53 @@ class RecipeEditorViewModel(
     }
 
     fun save(onSaved: (Long) -> Unit) {
-        // Saving is the end of input too: the length could have been corrected and left behind by
-        // the button at once, without touching the other fields.
+        if (_busy.value) return
         val state = _state.updateAndGet { current ->
             current.copy(steps = current.steps.map { it.pourFittedToDuration() })
         }
         if (!state.canSave) return
+        _busy.value = true
+        _operationFailed.value = false
         viewModelScope.launch {
-            val recipe = state.toRecipe()
-            val id = if (state.id > 0) {
-                container.recipes.save(recipe)
-            } else {
-                container.recipes.saveNewOnTop(recipe)
+            try {
+                val recipe = state.toRecipe()
+                val id = if (state.id > 0) {
+                    container.recipes.save(recipe)
+                } else {
+                    container.recipes.saveNewOnTop(recipe)
+                }
+                initialState = _state.value
+                openedRecording = false
+                onSaved(id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _operationFailed.value = true
+            } finally {
+                _busy.value = false
             }
-            onSaved(id)
         }
     }
 
     fun delete(onDeleted: () -> Unit) {
+        if (_busy.value) return
         val state = _state.value
+        _busy.value = true
+        _operationFailed.value = false
         viewModelScope.launch {
-            if (state.id > 0) {
-                if (state.isBuiltIn) container.settings.addDeletedPreset(state.name)
-                container.recipes.delete(state.id)
+            try {
+                if (state.id > 0) {
+                    if (state.isBuiltIn) container.settings.addDeletedPreset(state.name)
+                    container.recipes.delete(state.id)
+                }
+                onDeleted()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _operationFailed.value = true
+            } finally {
+                _busy.value = false
             }
-            onDeleted()
         }
     }
 

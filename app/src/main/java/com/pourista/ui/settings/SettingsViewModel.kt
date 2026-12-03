@@ -11,6 +11,8 @@ import com.pourista.brew.PaceTolerance
 import com.pourista.data.io.BackupJson
 import com.pourista.data.prefs.AppSettings
 import com.pourista.ui.theme.AppPalette
+import com.pourista.data.prefs.InterfaceMode
+import com.pourista.data.prefs.SoundChannel
 import com.pourista.ui.theme.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,9 +40,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setPalette(palette: AppPalette) = update { container.settings.setPalette(palette) }
 
+    fun setInterfaceMode(mode: InterfaceMode) = update { container.settings.setInterfaceMode(mode) }
 
     fun setKeepScreenOn(value: Boolean) = update { container.settings.setKeepScreenOn(value) }
     fun setSoundCues(value: Boolean) = update { container.settings.setSoundCues(value) }
+    fun setSoundChannel(channel: SoundChannel) = update { container.settings.setSoundChannel(channel) }
     fun setHapticCues(value: Boolean) = update { container.settings.setHapticCues(value) }
     fun setCountdownCue(value: Boolean) = update { container.settings.setCountdownCue(value) }
     fun setNearTargetGrams(value: Float) = update { container.settings.setNearTargetGrams(value) }
@@ -49,8 +53,6 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setFlowSmoothing(value: FlowSmoothing) = update { container.settings.setFlowSmoothing(value) }
     fun setAutoFinish(value: Boolean) = update { container.settings.setAutoFinish(value) }
-
-    fun setCompactBrew(value: Boolean) = update { container.settings.setCompactBrew(value) }
 
     /** Refusing a scale breaks the current connection too: otherwise the icon would stay hanging. */
     fun setUseScale(value: Boolean) = update {

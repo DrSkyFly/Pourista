@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_2_0">• Trzy interfejsy do wyboru: nowy, klasyczny i klasyczny kompaktowy.\n• Przepisy autorskie oraz zdjęcia i oceny w historii parzeń. Udostępniaj zdjęcia i wykresy w jasnym lub ciemnym motywie.\n• Wpisuj dawkę ręcznie. Bez wagi wykres powstaje na podstawie przepisu.\n• Aplikacja automatycznie łączy się z wagą. Możesz wybrać kanał dźwiękowy dla sygnałów.</string>
+    <string name="notes_1_9_6">• Swirl rozpoczyna się od razu po zakończeniu nalewu. Zaoszczędzony czas wydłuża następującą po nim przerwę.\n• Poprawiono automatyczne uruchamianie minutnika studzenia po nagraniu przepisu.</string>
+    <string name="notes_1_9_5">• Poprawiono przedwczesne kończenie parzenia po dociśnięciu drippera lub poruszeniu wagą.\n• Nagłe skoki wskazania wagi nie zniekształcają już przepływu ani wykresu.</string>
+    <string name="notes_1_9_4">• Minutnik studzenia można ustawić na czas od 30 sekund do 20 minut. Odliczanie widać u góry ekranu parzenia.\n• Uruchom minutnik ręcznie lub ustaw automatyczny start po zakończeniu parzenia.</string>
+    <string name="notes_1_9_3">• Poprawiono tarowanie wagi Timemore Black Mirror Dot, które działało tylko co drugi raz.\n• Usunięto błąd, przez który wysyłanie poleceń do wagi wymagało ponownego uruchomienia aplikacji.\n• Gdy odczyt przepływu skacze, można go wygładzić w ustawieniach.\n• W przepisach jest teraz pole Filtr.\n• Jeśli krok trwa krócej niż nalew, czas nalewu jest skracany automatycznie.</string>
+    <string name="notes_1_9_2">• Zapisana masa bywała zaniżona, ponieważ odczyt następował już podczas podnoszenia drippera.\n• Poprawiono schodkowy spadek na końcu wykresu masy.\n• Po uruchomieniu aplikacji z wyłączonym Bluetooth wyszukiwanie wagi działa teraz także po jego włączeniu.\n• Dotknięcie ikony Bluetooth po wyłączeniu adaptera nie zamyka już aplikacji.</string>
+</resources>

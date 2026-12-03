@@ -162,6 +162,7 @@
     <string name="recipe_new">新しいレシピ</string>
     <string name="recipe_edit_title">レシピ</string>
     <string name="recipe_empty">レシピはまだありません。下のボタンで最初の1つを作りましょう。</string>
+    <string name="recipe_save_copy">コピーを保存</string>
     <string name="recipe_copy_suffix">（コピー）</string>
     <string name="recipe_name">名前</string>
     <string name="recipe_brewer">ドリッパー</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">コメント</string>
 
     <string name="settings_appearance">外観</string>
+    <string name="settings_interface">インターフェース</string>
+    <string name="interface_new">新しい</string>
+    <string name="interface_classic">クラシック</string>
+    <string name="interface_classic_compact">クラシック（コンパクト）</string>
     <string name="settings_language">言語</string>
     <string name="language_system">システム</string>
     <string name="settings_theme">テーマ</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">注湯前のカウントダウン</string>
     <string name="settings_countdown_hint">次の注湯の直前に短く3回</string>
     <string name="settings_scale">スケール</string>
-    <string name="settings_compact">抽出画面をコンパクトに</string>
-    <string name="settings_compact_hint">計測値とステップの余白を詰めて、グラフをスクロールせずに表示します。スケールがなければグラフもないので、画面はゆったりしたままです。</string>
     <string name="settings_auto_finish">自動で終了</string>
     <string name="settings_auto_finish_hint">ドリッパーやカップをスケールから外したら抽出を終える</string>
     <string name="settings_pace_tolerance">流速の許容範囲</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">目標手前の合図</string>
     <string name="settings_near_target_hint">ステップの目標の何グラム手前で知らせるか。0 なら到達ちょうど</string>
     <string name="scale_question_title">Bluetooth スケールをお持ちですか？</string>
-    <string name="scale_question_text">スケールがあれば重量と注湯速度を表示します。なければレシピに沿ったタイマーとして使えます。答えは設定で変更できます。</string>
+    <string name="scale_question_text">スケールがあれば重量と注湯速度を表示します。スケールがない場合は、タイマーがレシピに沿って進み、グラフには予定の注湯量と速度が表示されます。答えは設定で変更できます。</string>
     <string name="scale_question_yes">ある</string>
     <string name="scale_question_no">ない</string>
     <string name="settings_no_scale">スケールを使わない</string>
     <string name="settings_no_scale_hint">Bluetooth アイコンが消え、スケールを検索しません</string>
-    <string name="settings_auto_connect">起動時に接続する</string>
+    <string name="settings_auto_connect">自動的に接続する</string>
     <string name="settings_stop_on_disconnect">接続が切れたらタイマーを止める</string>
     <string name="settings_fix_unit">スケールをグラム表示に保つ</string>
     <string name="settings_fix_unit_hint">レシピも案内もグラムです。スケールがオンスに切り替わったら、アプリがグラムに戻します</string>
@@ -347,4 +350,10 @@
     <string name="scale_log_subject">Pourista · スケールのログ</string>
 
     <string name="settings_sound_credits">通知音は freesound.org より: Robinhood76 (CC BY-NC 4.0)、SpiceProgram (CC BY 3.0)、CalebLopez、JohnsonBrandEditing (CC0)</string>
+    <string name="notes_2_0">新版、クラシック、コンパクトなクラシックの3種類から画面表示を選べます。\n作者のレシピを12種類追加しました。粉量を手入力でき、スケールがなくてもレシピに基づく抽出グラフを記録できます。\n抽出記録に写真と5段階評価を残し、写真やグラフをライト／ダークテーマで共有できます。\nスケールの電源を後から入れても自動接続します。設定ではガイド音の音声チャンネルを選べます。</string>
+    <string name="notes_1_9_6">• 注湯が終わるとすぐにスワリングが始まり、余った時間は直後の待ち時間に加算されます。\n• レシピを記録した後に冷却タイマーが自動で開始しない問題を修正しました。</string>
+    <string name="notes_1_9_5">• ドリッパーを押したりスケールに触れたりすると、レシピの途中で抽出が終了する問題を修正しました。\n• 急激な重量の変化を流速の計算とグラフから除外しました。</string>
+    <string name="notes_1_9_4">• 冷却タイマーを30秒から20分の間で設定できます。残り時間は抽出画面の上部に表示されます。\n• 手動で開始するか、抽出終了時に自動で開始するよう設定できます。</string>
+    <string name="notes_1_9_3">• Timemore Black Mirror Dotで風袋引きがときどき反応しない問題を修正しました。\n• アプリを再起動するまでスケールにコマンドを送れなくなる問題を修正しました。\n• 流速表示のばらつきを抑えるため、平滑化を設定で調整できます。\n• レシピにフィルターの欄を追加しました。\n• 注湯時間がステップの長さを超えると、自動でステップに収まるよう短縮されます。</string>
+    <string name="notes_1_9_2">• ドリッパーを持ち上げ始めてから計測していたため、記録される重量が実際より少なくなる問題を修正しました。\n• 重量グラフの末尾が階段状に下がる問題を修正しました。\n• Bluetoothがオフの状態でアプリを起動すると、オンにした後もスケールを見つけられない問題を修正しました。\n• Bluetoothをオフにした後、Bluetoothアイコンをタップするとアプリが終了する問題を修正しました。</string>
 </resources>

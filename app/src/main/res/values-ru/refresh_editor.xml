@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Кофе, г</string>
+    <string name="refresh_editor_water">Вода, г</string>
+    <string name="refresh_editor_plan">План пролива</string>
+    <string name="refresh_editor_plan_hint">Нажмите на этап, чтобы изменить его.</string>
+    <string name="refresh_editor_optional">Необязательно</string>
+    <string name="refresh_editor_automation">Как заваривать</string>
+    <string name="refresh_editor_automation_hint">Автостарт и режим аэропресса</string>
+    <string name="refresh_editor_pour_summary">+%1$s г · %2$d с</string>
+    <string name="refresh_editor_wait_summary">%1$d с</string>
+    <string name="refresh_editor_step_note">Заметка к этапу (необязательно)</string>
+    <string name="refresh_editor_remove_step">Убрать этап</string>
+    <string name="refresh_editor_leave_title">Сохранить изменения?</string>
+    <string name="refresh_editor_leave_message">Сохраните рецепт перед выходом из редактора.</string>
+    <string name="refresh_editor_keep_editing">Продолжить редактирование</string>
+    <string name="refresh_editor_discard">Не сохранять</string>
+    <string name="refresh_editor_delete_title">Удалить рецепт?</string>
+    <string name="refresh_editor_delete_message">«%1$s» будет удалён из ваших рецептов.</string>
+    <string name="refresh_editor_operation_failed">Не удалось завершить действие. Изменения остались в редакторе — попробуйте ещё раз.</string>
+    <string name="refresh_editor_duration">Время, с</string>
+    <string name="refresh_editor_add_water">Долив, г</string>
+    <string name="refresh_editor_pour_time">Влив, с</string>
+</resources>

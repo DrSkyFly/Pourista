@@ -130,8 +130,8 @@
     <string name="guidance_remaining_at_rate">Faltam %1$s g, vazão %2$s g/s</string>
     <string name="guidance_add_at_rate">Acrescente %1$s g, vazão %2$s g/s</string>
     <string name="guidance_hold_at">Segure em %1$s g</string>
-    <string name="guidance_next_pour">Depois: %1$s +%2$s g até %3$s g em %4$d s</string>
-    <string name="guidance_next_plain">Depois: %1$s em %2$d s</string>
+    <string name="guidance_next_pour">Daqui a %4$d s: %1$s, +%2$s g (total: %3$s g)</string>
+    <string name="guidance_next_plain">Daqui a %2$d s: %1$s</string>
 
     <string name="hint_next_same">Você despejou a %1$s g/s — o próximo igual</string>
     <string name="hint_next_faster">Você despejou a %1$s g/s — o próximo mais rápido, %2$s g/s</string>
@@ -162,6 +162,7 @@
     <string name="recipe_new">Nova receita</string>
     <string name="recipe_edit_title">Receita</string>
     <string name="recipe_empty">Ainda não há receitas. Crie a primeira no botão abaixo.</string>
+    <string name="recipe_save_copy">Salvar uma cópia</string>
     <string name="recipe_copy_suffix">(cópia)</string>
     <string name="recipe_name">Nome</string>
     <string name="recipe_brewer">Dripper</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Comentário</string>
 
     <string name="settings_appearance">Aparência</string>
+    <string name="settings_interface">Interface</string>
+    <string name="interface_new">Nova</string>
+    <string name="interface_classic">Clássica</string>
+    <string name="interface_classic_compact">Clássica compacta</string>
     <string name="settings_language">Idioma</string>
     <string name="language_system">Sistema</string>
     <string name="settings_theme">Tema</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Contagem antes do despejo</string>
     <string name="settings_countdown_hint">Três sinais curtos antes do próximo despejo</string>
     <string name="settings_scale">Balança</string>
-    <string name="settings_compact">Tela de preparo compacta</string>
-    <string name="settings_compact_hint">As leituras e as etapas cedem espaço para os gráficos caberem sem rolagem. Sem balança não há gráficos e a tela continua espaçosa.</string>
     <string name="settings_auto_finish">Fim automático</string>
     <string name="settings_auto_finish_hint">Encerrar o preparo assim que o dripper ou a xícara sair da balança</string>
     <string name="settings_pace_tolerance">Tolerância da vazão</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Aviso antes do alvo</string>
     <string name="settings_near_target_hint">Quantos gramas antes do objetivo da etapa avisar. 0 — exatamente ao alcançar</string>
     <string name="scale_question_title">Você tem uma balança com Bluetooth?</string>
-    <string name="scale_question_text">Com balança o app mostra o peso e a vazão. Sem ela fica um cronômetro que segue a receita. A resposta pode ser mudada nos ajustes.</string>
+    <string name="scale_question_text">Com balança o app mostra o peso e a vazão. Sem balança, o cronômetro segue a receita e os gráficos mostram como a água deve ser despejada. A resposta pode ser mudada nos ajustes.</string>
     <string name="scale_question_yes">Tenho</string>
     <string name="scale_question_no">Não tenho</string>
     <string name="settings_no_scale">Não usar balança</string>
     <string name="settings_no_scale_hint">O ícone de Bluetooth some e nenhuma balança é procurada</string>
-    <string name="settings_auto_connect">Conectar ao abrir o app</string>
+    <string name="settings_auto_connect">Conectar automaticamente</string>
     <string name="settings_stop_on_disconnect">Parar o cronômetro se a conexão cair</string>
     <string name="settings_fix_unit">Manter a balança em gramas</string>
     <string name="settings_fix_unit_hint">As receitas e os avisos são em gramas. Se a balança mudar para onças, o app devolve para gramas</string>

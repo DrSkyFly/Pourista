@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Nie znaleziono pasujących parzeń. Spróbuj innego hasła.</string>
+    <string name="refresh_history_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="refresh_history_cup">Twoja filiżanka</string>
+    <string name="refresh_history_write_failed">Nie udało się zapisać zmiany. Notatki nadal tu są. Spróbuj ponownie.</string>
+    <string name="refresh_history_no_pours">W tym nagraniu nie wykryto żadnego nalewu.</string>
+    <string name="refresh_history_save_notes">Zapisz notatki</string>
+    <string name="refresh_history_without_measurements">Parzenie bez zapisanych pomiarów</string>
+    <string name="refresh_history_tasting_note">Jak smakowała kawa?</string>
+    <string name="refresh_history_tasting_hint">Słodycz, kwasowość, pełnia smaku… Co warto zmienić następnym razem?</string>
+    <string name="refresh_history_coffee_setup">Kawa i sprzęt</string>
+    <string name="refresh_history_charts">Wykresy parzenia</string>
+    <string name="refresh_history_unsaved_title">Zapisać notatki?</string>
+    <string name="refresh_history_unsaved_body">Notatki degustacyjne i pozostałe zmiany czekają na zapisanie.</string>
+    <string name="refresh_history_discard">Odrzuć zmiany</string>
+    <string name="refresh_history_delete_title">Usunąć to parzenie?</string>
+    <string name="refresh_history_delete_body">Parzenie i związane z nim notatki zostaną usunięte z historii.</string>
+</resources>

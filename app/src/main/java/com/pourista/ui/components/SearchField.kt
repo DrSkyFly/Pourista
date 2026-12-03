@@ -1,7 +1,7 @@
 package com.pourista.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
@@ -15,15 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.pourista.R
 
-/**
- * The search field above a list.
- *
- * Not a frame with corners but an oval fill — that is how search looks in the system itself, and
- * that is how it is recognised without reading. The cross appears when there is something to
- * erase: nobody wants to bring the full list back by clearing letters one at a time.
- */
+/** Поле поиска с доступной очисткой и той же геометрией, что у остальных полей. */
 @Composable
 fun SearchField(
     value: String,
@@ -35,7 +30,7 @@ fun SearchField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = CircleShape,
+        shape = RoundedCornerShape(12.dp),
         leadingIcon = {
             Icon(
                 imageVector = Icons.Rounded.Search,
@@ -65,8 +60,8 @@ fun SearchField(
         // There must be no underlines beneath the fill: they are left over from input fields, and
         // this is not a form field.
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,

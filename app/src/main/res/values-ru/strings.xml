@@ -162,6 +162,7 @@
     <string name="recipe_new">Новый рецепт</string>
     <string name="recipe_edit_title">Рецепт</string>
     <string name="recipe_empty">Рецептов пока нет. Создайте первый кнопкой ниже.</string>
+    <string name="recipe_save_copy">Сохранить копию</string>
     <string name="recipe_copy_suffix">(копия)</string>
     <string name="recipe_name">Название</string>
     <string name="recipe_brewer">Воронка</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Комментарий</string>
 
     <string name="settings_appearance">Внешний вид</string>
+    <string name="settings_interface">Интерфейс</string>
+    <string name="interface_new">Новый</string>
+    <string name="interface_classic">Классический</string>
+    <string name="interface_classic_compact">Классический компактный</string>
     <string name="settings_language">Язык</string>
     <string name="language_system">Системный</string>
     <string name="settings_theme">Тема</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Отсчёт перед проливом</string>
     <string name="settings_countdown_hint">Три коротких сигнала до следующего пролива</string>
     <string name="settings_scale">Весы</string>
-    <string name="settings_compact">Компактный экран заваривания</string>
-    <string name="settings_compact_hint">Показания и этапы поступаются местом, чтобы графики поместились без прокрутки. Без весов графиков нет, и экран остаётся просторным.</string>
     <string name="settings_auto_finish">Автофиниш</string>
     <string name="settings_auto_finish_hint">Заканчивать заваривание, когда с весов сняли воронку или чашку</string>
     <string name="settings_pace_tolerance">Допуск по скорости</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Сигнал перед целью</string>
     <string name="settings_near_target_hint">За сколько граммов до цели шага предупредить. 0 — ровно при достижении</string>
     <string name="scale_question_title">Есть ли у вас весы с Bluetooth?</string>
-    <string name="scale_question_text">С весами приложение показывает вес и скорость пролива. Без них остаётся таймер по рецепту. Ответ можно поменять в настройках.</string>
+    <string name="scale_question_text">С весами приложение показывает вес и скорость пролива. Без весов таймер следует рецепту, а графики показывают запланированный пролив. Ответ можно поменять в настройках.</string>
     <string name="scale_question_yes">Есть</string>
     <string name="scale_question_no">Нет</string>
     <string name="settings_no_scale">Не использовать весы</string>
     <string name="settings_no_scale_hint">Значок Bluetooth пропадает, весы не ищутся</string>
-    <string name="settings_auto_connect">Подключаться при запуске</string>
+    <string name="settings_auto_connect">Подключаться автоматически</string>
     <string name="settings_stop_on_disconnect">Останавливать таймер при потере связи</string>
     <string name="settings_fix_unit">Держать весы в граммах</string>
     <string name="settings_fix_unit_hint">Рецепты и подсказки — в граммах. Если весы переключатся на унции, приложение вернёт граммы</string>
@@ -313,6 +316,7 @@
     <string name="settings_scale_log">Журнал весов</string>
     <string name="settings_scale_log_hint">Записать обмен с весами в файл и отправить разработчику</string>
     <string name="settings_release_notes">История изменений</string>
+    <string name="notes_2_0">Выбирайте новый, классический или компактный классический интерфейс.\nПопробуйте 12 авторских рецептов. Дозу можно ввести вручную, а без весов график строится по рецепту.\nДобавляйте к завариванию фото и оценку от 1 до 5. Делитесь снимком, графиками или тем и другим в светлой или тёмной теме.\nВесы подключаются и после запуска приложения. Канал звуковых подсказок можно выбрать в настройках.</string>
     <string name="notes_1_9_8">• В компактном режиме заголовком этапа идёт действие, а вес, который надо держать, — строкой ниже\n• Убрана строка «Чайник в сторону»</string>
     <string name="notes_1_9_7">• Компактный экран заваривания: график веса виден без прокрутки. Включён по умолчанию, выключается в настройках\n• Допуск по скорости теперь и в граммах в секунду\n• «Сигнал перед целью» принимает 0 — сигнал ровно при достижении\n• При записи рецепта не срабатывали автостарт и автофиниш\n• Счётчик записанных проливов всегда показывал 0</string>
     <string name="notes_1_9_6">• Свирл начинается сразу, как закончился влив, — оставшееся время уходит в паузу за ним\n• Автозапуск таймера остывания не срабатывал после записи рецепта</string>

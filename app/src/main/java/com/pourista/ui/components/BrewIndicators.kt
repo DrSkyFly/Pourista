@@ -9,15 +9,19 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,9 +40,16 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pourista.ui.theme.AppTheme
+import com.pourista.ui.theme.ClassicMetricValueStyle
+import com.pourista.ui.theme.MetricValueStyle
 import kotlin.math.sin
 
 /**
@@ -53,14 +64,15 @@ fun PourGauge(
     marks: List<Float>,
     accent: Color,
     modifier: Modifier = Modifier,
-    height: Dp = 22.dp,
+    height: Dp = 12.dp,
 ) {
-    val track = MaterialTheme.colorScheme.surfaceVariant
+    val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
     val markColor = MaterialTheme.colorScheme.outline
     val markerColor = MaterialTheme.colorScheme.onSurface
     val safeTotal = total.coerceAtLeast(1f)
     val fillFraction by animateFloatAsState(
         targetValue = (current / safeTotal).coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 180, easing = LinearEasing),
         label = "pourFill",
     )
     val fillColor by animateColorAsState(targetValue = accent, label = "pourColor")
@@ -70,7 +82,8 @@ fun PourGauge(
             .fillMaxWidth()
             .height(height)
     ) {
-        val radius = CornerRadius(size.height / 2, size.height / 2)
+        val corner = minOf(size.height / 2, 4.dp.toPx())
+        val radius = CornerRadius(corner, corner)
         drawRoundRect(color = track, cornerRadius = radius)
 
         if (fillFraction > 0f) {
@@ -87,7 +100,7 @@ fun PourGauge(
                 color = markColor.copy(alpha = 0.55f),
                 start = Offset(x, size.height * 0.25f),
                 end = Offset(x, size.height * 0.75f),
-                strokeWidth = 1.5.dp.toPx(),
+                strokeWidth = 1.dp.toPx(),
             )
         }
 
@@ -96,7 +109,7 @@ fun PourGauge(
             color = markerColor,
             start = Offset(markerX, 0f),
             end = Offset(markerX, size.height),
-            strokeWidth = 3.dp.toPx(),
+            strokeWidth = 2.dp.toPx(),
             cap = StrokeCap.Round,
         )
     }
@@ -116,7 +129,7 @@ fun StepRing(
     fillFraction: Float = 0f,
     waterColor: Color = AppTheme.accents.water,
 ) {
-    val track = MaterialTheme.colorScheme.surfaceVariant
+    val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
     val markerColor = MaterialTheme.colorScheme.onSurface
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
@@ -145,7 +158,7 @@ fun StepRing(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(diameter)) {
-            val stroke = 10.dp.toPx()
+            val stroke = (diameter.value * 0.055f).coerceIn(4f, 7f).dp.toPx()
             val inset = stroke / 2
             if (level > 0f) drawWater(level, phase, stroke, waterColor)
             drawArc(
@@ -183,17 +196,24 @@ fun StepRing(
         }
         // The figure alone, without a word under it: a countdown inside a running ring is not
         // taken for anything else, and the caption only bit into the circle.
-        Text(
+        // Размер кольца фиксирован, поэтому подбираем только цифры внутри него.
+        BasicText(
             text = centerText,
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.headlineMedium.copy(
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                lineHeight = TextUnit.Unspecified,
+            ),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = MaterialTheme.typography.headlineMedium.fontSize),
+            modifier = Modifier.width(diameter * 0.7f).heightIn(max = diameter * 0.7f),
         )
     }
 }
 
 /** The period of the running wave: noticeable, but not flickering. */
-private const val WAVE_PERIOD_MS = 2600
-private const val WAVE_AMPLITUDE_DP = 2.5f
+private const val WAVE_PERIOD_MS = 3600
+private const val WAVE_AMPLITUDE_DP = 1.5f
 private const val WAVE_COUNT = 2f
 private const val WAVE_STEP_PX = 4f
 
@@ -221,7 +241,7 @@ private fun DrawScope.drawWater(level: Float, phase: Float, stroke: Float, color
             lineTo(0f, size.height)
             close()
         }
-        drawPath(water, color.copy(alpha = 0.35f))
+        drawPath(water, color.copy(alpha = 0.13f))
     }
 }
 
@@ -240,7 +260,7 @@ fun StatTile(
     onClick: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier.then(
+        modifier = modifier.semantics(mergeDescendants = true) {}.then(
             if (onClick == null) {
                 Modifier
             } else {
@@ -250,7 +270,8 @@ fun StatTile(
                 Modifier
                     .offset(x = -TileClickPadding, y = -TileClickInset)
                     .clip(MaterialTheme.shapes.small)
-                    .clickable(onClick = onClick)
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .heightIn(min = 48.dp)
                     .padding(horizontal = TileClickPadding, vertical = TileClickInset)
             }
         )
@@ -259,19 +280,23 @@ fun StatTile(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.headlineSmall,
+                style = if (AppTheme.isClassic) ClassicMetricValueStyle else MetricValueStyle,
                 color = valueColor,
+                maxLines = 1,
+                modifier = Modifier.alignByBaseline(),
             )
             if (unit != null) {
                 Text(
                     text = unit,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 3.dp),
+                    modifier = Modifier.alignByBaseline(),
                 )
             }
         }
@@ -290,19 +315,23 @@ fun StepTimeline(
     modifier: Modifier = Modifier,
     accent: Color = MaterialTheme.colorScheme.primary,
 ) {
-    val inactive = MaterialTheme.colorScheme.surfaceVariant
+    val inactive = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         repeat(stepCount) { index ->
             Canvas(
                 modifier = Modifier
                     .weight(1f)
-                    .height(6.dp)
+                    .height(4.dp)
             ) {
                 drawRoundRect(
-                    color = if (index <= currentIndex) accent else inactive,
+                    color = when {
+                        index == currentIndex -> accent
+                        index < currentIndex -> accent.copy(alpha = 0.45f)
+                        else -> inactive
+                    },
                     cornerRadius = CornerRadius(size.height / 2, size.height / 2),
                 )
             }

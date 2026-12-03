@@ -10,6 +10,7 @@ import com.pourista.core.AppLocale
 import com.pourista.data.model.BrewNotes
 import com.pourista.data.model.Recipe
 import com.pourista.data.model.RecipeStep
+import com.pourista.data.prefs.InterfaceMode
 import com.pourista.ui.theme.ThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,9 +63,10 @@ class StoreShotsReceiver : BroadcastReceiver() {
             // "What is new" is shown once per version. This makes it due again — for a shot of
             // it, and for looking at the notes after a build that left the version alone.
             "notes" -> scene { app.appContainer.settings.setWhatsNewSeenVersion(0) }
-            // The tight brew screen is a setting, and the shots are wanted in both sizes.
+            // Выбираем плотность классического экрана для снимков.
             "compact" -> scene {
-                app.appContainer.settings.setCompactBrew(intent.getBooleanExtra("on", true))
+                val mode = if (intent.getBooleanExtra("on", true)) InterfaceMode.CLASSIC_COMPACT else InterfaceMode.CLASSIC
+                app.appContainer.settings.setInterfaceMode(mode)
             }
             // The screen before the start: a scale on the line, an empty cone, no timer running.
             "idle" -> scene { idle(app, intent.getStringExtra("recipe")) }

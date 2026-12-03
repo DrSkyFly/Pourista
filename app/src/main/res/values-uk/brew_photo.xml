@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">Фото заварювання</string>
+    <string name="brew_photo_error">Не вдалося зробити або зберегти фото</string>
+    <string name="brew_photo_open_error">Не вдалося відкрити запис заварювання, щоб зробити фото</string>
+    <string name="brew_share_photo_caption">Фото з підписами</string>
+    <string name="brew_share_charts_only">Лише графіки</string>
+    <string name="brew_share_photo_charts">Фото з графіками</string>
+    <string name="brew_share_no_photo">Для цього заварювання немає фото</string>
+    <string name="brew_share_no_charts">Для цього заварювання немає графіків</string>
+    <string name="brew_share_error">Не вдалося підготувати зображення для поширення</string>
+    <string name="brew_rating">Оцінка</string>
+    <string name="brew_rating_stars">Оцінка %1$d із 5</string>
+    <string name="brew_clear_rating">Прибрати оцінку</string>
+</resources>

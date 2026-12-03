@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_sound_channel">Audiokanaal</string>
+    <string name="settings_sound_channel_hint">Hoor je de geluidssignalen niet, bijvoorbeeld via je koptelefoon? Probeer dan een ander kanaal.</string>
+    <string name="settings_sound_channel_alarm">Wekker</string>
+    <string name="settings_sound_channel_media">Media</string>
+    <string name="settings_sound_channel_notification">Meldingen</string>
+    <string name="settings_sound_channel_ring">Beltoon</string>
+    <string name="settings_sound_channel_system">Systeemgeluiden</string>
+    <string name="settings_sound_channel_voice_call">Telefoongesprek</string>
+    <string name="settings_sound_channel_dtmf">Toetstonen (DTMF)</string>
+    <string name="settings_sound_channel_accessibility">Toegankelijkheid</string>
+    <string name="settings_sound_channel_assistant">Spraakassistent</string>
+</resources>

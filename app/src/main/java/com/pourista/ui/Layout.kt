@@ -5,15 +5,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pourista.ui.theme.AppTheme
 
-/**
- * The landscape layout. We look at the orientation of the window: a tablet in portrait has width
- * to spare, but there is no point laying the content out in columns there — there is even more
- * height.
- */
 @Composable
-fun isWideLayout(): Boolean =
-    LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+fun isWideLayout(): Boolean {
+    val configuration = LocalConfiguration.current
+    return if (AppTheme.isClassic) {
+        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    } else {
+        configuration.screenWidthDp >= 840
+    }
+}
 
 /** The width beyond which a line is uncomfortable to read: the list is kept inside it. */
 val ReadableWidth: Dp = 720.dp
@@ -25,6 +27,7 @@ val ReadableWidth: Dp = 720.dp
  */
 @Composable
 fun listSidePadding(minimum: Dp = 16.dp): Dp {
-    val width = LocalConfiguration.current.screenWidthDp.dp
+    val rail = if (!AppTheme.isClassic && isWideLayout()) 80.dp else 0.dp
+    val width = LocalConfiguration.current.screenWidthDp.dp - rail
     return maxOf(minimum, (width - ReadableWidth) / 2)
 }

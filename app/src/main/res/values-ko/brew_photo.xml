@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_photo_label">추출 사진</string>
+    <string name="brew_photo_error">사진을 촬영하거나 저장하지 못했습니다.</string>
+    <string name="brew_photo_open_error">사진을 찍을 추출 기록을 열지 못했습니다.</string>
+    <string name="brew_share_photo_caption">추출 정보가 담긴 사진</string>
+    <string name="brew_share_charts_only">그래프만</string>
+    <string name="brew_share_photo_charts">사진과 그래프</string>
+    <string name="brew_share_no_photo">이 추출 기록에는 사진이 없습니다.</string>
+    <string name="brew_share_no_charts">이 추출 기록에는 그래프가 없습니다.</string>
+    <string name="brew_share_error">공유할 이미지를 만들지 못했습니다.</string>
+    <string name="brew_rating">평점</string>
+    <string name="brew_rating_stars">5점 만점에 %1$d점</string>
+    <string name="brew_clear_rating">평점 지우기</string>
+</resources>

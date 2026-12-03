@@ -70,7 +70,16 @@ keyPassword=…
        app/build/outputs/apk/github/release/app-github-release.apk | head -3
    apksigner verify --print-certs \
        app/build/outputs/apk/github/release/app-github-release.apk
+   python3 tools/verify_apk_runtime.py \
+       app/build/outputs/apk/github/release/app-github-release.apk \
+       --aapt2 "$ANDROID_HOME/build-tools/36.0.0/aapt2"
    ```
+
+   Проверка APK ищет в DEX классы компонентов из манифеста и инициализаторы
+   AndroidX Startup. Компиляция и модульные тесты не замечают потерянные при
+   упаковке runtime-зависимости. Для двух сборок без минификации R8 с одинаковыми
+   версиями зависимостей можно дополнительно передать `--reference-apk путь.apk`:
+   проверка сравнит внешние верхнеуровневые классы. Она не заменяет запуск приложения.
 
 5. Поставить APK на телефон и проверить руками главное: подключение к весам,
    тару, дозирование, полный пролив по рецепту с автофинишем, запись в историю.

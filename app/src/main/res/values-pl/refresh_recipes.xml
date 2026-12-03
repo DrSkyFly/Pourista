@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Wszystkie</string>
+    <string name="recipes_author">Przepisy autorskie</string>
+    <string name="recipes_no_author">Nie ma przepisów autorskich.</string>
+    <string name="refresh_recipes_favorites">Ulubione</string>
+    <string name="refresh_recipes_recent">Ostatnie</string>
+    <string name="refresh_recipes_brew">Zaparz</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Nie znaleziono pasujących przepisów. Spróbuj innej nazwy lub wyczyść filtry.</string>
+    <string name="refresh_recipes_no_favorites">Oznacz przepis gwiazdką, aby mieć go pod ręką.</string>
+    <string name="refresh_recipes_no_recent">Pojawią się tu przepisy wybrane do parzenia.</string>
+    <string name="refresh_recipes_show_all">Pokaż wszystkie przepisy</string>
+    <string name="refresh_recipes_unfavorite">Usuń z ulubionych</string>
+    <string name="refresh_recipes_move_up">Przenieś w górę</string>
+    <string name="refresh_recipes_move_down">Przenieś w dół</string>
+    <string name="refresh_recipes_delete_title">Usunąć przepis?</string>
+    <string name="refresh_recipes_delete_message">Przepis „%1$s” zostanie usunięty z Twojej listy. Zapisane parzenia pozostaną w historii.</string>
+    <string name="refresh_recipes_replace_title">Trwa parzenie</string>
+    <string name="refresh_recipes_replace_message">Wybór przepisu „%1$s” spowoduje odrzucenie bieżącego parzenia. Wprowadzona dawka i wskazanie wagi zostaną zachowane.</string>
+    <string name="refresh_recipes_replace_confirm">Odrzuć i wybierz</string>
+    <string name="refresh_recipes_keep_brewing">Zachowaj bieżące parzenie</string>
+</resources>

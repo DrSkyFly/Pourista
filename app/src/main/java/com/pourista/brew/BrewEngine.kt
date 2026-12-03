@@ -1,12 +1,14 @@
 package com.pourista.brew
 
 import android.os.SystemClock
+import android.util.Log
 import kotlin.math.ceil
 import com.pourista.data.model.Recipe
 import com.pourista.data.model.RecipeStep
 import com.pourista.data.model.StepKind
 import com.pourista.data.model.scaledToDose
 import com.pourista.scale.ScaleRepository
+import com.pourista.scale.ScaleState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -16,7 +18,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -125,7 +130,11 @@ sealed interface BrewEvent {
      * drawdown, is up. The brew is still running — the cone comes off by hand.
      */
     data object PlanFinished : BrewEvent
-    data object Finished : BrewEvent
+    /** Снимок принадлежит завершённой чашке, даже если уже началась следующая. */
+    data class Finished(
+        val state: BrewState,
+        val recordedRecipe: Recipe? = null,
+    ) : BrewEvent
 }
 
 data class BrewState(
@@ -151,6 +160,11 @@ data class BrewState(
     val recording: Boolean = false,
     /** How many pours have been recognised during the recording. */
     val recordedPours: Int = 0,
+    /** This cup follows recipe targets from its first second through to sharing. */
+    val recipeChart: Boolean = false,
+    val finishToken: Long = 0L,
+    /** A no-scale brew may show the recipe dose until the user enters one. */
+    val doseFromRecipe: Boolean = false,
 ) {
     val elapsedSec: Int get() = (elapsedMs / 1000).toInt()
     val isRunning: Boolean get() = phase == BrewPhase.RUNNING
@@ -159,15 +173,26 @@ data class BrewState(
 }
 
 /**
+ * Drop an empty measurement chart from a free timer. Keep leading zeros in recorded pours
+ * and in recipe charts that begin with a wait.
+ */
+internal fun BrewState.withoutZeroMeasurementSeries(): BrewState =
+    if (!recipeChart && weightGrams == 0f && weightSeries.all { it == 0f } && flowSeries.all { it == 0f }) {
+        copy(weightSeries = emptyList(), flowSeries = emptyList())
+    } else this
+
+/**
  * The course of a brew: timer, flow rate and guidance by the recipe.
  *
  * Lives at application level, so moving to another screen or rotating the phone
  * does not drop a brew already under way.
  */
-class BrewEngine(
-    private val scale: ScaleRepository,
+class BrewEngine internal constructor(
+    private val scaleState: StateFlow<ScaleState>,
+    private val tareScale: () -> Unit,
     private val scope: CoroutineScope,
 ) {
+    constructor(scale: ScaleRepository, scope: CoroutineScope) : this(scale.state, scale::tare, scope)
 
     private val _state = MutableStateFlow(BrewState())
     val state: StateFlow<BrewState> = _state.asStateFlow()
@@ -183,7 +208,10 @@ class BrewEngine(
 
     /** Flow rate: the number from the scale if it counts one, otherwise our own estimate. */
     private val flow = FlowRate()
-    private val flowForAverage = mutableListOf<Float>()
+
+    /** The average rate as a running sum: a list would grow by ten entries a second for ever. */
+    private var flowSum = 0.0
+    private var flowCount = 0
 
     private var lastChartSecond = -1
     private var lastStepIndex = -1
@@ -200,6 +228,26 @@ class BrewEngine(
 
     /** The recipe as saved; the state may hold a copy recalculated for the dose. */
     private var baseRecipe: Recipe? = null
+
+    private enum class AutoStartChoice { NO_DOSE_CAPTURED, FOLLOW_RECIPE, MANUAL_ON, MANUAL_OFF }
+
+    private data class ScaleReading(val connectionId: Long, val grams: Float)
+    private var autoStartChoice = AutoStartChoice.NO_DOSE_CAPTURED
+    private var autoStartBaseline: ScaleReading? = null
+    private val ScaleState.freshReading: ScaleReading?
+        get() = if (isConnected && hasFreshWeight) ScaleReading(connectionId, weightGrams) else null
+
+    private fun BrewState.withPreparationAutoStart(): BrewState {
+        if (phase != BrewPhase.IDLE) return this
+        val armed = when (autoStartChoice) {
+            AutoStartChoice.NO_DOSE_CAPTURED, AutoStartChoice.MANUAL_OFF -> false
+            AutoStartChoice.MANUAL_ON -> true
+            AutoStartChoice.FOLLOW_RECIPE -> baseRecipe?.autoStart == true
+        }
+        if (armed == autoStartArmed) return this
+        autoStartBaseline = if (armed) scaleState.value.freshReading else null
+        return copy(autoStartArmed = armed)
+    }
 
     /** How many grams before the target to warn. Set in the settings. */
     @Volatile
@@ -221,6 +269,7 @@ class BrewEngine(
      */
     private var keepRecipeWater: Boolean = false
 
+    @Synchronized
     fun setKeepRecipeWater(enabled: Boolean) {
         if (keepRecipeWater == enabled) return
         keepRecipeWater = enabled
@@ -266,9 +315,32 @@ class BrewEngine(
     /** Weight for calculations: without the dips from a wobbling cone. */
     private val pouredWeight = MonotonicWeight()
 
+    @Synchronized
     fun selectRecipe(recipe: Recipe?) {
         baseRecipe = recipe
-        _state.update { current -> current.withRecipeForDose(recipe, current.doseGrams) }
+        val current = _state.value
+        _state.value = current.withRecipeForDose(recipe, current.doseGrams).withPreparationAutoStart()
+    }
+
+    /** A recipe choice leaves coffee on the scale. Only the previous cup's progress is discarded. */
+    @Synchronized
+    fun prepareRecipe(recipe: Recipe?, discardActive: Boolean = false): Boolean {
+        val current = _state.value
+        if (current.phase == BrewPhase.IDLE) {
+            if (current.recording) cancelRecording()
+            selectRecipe(recipe)
+            return true
+        }
+        val finished = current.phase == BrewPhase.FINISHED
+        if (!finished && !discardActive) return false
+        clearSession()
+        val scale = scaleState.value
+        // The last cup's weight may be frozen or projected from the recipe.
+        val liveGrams = scale.freshReading?.grams ?: 0f
+        val dose = if (finished || current.doseFromRecipe) 0f else current.doseGrams
+        baseRecipe = recipe
+        _state.value = BrewState(weightGrams = liveGrams, doseGrams = dose).withRecipeForDose(recipe, dose)
+        return true
     }
 
     /**
@@ -276,20 +348,26 @@ class BrewEngine(
      * recipe asks for auto-start, it is armed here too: the dose is recorded, and
      * the next water on the scale is already the pour.
      */
+    @Synchronized
     fun captureDose() {
-        val dose = _state.value.weightGrams
+        if (_state.value.phase != BrewPhase.IDLE) return
+        val reading = scaleState.value.freshReading ?: return
+        val dose = reading.grams
         if (dose <= 0f) return
-        val arm = baseRecipe?.autoStart == true
-        _state.update {
-            it.copy(doseGrams = dose, autoStartArmed = it.autoStartArmed || arm)
-                .withRecipeForDose(baseRecipe, dose)
+        if (autoStartChoice == AutoStartChoice.NO_DOSE_CAPTURED) {
+            autoStartChoice = AutoStartChoice.FOLLOW_RECIPE
         }
-        scale.tare()
+        val captured = _state.value.copy(doseGrams = dose, doseFromRecipe = false)
+            .withRecipeForDose(baseRecipe, dose).withPreparationAutoStart()
+        if (captured.autoStartArmed) autoStartBaseline = reading
+        _state.value = captured
+        tareScale()
     }
 
+    @Synchronized
     fun setDose(grams: Float) {
         val dose = grams.coerceAtLeast(0f)
-        _state.update { it.copy(doseGrams = dose).withRecipeForDose(baseRecipe, dose) }
+        _state.update { it.copy(doseGrams = dose, doseFromRecipe = false).withRecipeForDose(baseRecipe, dose) }
     }
 
     /**
@@ -298,17 +376,18 @@ class BrewEngine(
      * scaled.
      */
     private fun BrewState.withRecipeForDose(base: Recipe?, dose: Float): BrewState {
+        if (recipeChart && phase == BrewPhase.FINISHED) return this
         if (base == null) return copy(recipe = null, recipeScaled = false, guidance = null)
         val adjusted = if (dose > 0f && !keepRecipeWater) base.scaledToDose(dose) else base
         val scaled = adjusted.waterGrams != base.waterGrams || adjusted.doseGrams != base.doseGrams
         // Pulled-in steps carry over to the rebuilt recipe: the dose changes the
         // water, not the schedule.
         val planned = adjusted.withPullIns(pullIns)
-        val next = copy(recipe = planned, recipeScaled = scaled)
+        val next = withChartRecipe(planned, scaled)
         return next.copy(guidance = guidanceFor(planned, next))
     }
 
-    fun tare() = scale.tare()
+    fun tare() = tareScale()
 
     /**
      * Start recording: the brew begins with a clean sheet. The dose and an armed
@@ -316,21 +395,17 @@ class BrewEngine(
      * clean sheet that took them with it would leave the timer waiting for a start
      * nobody is going to press and the recorded recipe without a dose.
      */
+    @Synchronized
     fun startRecording() {
         val dose = _state.value.doseGrams
-        val armed = _state.value.autoStartArmed
+        val choice = autoStartChoice
         reset()
-        recorder.reset()
-        _state.update {
-            it.copy(
-                recording = true,
-                recordedPours = 0,
-                doseGrams = dose,
-                autoStartArmed = armed,
-            ).withRecipeForDose(baseRecipe, dose)
-        }
+        autoStartChoice = choice
+        _state.value = _state.value.copy(recording = true, doseGrams = dose)
+            .withRecipeForDose(baseRecipe, dose).withPreparationAutoStart()
     }
 
+    @Synchronized
     fun cancelRecording() {
         recorder.reset()
         _state.update { it.copy(recording = false, recordedPours = 0) }
@@ -348,30 +423,44 @@ class BrewEngine(
         )
     }
 
+    @Synchronized
     fun setAutoStartArmed(armed: Boolean) {
-        _state.update { it.copy(autoStartArmed = armed) }
+        if (_state.value.phase != BrewPhase.IDLE) return
+        autoStartChoice = if (armed) AutoStartChoice.MANUAL_ON else AutoStartChoice.MANUAL_OFF
+        _state.value = _state.value.withPreparationAutoStart()
     }
 
-    fun start() {
+    @Synchronized
+    fun start(useScale: Boolean = true) {
+        startBrew(useScale && scaleState.value.isConnected)
+    }
+
+    private fun startBrew(scaleConnected: Boolean) {
         if (_state.value.phase == BrewPhase.RUNNING) return
         if (_state.value.phase == BrewPhase.FINISHED) return
+        autoStartChoice = AutoStartChoice.NO_DOSE_CAPTURED
+        autoStartBaseline = null
         startedAtElapsedRealtime = SystemClock.elapsedRealtime()
-        _state.update { it.copy(phase = BrewPhase.RUNNING, autoStartArmed = false) }
+        _state.update { it.started(scaleConnected) }
         startTicker()
     }
 
+    @Synchronized
     fun pause() {
         if (_state.value.phase != BrewPhase.RUNNING) return
         accumulatedMs += SystemClock.elapsedRealtime() - startedAtElapsedRealtime
         tickerJob?.cancel()
         tickerJob = null
-        _state.update { it.copy(phase = BrewPhase.PAUSED, elapsedMs = accumulatedMs) }
+        _state.update {
+            val paused = it.copy(phase = BrewPhase.PAUSED, elapsedMs = accumulatedMs)
+            if (it.recipeChart) paused.withRecipeChartAt(accumulatedMs) else paused
+        }
     }
 
-    fun toggleRunning() {
+    fun toggleRunning(useScale: Boolean) {
         when (_state.value.phase) {
             BrewPhase.RUNNING -> pause()
-            BrewPhase.IDLE, BrewPhase.PAUSED -> start()
+            BrewPhase.IDLE, BrewPhase.PAUSED -> start(useScale)
             BrewPhase.FINISHED -> Unit
         }
     }
@@ -381,6 +470,7 @@ class BrewEngine(
      * closed the same way auto-finish closes it: the cone came off before the press,
      * and the weight from before the drop is what belongs in the history.
      */
+    @Synchronized
     fun finish() {
         if (removal.dropPending) finishAfterRemoval() else finishAt(SystemClock.elapsedRealtime())
     }
@@ -390,6 +480,7 @@ class BrewEngine(
      * its own: the cup was taken off before the watch made sure of it, and the extra
      * seconds have no business in the history.
      */
+    @Synchronized
     private fun finishAt(atMs: Long, transform: (BrewState) -> BrewState = { it }) {
         if (_state.value.phase == BrewPhase.FINISHED) return
         if (_state.value.phase == BrewPhase.RUNNING) {
@@ -400,17 +491,47 @@ class BrewEngine(
         removal.reset()
         // The weight is corrected by the same update as the finish: otherwise a
         // reading from the scale could land between the two.
-        _state.update { transform(it).copy(phase = BrewPhase.FINISHED, elapsedMs = accumulatedMs) }
-        _events.tryEmit(BrewEvent.Finished)
+        val finishToken = SystemClock.elapsedRealtimeNanos()
+        val completed = _state.updateAndGet {
+            val finished = transform(it).copy(
+                phase = BrewPhase.FINISHED, elapsedMs = accumulatedMs, finishToken = finishToken,
+            )
+            if (it.recipeChart) finished.withRecipeChartAt(accumulatedMs) else finished
+        }
+        // Запись собирается до освобождения блокировки: reset следующей чашки уже не затронет её.
+        val recordedRecipe = if (completed.recording) {
+            recorder.buildRecipe(
+                name = "",
+                brewer = "",
+                doseGrams = completed.doseGrams,
+                totalElapsedMs = completed.elapsedMs,
+                waterTempC = DEFAULT_WATER_TEMP_C,
+            )
+        } else null
+        if (completed.recording) {
+            recorder.reset()
+            _state.compareAndSet(completed, completed.copy(recording = false, recordedPours = 0))
+        }
+        _events.tryEmit(BrewEvent.Finished(completed, recordedRecipe))
     }
 
+    @Synchronized
     fun reset() {
+        clearSession()
+        _state.value = BrewState(recipe = baseRecipe)
+        tareScale()
+    }
+
+    private fun clearSession() {
+        autoStartChoice = AutoStartChoice.NO_DOSE_CAPTURED
+        autoStartBaseline = null
         tickerJob?.cancel()
         tickerJob = null
         accumulatedMs = 0L
         startedAtElapsedRealtime = 0L
         flow.reset()
-        flowForAverage.clear()
+        flowSum = 0.0
+        flowCount = 0
         lastChartSecond = -1
         lastStepIndex = -1
         lastCountdownSecond = -1
@@ -425,17 +546,52 @@ class BrewEngine(
         pullIns.clear()
         removal.reset()
         pouredWeight.reset()
-        // Bring back the original recipe: the scaling was tied to the previous dose.
-        _state.value = BrewState(recipe = baseRecipe)
-        scale.tare()
+        recorder.reset()
     }
 
-    /** The weight arrives from the scale outside a running timer too — for auto-start and the dose. */
-    fun onWeightChanged(grams: Float) {
+    /** A broken connection emits null even if the first fresh weight on reconnect is identical. */
+    internal suspend fun collectScaleWeight(useScale: () -> Boolean) {
+        scaleState.map { it.freshReading }.distinctUntilChanged().collect { reading ->
+            onScaleWeight(reading, useScale())
+        }
+    }
+
+    /** Armed weight and recipe changes share the same lock, including the decision to start. */
+    @Synchronized
+    private fun onScaleWeight(reading: ScaleReading?, useScale: Boolean) {
+        if (reading != scaleState.value.freshReading) return
+        if (reading == null) {
+            autoStartBaseline = null
+            _state.update { if (it.phase == BrewPhase.IDLE) it.copy(weightGrams = 0f) else it }
+            return
+        }
+        val grams = reading.grams
         // After the finish the readings are frozen: the screen and the history must
         // keep what was poured, not the zero of a scale the cup has been taken off.
         if (_state.value.phase == BrewPhase.FINISHED) return
-        _state.update { it.copy(weightGrams = grams) }
+        _state.update { current ->
+            if (current.phase == BrewPhase.FINISHED || current.recipeChart) return@update current
+            val next = current.copy(weightGrams = grams)
+            // On pause the ticker is silent, but the water may still be poured: what is
+            // left to the target follows the weight rather than waits for "Resume".
+            if (current.phase == BrewPhase.PAUSED && next.recipe != null) {
+                next.copy(guidance = guidanceFor(next.recipe, next))
+            } else {
+                next
+            }
+        }
+        val current = _state.value
+        if (!useScale || current.phase != BrewPhase.IDLE || !current.autoStartArmed) {
+            autoStartBaseline = null
+            return
+        }
+        val baseline = autoStartBaseline
+        if (baseline == null || baseline.connectionId != reading.connectionId || grams < baseline.grams) {
+            autoStartBaseline = reading
+        } else if (grams - baseline.grams >= AUTO_START_DELTA_GRAMS) {
+            Log.d("BrewAutomation", "Auto-start: the weight grew from ${baseline.grams} to $grams g")
+            startBrew(scaleConnected = true)
+        }
     }
 
     private fun startTicker() {
@@ -448,6 +604,7 @@ class BrewEngine(
         }
     }
 
+    @Synchronized
     private fun tick() {
         val current = _state.value
         if (current.phase != BrewPhase.RUNNING) return
@@ -455,6 +612,14 @@ class BrewEngine(
         val nowMs = SystemClock.elapsedRealtime()
         val elapsed = accumulatedMs + (nowMs - startedAtElapsedRealtime)
         currentElapsedSec = elapsed / 1000f
+        if (current.recipeChart) {
+            val next = _state.updateAndGet { live ->
+                val projected = live.withRecipeChartAt(elapsed)
+                projected.copy(guidance = projected.recipe?.let { guidanceFor(it, projected) })
+            }
+            next.guidance?.let(::emitCues)
+            return
+        }
 
         // For the flow rate, the charts and the end of a pour we take the
         // non-decreasing weight: a wobbling cone drops the reading, and its return
@@ -465,12 +630,20 @@ class BrewEngine(
         val aeropress = current.recipe?.aeropressMode == true
         val weight = if (aeropress) raw else pouredWeight.onSample(raw, nowMs)
 
-        val flowRate = flow.onSample(weight, scale.state.value.flowRate, nowMs)
-        if (flowRate >= MIN_FLOW_FOR_AVERAGE) flowForAverage += flowRate
-        val flowAvg = if (flowForAverage.isEmpty()) 0f else flowForAverage.average().toFloat()
+        val flowRate = flow.onSample(weight, scaleState.value.flowRate, nowMs)
+        if (flowRate >= MIN_FLOW_FOR_AVERAGE) {
+            flowSum += flowRate
+            flowCount++
+        }
+        val flowAvg = if (flowCount == 0) 0f else (flowSum / flowCount).toFloat()
 
+        // A timer forgotten overnight must not eat the memory point by point: past the cap
+        // the charts stand still while the clock keeps counting.
         val second = (elapsed / 1000).toInt()
-        val appendChartPoint = second != lastChartSecond
+        // Плотная шкала нужна и до подключения весов. Пустые измерения убираются только при
+        // сохранении всей чашки, когда уже известно, появился ли в ней настоящий пролив.
+        val appendChartPoint = second != lastChartSecond &&
+            current.weightSeries.size < MAX_CHART_POINTS
         if (appendChartPoint) lastChartSecond = second
 
         val next = current.copy(
@@ -495,7 +668,30 @@ class BrewEngine(
         // may have pulled the swirl in, and the schedule there is a different one.
         val plan = _state.value.recipe
         val guidance = plan?.let { guidanceFor(it, next) }
-        _state.value = next.copy(recipe = plan, guidance = guidance, recordedPours = pours)
+
+        // The tick is not the only writer: the weight from the scale, "Finish", "Pause"
+        // and the recording switch land on this state from other threads. So the tick
+        // merges its own fields into the live state instead of writing its snapshot over
+        // it — a snapshot would quietly undo whatever arrived while the tick was running.
+        // And if the brew was finished or paused meanwhile, this tick is already history:
+        // nothing is written and no cue is given.
+        var written = false
+        _state.update { live ->
+            written = live.phase == BrewPhase.RUNNING
+            if (!written) return@update live
+            live.copy(
+                elapsedMs = elapsed,
+                flowRate = flowRate,
+                flowRateAvg = flowAvg,
+                weightSeries = next.weightSeries,
+                flowSeries = next.flowSeries,
+                recipe = plan,
+                guidance = guidance,
+                // A recording cancelled mid-tick stays cancelled, counter included.
+                recordedPours = if (live.recording) pours else live.recordedPours,
+            )
+        }
+        if (!written) return
 
         if (guidance != null) {
             emitCues(guidance)
@@ -568,10 +764,17 @@ class BrewEngine(
     }
 
     private fun emitCues(guidance: Guidance) {
+        // A pause right after a swirl or a stir asks for nothing: the agitation is over, the
+        // hands are free and the next pour is still far off. Neither the chime at the change of
+        // step nor a countdown into such a pause tells anybody anything.
+        val previousKind = _state.value.recipe?.steps?.getOrNull(guidance.stepIndex - 1)?.kind
+        val quietPause = guidance.step.kind == StepKind.WAIT && previousKind?.isAgitation == true
         if (guidance.stepIndex != lastStepIndex) {
             lastStepIndex = guidance.stepIndex
             lastCountdownSecond = -1
-            _events.tryEmit(BrewEvent.StepChanged(guidance.stepIndex, guidance.step))
+            if (!quietPause) {
+                _events.tryEmit(BrewEvent.StepChanged(guidance.stepIndex, guidance.step))
+            }
         }
 
         // A separate cue shortly before the target: the kettle has to be closed in
@@ -600,8 +803,10 @@ class BrewEngine(
             _events.tryEmit(BrewEvent.PlanFinished)
         }
 
+        val intoQuietPause = guidance.step.kind.isAgitation &&
+            guidance.nextStep?.kind == StepKind.WAIT
         val toNextPour = guidance.secondsToNextPour
-        if (toNextPour != null && toNextPour in 1..COUNTDOWN_FROM &&
+        if (!intoQuietPause && toNextPour != null && toNextPour in 1..COUNTDOWN_FROM &&
             toNextPour != lastCountdownSecond
         ) {
             lastCountdownSecond = toNextPour
@@ -609,10 +814,8 @@ class BrewEngine(
         }
     }
 
-    /** The scale is connected: only then does the weight mean anything. */
-    private val measuring: Boolean get() = scale.state.value.isConnected
-
     private fun guidanceFor(recipe: Recipe, state: BrewState): Guidance? {
+        val measuring = !state.recipeChart && scaleState.value.isConnected
         val steps = recipe.steps
         if (steps.isEmpty()) return null
 
@@ -636,7 +839,7 @@ class BrewEngine(
 
         // A recipe is written as "50 g, 45 seconds": that does not mean pouring for
         // forty-five. The pour time comes from the given rate, the rest the step settles.
-        val pourSeconds = step.pourSeconds(delta)
+        val pourSeconds = if (state.recipeChart) step.plannedPourSeconds(delta) else step.pourSeconds(delta)
         val targetFlowRate = if (pourSeconds > 0f) delta / pourSeconds else 0f
         val pourProgress = if (pourSeconds > 0f) {
             (stepElapsed / pourSeconds).coerceIn(0f, 1f)
@@ -685,7 +888,7 @@ class BrewEngine(
         val nextPourFlow = nextPour?.let { candidate ->
             val previous = steps.takeWhile { it !== candidate }.maxOfOrNull { it.targetWaterGrams } ?: 0f
             val nextDelta = candidate.targetWaterGrams - previous
-            val seconds = candidate.pourSeconds(nextDelta)
+            val seconds = if (state.recipeChart) candidate.plannedPourSeconds(nextDelta) else candidate.pourSeconds(nextDelta)
             if (seconds > 0f) nextDelta / seconds else null
         }
         val nextHint = if (stepPhase == StepPhase.WAITING) {
@@ -825,8 +1028,10 @@ class BrewEngine(
     }
 
     private companion object {
+        const val AUTO_START_DELTA_GRAMS = 2f
         const val TICK_MS = 100L
         const val MIN_FLOW_FOR_AVERAGE = 0.1f
+
         const val COUNTDOWN_FROM = 3
 
         /** How close to the target counts as "poured" once the weight has stopped. */

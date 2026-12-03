@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Alle</string>
+    <string name="recipes_author">Recepten van de maker</string>
+    <string name="recipes_no_author">Er zijn geen recepten van de maker beschikbaar.</string>
+    <string name="refresh_recipes_favorites">Favorieten</string>
+    <string name="refresh_recipes_recent">Recent</string>
+    <string name="refresh_recipes_brew">Zetten</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Geen recepten gevonden. Probeer een andere naam of wis de filters.</string>
+    <string name="refresh_recipes_no_favorites">Geef een recept een ster om het hier snel terug te vinden.</string>
+    <string name="refresh_recipes_no_recent">Hier verschijnen de recepten die je voor het zetten kiest.</string>
+    <string name="refresh_recipes_show_all">Alle recepten tonen</string>
+    <string name="refresh_recipes_unfavorite">Verwijderen uit favorieten</string>
+    <string name="refresh_recipes_move_up">Omhoog</string>
+    <string name="refresh_recipes_move_down">Omlaag</string>
+    <string name="refresh_recipes_delete_title">Recept verwijderen?</string>
+    <string name="refresh_recipes_delete_message">‘%1$s’ wordt uit je recepten verwijderd. Opgeslagen bereidingen blijven in je geschiedenis staan.</string>
+    <string name="refresh_recipes_replace_title">Er loopt een bereiding</string>
+    <string name="refresh_recipes_replace_message">Als je ‘%1$s’ kiest, vervalt de lopende bereiding. De ingevoerde koffiedosis en de weegschaalmeting blijven behouden.</string>
+    <string name="refresh_recipes_replace_confirm">Verwerpen en kiezen</string>
+    <string name="refresh_recipes_keep_brewing">Huidige bereiding voortzetten</string>
+</resources>

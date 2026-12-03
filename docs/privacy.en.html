@@ -24,75 +24,73 @@
 <body>
 
 <h1>Pourista Privacy Policy</h1>
-<p class="date">Effective date: 31 August 2026</p>
+<p class="date">Effective 3 December 2026</p>
 <p class="lang"><a href="privacy.html">По-русски</a></p>
 
-<p>Pourista is a pour-over coffee brewing app with optional bluetooth scale
-support. The app collects no personal data, sends none to the developer, and
-shares none with third parties.</p>
+<p>Pourista helps you brew coffee to a recipe and supports Bluetooth scales.
+The developer does not receive your recipes, brew records, photos or scale information.</p>
 
 <h2>The app has no internet access</h2>
 
 <p>Pourista does not request the <code>android.permission.INTERNET</code>
-permission. Without it, Android does not allow the app to open network
-connections. The app is technically unable to send data anywhere.</p>
+permission. Recipes, charts and images for sharing are processed on your device.</p>
 
 <h2>What is stored on the device</h2>
 
-<p>Everything below is stored only on the device, in the app's private
-storage:</p>
+<p>Pourista keeps the following data in its private storage.</p>
 
 <ul>
   <li>recipes — your own and the built-in ones, along with your edits;</li>
-  <li>brew history: date, dose, water weight, timings, weight and flow-rate
-      curves, plus the rating and notes if you entered them;</li>
-  <li>app settings: language, theme, units, auto-finish options;</li>
-  <li>grinder profiles you created;</li>
-  <li>details of the last connected scale: device name and bluetooth address,
-      so it can be reconnected;</li>
-  <li>the scale communication log — only if you turned it on yourself in the
-      settings.</li>
+  <li>brew history, including the date, dose, water weight, time and charts,
+      along with any ratings, notes and photos you add;</li>
+  <li>app settings, including language, appearance, selected grinders and scale preferences;</li>
+  <li>a scale communication log if you start recording in Settings. It can include your
+      phone model, Android and app versions, names of nearby Bluetooth devices and data
+      exchanged with the scale.</li>
 </ul>
 
 <h2>Bluetooth and permissions</h2>
 
 <ul>
-  <li><b>Bluetooth</b> is used only to talk to kitchen scales: finding nearby
-      scales, connecting, and reading weight. The app receives nothing over
-      bluetooth other than scale readings.</li>
+  <li><b>Bluetooth.</b> Pourista scans nearby device advertisements to find compatible scales.
+      A connected scale supplies weight readings and, on supported models, flow rate and
+      battery level. Pourista uses the device address for the current connection and
+      reconnection attempts. It does not keep a list of scale addresses.</li>
   <li><b>Location access</b> is requested only on Android 11 and older, and
       only because those versions do not allow scanning for bluetooth devices
       without it. The app does not determine, store, or use your location. On
       Android 12 and newer the permission is not requested at all: the scan is
       declared with the <code>neverForLocation</code> flag.</li>
+  <li><b>Camera.</b> When you choose “Take photo”, Pourista opens the Android camera app
+      and grants it access to a temporary file for that shot. Pourista saves the resulting
+      brew photo in private storage on the device.</li>
   <li><b>Vibration</b> — cues for the pouring steps.</li>
 </ul>
 
-<p>The app works fully without scales: a recipe with a step-by-step timer needs
-none. Bluetooth permissions are requested only when you tap to search for
-scales yourself.</p>
+<p>Pourista requests Bluetooth permissions when you enable scale support or start a search.
+With automatic connection enabled, it periodically scans for compatible scales while the app
+is open. Without a scale you can use the step timer and follow a chart based on the recipe.</p>
 
 <h2>When data leaves the device</h2>
 
-<p>Only on your explicit action, and only where you send it:</p>
+<p>You choose what to export and where to save it or which app receives it.</p>
 
 <ul>
-  <li>a backup of recipes and history — a file you save yourself;</li>
+  <li>a JSON backup of recipes and brew history, including ratings and notes. Brew photos are excluded;</li>
   <li>a recipe sent to someone as a <code>.pour</code> file;</li>
   <li>the scale communication log, sent via "Share";</li>
-  <li>a brew chart image, sent via "Share".</li>
+  <li>a brew image containing a captioned photo, charts, or a photo with charts.</li>
 </ul>
 
-<p>Where such a file ends up — a messenger, cloud storage, email — is your
-choice, and from that point it is governed by the rules of the service you
-picked. The app writes these files to a temporary folder and never sends them
-on its own.</p>
+<p>Choosing “Share” opens the Android share sheet. If you select a messaging app, email
+service or cloud storage provider, that service handles the file under its own policy.</p>
 
 <h2>Android backup</h2>
 
 <p>The app uses Android's standard backup. If backup is also enabled in your
 device settings, the system may copy the app's data into your Google account
-backup so it can be restored on a new device. That copy is handled by Google
+backup so it can be restored on a new device. Brew photos are excluded from Android backup.
+That copy is handled by Google
 under its own rules; the developer of Pourista has no access to it. It can be
 turned off in the device settings.</p>
 
@@ -109,7 +107,7 @@ from children — as it collects none at all.</p>
 
 <h2>Deleting your data</h2>
 
-<p>All data lives on the device. You can remove it from Android settings:
+<p>You can remove local app data from Android settings:
 Apps → Pourista → Storage → Clear data, or by uninstalling the app. Brew
 history and recipes you created can also be cleared inside the app. There is no
 deletion request to send to the developer, and none is possible: the developer

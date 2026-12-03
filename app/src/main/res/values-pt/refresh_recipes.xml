@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Todas</string>
+    <string name="recipes_author">Receitas autorais</string>
+    <string name="recipes_no_author">Nenhuma receita autoral disponível.</string>
+    <string name="refresh_recipes_favorites">Favoritas</string>
+    <string name="refresh_recipes_recent">Recentes</string>
+    <string name="refresh_recipes_brew">Preparar</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Nenhuma receita corresponde à busca. Tente outro nome ou limpe os filtros.</string>
+    <string name="refresh_recipes_no_favorites">Marque uma receita com a estrela para encontrá-la facilmente.</string>
+    <string name="refresh_recipes_no_recent">As receitas que você escolher para preparar aparecerão aqui.</string>
+    <string name="refresh_recipes_show_all">Mostrar todas as receitas</string>
+    <string name="refresh_recipes_unfavorite">Remover das favoritas</string>
+    <string name="refresh_recipes_move_up">Mover para cima</string>
+    <string name="refresh_recipes_move_down">Mover para baixo</string>
+    <string name="refresh_recipes_delete_title">Excluir receita?</string>
+    <string name="refresh_recipes_delete_message">A receita “%1$s” será removida da sua lista. Os preparos salvos continuarão no histórico.</string>
+    <string name="refresh_recipes_replace_title">Preparo em andamento</string>
+    <string name="refresh_recipes_replace_message">Ao escolher “%1$s”, você descartará o preparo em andamento. A dose informada e a leitura da balança serão mantidas.</string>
+    <string name="refresh_recipes_replace_confirm">Descartar e selecionar</string>
+    <string name="refresh_recipes_keep_brewing">Manter preparo atual</string>
+</resources>

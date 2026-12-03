@@ -130,8 +130,8 @@
     <string name="guidance_remaining_at_rate">%1$s g kaldı, akış %2$s g/sn</string>
     <string name="guidance_add_at_rate">%1$s g ekle, akış %2$s g/sn</string>
     <string name="guidance_hold_at">%1$s g’de tut</string>
-    <string name="guidance_next_pour">Sonra: %1$s +%2$s g, %3$s g’ye kadar, %4$d sn içinde</string>
-    <string name="guidance_next_plain">Sonra: %1$s, %2$d sn içinde</string>
+    <string name="guidance_next_pour">%4$d sn sonra: %1$s, +%2$s g (toplam %3$s g)</string>
+    <string name="guidance_next_plain">%2$d sn sonra: %1$s</string>
 
     <string name="hint_next_same">%1$s g/sn döktün — sonraki de aynı</string>
     <string name="hint_next_faster">%1$s g/sn döktün — sonraki daha hızlı, %2$s g/sn</string>
@@ -162,6 +162,7 @@
     <string name="recipe_new">Yeni tarif</string>
     <string name="recipe_edit_title">Tarif</string>
     <string name="recipe_empty">Henüz tarif yok. Aşağıdaki düğmeyle ilkini oluştur.</string>
+    <string name="recipe_save_copy">Kopyasını kaydet</string>
     <string name="recipe_copy_suffix">(kopya)</string>
     <string name="recipe_name">Ad</string>
     <string name="recipe_brewer">Dripper</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Yorum</string>
 
     <string name="settings_appearance">Görünüm</string>
+    <string name="settings_interface">Arayüz</string>
+    <string name="interface_new">Yeni</string>
+    <string name="interface_classic">Klasik</string>
+    <string name="interface_classic_compact">Kompakt klasik</string>
     <string name="settings_language">Dil</string>
     <string name="language_system">Sistem</string>
     <string name="settings_theme">Tema</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Dökümden önce geri sayım</string>
     <string name="settings_countdown_hint">Sonraki dökümden önce üç kısa sinyal</string>
     <string name="settings_scale">Terazi</string>
-    <string name="settings_compact">Kompakt demleme ekranı</string>
-    <string name="settings_compact_hint">Ölçümler ve adımlar yer açar, grafikler kaydırmadan sığar. Terazi yoksa grafik de yok, ekran geniş kalır.</string>
     <string name="settings_auto_finish">Otomatik bitiş</string>
     <string name="settings_auto_finish_hint">Dripper ya da fincan teraziden kalkar kalkmaz demlemeyi bitir</string>
     <string name="settings_pace_tolerance">Akış toleransı</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Hedeften önce uyarı</string>
     <string name="settings_near_target_hint">Adımın hedefinden kaç gram önce uyarılsın. 0 — tam ulaşıldığında</string>
     <string name="scale_question_title">Bluetooth’lu teraziniz var mı?</string>
-    <string name="scale_question_text">Terazi varken uygulama ağırlığı ve akış hızını gösterir. Yokken tarifi izleyen bir kronometre olarak kalır. Yanıtı ayarlardan değiştirebilirsiniz.</string>
+    <string name="scale_question_text">Terazi varken uygulama ağırlığı ve akış hızını gösterir. Terazi yoksa zamanlayıcı tarifi izler, grafikler ise tarifteki döküşü gösterir. Yanıtı ayarlardan değiştirebilirsiniz.</string>
     <string name="scale_question_yes">Var</string>
     <string name="scale_question_no">Yok</string>
     <string name="settings_no_scale">Terazi kullanma</string>
     <string name="settings_no_scale_hint">Bluetooth simgesi kaybolur, terazi aranmaz</string>
-    <string name="settings_auto_connect">Açılışta bağlan</string>
+    <string name="settings_auto_connect">Otomatik bağlan</string>
     <string name="settings_stop_on_disconnect">Bağlantı koparsa kronometreyi durdur</string>
     <string name="settings_fix_unit">Teraziyi gramda tut</string>
     <string name="settings_fix_unit_hint">Tarifler ve uyarılar gram cinsinden. Terazi ons’a geçerse uygulama onu grama geri alır</string>

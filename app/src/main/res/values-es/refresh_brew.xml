@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">Prepara tu taza</string>
+    <string name="refresh_brew_in_progress">Preparación en curso</string>
+    <string name="refresh_brew_result">Tu taza</string>
+    <string name="refresh_brew_again">Volver a preparar</string>
+    <string name="refresh_brew_options">Opciones de preparación</string>
+    <string name="refresh_brew_plan">Plan de vertidos</string>
+    <string name="refresh_brew_charts">Peso y caudal</string>
+    <string name="refresh_brew_reset_title">¿Descartar esta preparación?</string>
+    <string name="refresh_brew_reset_message">Se reiniciará el temporizador, se borrarán las mediciones y se tarará la báscula. Pulsa «Terminar» para guardar la preparación en el historial.</string>
+    <string name="refresh_brew_set_dose">Dosis: %1$s g</string>
+    <string name="refresh_brew_scale_ready">Báscula conectada</string>
+    <string name="refresh_brew_connect_scale">Conectar una báscula</string>
+    <string name="refresh_brew_choose_heading">¿Qué café vas a preparar?</string>
+    <string name="refresh_brew_recipe">RECETA</string>
+    <string name="refresh_brew_generator">Generador 4:6</string>
+    <string name="refresh_brew_readings_paused">Sin mediciones en directo</string>
+    <string name="refresh_brew_remaining">Vierte %1$s g más</string>
+    <string name="refresh_brew_target_flow">Caudal objetivo: %1$s g/s</string>
+    <string name="refresh_brew_resume_hint">Continúa cuando quieras.</string>
+    <string name="refresh_brew_next_pour">Próximo vertido en %2$d s: +%1$s g</string>
+    <string name="refresh_brew_done">Disfruta de tu café.</string>
+    <string name="refresh_brew_taste_hint">Cuando el café se enfríe, anota su sabor en el historial. Te ayudará a ajustar la próxima taza.</string>
+    <string name="refresh_brew_open_history">Abrir el historial y añadir una nota</string>
+    <string name="refresh_brew_nothing_found">No se han encontrado recetas. Prueba con otro nombre.</string>
+    <string name="brew_sound_on">Avisos sonoros activados</string>
+    <string name="brew_sound_off">Avisos sonoros desactivados</string>
+    <string name="brew_scale_connected">Báscula conectada. Toca para desconectarla.</string>
+    <string name="brew_water_fixed_value">%1$s g · cantidad de la receta</string>
+    <string name="brew_water_scaled_value">%1$s g · según la dosis de café</string>
+    <string name="brew_auto_start_label">Inicio automático</string>
+    <string name="brew_auto_start_on">Listo para iniciar</string>
+    <string name="brew_auto_start_off">Desactivado</string>
+    <string name="brew_recipe_chart">Gráfica según la receta</string>
+    <string name="brew_planned_water">Agua de la receta</string>
+</resources>

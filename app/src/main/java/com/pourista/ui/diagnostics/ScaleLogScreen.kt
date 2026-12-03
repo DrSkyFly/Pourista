@@ -182,6 +182,8 @@ fun ScaleLogScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(top = 12.dp),
                             ) {
+                                val subject = stringResource(R.string.scale_log_subject)
+                                val shareLabel = stringResource(R.string.scale_log_share)
                                 Button(onClick = {
                                     val uri = FileProvider.getUriForFile(
                                         context,
@@ -193,19 +195,19 @@ fun ScaleLogScreen(
                                         putExtra(Intent.EXTRA_STREAM, uri)
                                         putExtra(
                                             Intent.EXTRA_SUBJECT,
-                                            context.getString(R.string.scale_log_subject),
+                                            subject,
                                         )
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     }
                                     val chooser = Intent.createChooser(
                                         send,
-                                        context.getString(R.string.scale_log_share),
+                                        shareLabel,
                                     )
                                     runCatching { context.startActivity(chooser) }
                                 }) {
                                     Icon(Icons.Rounded.Share, contentDescription = null)
                                     Spacer(Modifier.size(8.dp))
-                                    Text(stringResource(R.string.scale_log_share))
+                                    Text(shareLabel)
                                 }
                             }
                         }

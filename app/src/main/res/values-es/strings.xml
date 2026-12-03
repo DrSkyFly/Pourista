@@ -130,8 +130,8 @@
     <string name="guidance_remaining_at_rate">Faltan %1$s g, caudal %2$s g/s</string>
     <string name="guidance_add_at_rate">Añade %1$s g, caudal %2$s g/s</string>
     <string name="guidance_hold_at">Mantén %1$s g</string>
-    <string name="guidance_next_pour">Después: %1$s +%2$s g hasta %3$s g en %4$d s</string>
-    <string name="guidance_next_plain">Después: %1$s en %2$d s</string>
+    <string name="guidance_next_pour">Dentro de %4$d s: %1$s, +%2$s g (hasta %3$s g)</string>
+    <string name="guidance_next_plain">Dentro de %2$d s: %1$s</string>
 
     <string name="hint_next_same">Has vertido a %1$s g/s — el siguiente igual</string>
     <string name="hint_next_faster">Has vertido a %1$s g/s — el siguiente más rápido, %2$s g/s</string>
@@ -162,6 +162,7 @@
     <string name="recipe_new">Nueva receta</string>
     <string name="recipe_edit_title">Receta</string>
     <string name="recipe_empty">Todavía no hay recetas. Crea la primera con el botón de abajo.</string>
+    <string name="recipe_save_copy">Guardar una copia</string>
     <string name="recipe_copy_suffix">(copia)</string>
     <string name="recipe_name">Nombre</string>
     <string name="recipe_brewer">Dripper</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Comentario</string>
 
     <string name="settings_appearance">Apariencia</string>
+    <string name="settings_interface">Interfaz</string>
+    <string name="interface_new">Nueva</string>
+    <string name="interface_classic">Clásica</string>
+    <string name="interface_classic_compact">Clásica compacta</string>
     <string name="settings_language">Idioma</string>
     <string name="language_system">Sistema</string>
     <string name="settings_theme">Tema</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Cuenta atrás antes del vertido</string>
     <string name="settings_countdown_hint">Tres señales cortas antes del siguiente vertido</string>
     <string name="settings_scale">Báscula</string>
-    <string name="settings_compact">Pantalla de preparación compacta</string>
-    <string name="settings_compact_hint">Las lecturas y los pasos ceden espacio para que los gráficos quepan sin desplazarse. Sin báscula no hay gráficos y la pantalla se queda holgada.</string>
     <string name="settings_auto_finish">Final automático</string>
     <string name="settings_auto_finish_hint">Terminar la preparación en cuanto se retire de la báscula el dripper o la taza</string>
     <string name="settings_pace_tolerance">Tolerancia del caudal</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Aviso antes del objetivo</string>
     <string name="settings_near_target_hint">Cuántos gramos antes del objetivo del paso avisar. 0: justo al alcanzarlo</string>
     <string name="scale_question_title">¿Tienes una báscula con Bluetooth?</string>
-    <string name="scale_question_text">Con báscula la app muestra el peso y el caudal. Sin ella queda un temporizador que sigue la receta. Puedes cambiar la respuesta en los ajustes.</string>
+    <string name="scale_question_text">Con báscula la app muestra el peso y el caudal. Sin báscula, el temporizador sigue la receta y los gráficos muestran el vertido previsto. Puedes cambiar la respuesta en los ajustes.</string>
     <string name="scale_question_yes">Sí</string>
     <string name="scale_question_no">No</string>
     <string name="settings_no_scale">No usar báscula</string>
     <string name="settings_no_scale_hint">El icono de Bluetooth desaparece y no se busca ninguna báscula</string>
-    <string name="settings_auto_connect">Conectar al abrir la app</string>
+    <string name="settings_auto_connect">Conectar automáticamente</string>
     <string name="settings_stop_on_disconnect">Parar el cronómetro si se pierde la conexión</string>
     <string name="settings_fix_unit">Mantener la báscula en gramos</string>
     <string name="settings_fix_unit_hint">Las recetas y los avisos van en gramos. Si la báscula cambia a onzas, la app la devuelve a gramos</string>
@@ -313,8 +316,14 @@
     <string name="settings_scale_log">Registro de la báscula</string>
     <string name="settings_scale_log_hint">Guardar en un archivo lo que se intercambia con la báscula y enviarlo al desarrollador</string>
     <string name="settings_release_notes">Historial de cambios</string>
+    <string name="notes_2_0">• Elige entre tres interfaces: nueva, clásica y clásica compacta. Descubre las recetas de autor.\n• Añade fotos y valoraciones a tus preparaciones. Comparte fotos y gráficas con un tema claro u oscuro.\n• Introduce la dosis a mano. Sin báscula, la gráfica sigue el plan de la receta.\n• La báscula se conecta automáticamente y puedes elegir el canal de audio para los avisos.</string>
     <string name="notes_1_9_8">• En el modo compacto el titular del paso dice qué hacer, y el peso que hay que mantener va en la línea de abajo\n• Se quitó la línea «Aparta el hervidor»</string>
     <string name="notes_1_9_7">• Pantalla de preparación compacta: el gráfico de peso cabe sin desplazarse. Activada por defecto, se apaga en los ajustes\n• La tolerancia del caudal ya se puede fijar en gramos por segundo\n• El aviso antes del objetivo acepta 0: suena justo al alcanzarlo\n• Al grabar una receta no funcionaban el inicio ni el fin automáticos\n• El contador de vertidos grabados siempre marcaba 0</string>
+    <string name="notes_1_9_6">• El movimiento circular del filtro empieza al terminar el vertido. El tiempo sobrante se suma a la pausa siguiente.\n• El temporizador de enfriamiento vuelve a iniciarse automáticamente al terminar de grabar una receta.</string>
+    <string name="notes_1_9_5">• Presionar el portafiltros o mover la báscula ya no da por terminada la preparación a mitad de la receta.\n• Los saltos bruscos de peso ya no distorsionan el caudal ni la gráfica.</string>
+    <string name="notes_1_9_4">• El temporizador de enfriamiento se puede ajustar entre 30 segundos y 20 minutos. El tiempo restante se muestra en la cabecera de la preparación.\n• Puedes iniciarlo a mano o automáticamente al terminar de preparar el café.</string>
+    <string name="notes_1_9_3">• La tara de la Timemore Black Mirror Dot vuelve a funcionar en cada intento.\n• Ya no es necesario reiniciar la app para que vuelva a enviar órdenes a la báscula.\n• En los ajustes puedes suavizar la lectura del caudal.\n• Las recetas incluyen un campo para el filtro.\n• Si el vertido dura más que el paso, su duración se acorta para que encaje.</string>
+    <string name="notes_1_9_2">• El peso final se registra antes de que levantes el portafiltros.\n• La curva de peso ya no baja a escalones al final.\n• Si abres la app con Bluetooth apagado, encontrará la báscula cuando lo enciendas.\n• Tocar el icono de Bluetooth con el adaptador apagado ya no cierra la app.</string>
     <string name="notes_1_9_1">• El caudal en pantalla reacciona el doble de rápido\n• En las básculas Timemore Black Mirror Dot y Basic 3 el caudal llega directo de la báscula\n• Corregido el caudal: al principio de la preparación se quedaba corto y en un teléfono cargado se pasaba</string>
     <string name="notes_1_9_0">• Conversión de molienda: elige marca y modelo de ambos molinos, introduce tu ajuste y obtén el equivalente; el icono está en la cabecera de preparación\n• También muestra el tamaño de partícula en micras y los métodos que le van a esa molienda. 206 modelos de 66 marcas, funciona sin red\n• Botón «Conversión de molienda» en el editor de recetas, bajo el campo de molienda: el molino de origen se toma de la receta y «Aplicar» escribe el resultado en los campos</string>
     <string name="notes_1_8_2">• En el primer inicio la app pregunta si tienes báscula Bluetooth y solo después pide permisos\n• Ajuste «No usar báscula»: sin icono de Bluetooth y sin búsqueda\n• El paso de agitación ahora se llama Swirl</string>

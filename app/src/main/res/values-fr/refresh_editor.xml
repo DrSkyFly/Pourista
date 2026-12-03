@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Café, g</string>
+    <string name="refresh_editor_water">Eau, g</string>
+    <string name="refresh_editor_plan">Plan de versement</string>
+    <string name="refresh_editor_plan_hint">Touchez une étape pour la modifier.</string>
+    <string name="refresh_editor_optional">Facultatif</string>
+    <string name="refresh_editor_automation">Options d’extraction</string>
+    <string name="refresh_editor_automation_hint">Démarrage automatique et mode AeroPress</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d s</string>
+    <string name="refresh_editor_wait_summary">%1$d s</string>
+    <string name="refresh_editor_step_note">Note sur l’étape (facultatif)</string>
+    <string name="refresh_editor_remove_step">Supprimer l’étape</string>
+    <string name="refresh_editor_leave_title">Enregistrer vos modifications ?</string>
+    <string name="refresh_editor_leave_message">Enregistrez la recette avant de quitter l’éditeur.</string>
+    <string name="refresh_editor_keep_editing">Continuer la modification</string>
+    <string name="refresh_editor_discard">Abandonner les modifications</string>
+    <string name="refresh_editor_delete_title">Supprimer la recette ?</string>
+    <string name="refresh_editor_delete_message">« %1$s » sera retirée de vos recettes.</string>
+    <string name="refresh_editor_operation_failed">Impossible de terminer l’opération. Vos modifications sont toujours là. Réessayez.</string>
+    <string name="refresh_editor_duration">Durée, s</string>
+    <string name="refresh_editor_add_water">Eau à ajouter, g</string>
+    <string name="refresh_editor_pour_time">Durée du versement, s</string>
+</resources>

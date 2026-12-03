@@ -1,0 +1,634 @@
+{
+  "format": "pourista.recipes",
+  "version": 1,
+  "recipes": [
+    {
+      "authorKey": "china-huangguan",
+      "name": "China Huangguan",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 95,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.8.1",
+      "filter": "T-92",
+      "bean": "China Huangguan · Catimor · double natural process",
+      "roaster": "Submarine",
+      "notes": "The grind is two minor divisions finer than in the 1.8.3 version. Compare the cups as they cool. See whether dark cherry comes through more clearly than the pea note and whether the sweet finish stays free of dryness.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 30,
+          "water": 50,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 50,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 50,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 100,
+          "flow": 4
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 50,
+          "note": "Total time is about 2:50. Lift the dripper when the flow slows to occasional drops. Auto-finish will record the actual time."
+        }
+      ]
+    },
+    {
+      "authorKey": "ethiopia-konga",
+      "name": "Ethiopia Konga",
+      "brewer": "Hario V60-02",
+      "dose": 16,
+      "water": 250,
+      "temp": 94,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.8.0",
+      "bean": "Ethiopia Konga · local varieties · natural",
+      "roaster": "Submarine",
+      "notes": "A starting recipe aimed at sweetness, ripe plum, and a rounded body. Use a Cafec Abaca filter and a 1:15.6 ratio. The recipe calls for 250 g of brewing water.\n\nRinse the filter with hot water, preheat the dripper and server, then discard the rinse water. Add 16 g of coffee, level the bed, and make a small well in the center. The rinse water is separate from the brewing water.\n\nStart at grind setting 1.8.0. Pour in small, even circles over the grounds with a low, steady stream. Let the dripper drain undisturbed after the last pour.\n\nAim to finish between 2:20 and 3:10. The timer is set to 2:50. Lift the dripper when drawdown actually ends. Stir the coffee and check the sweetness and plum notes again once it has cooled to warm.\n\nIf the cup is sharply acidic and hollow, try 1.7.2 next time. If it is sweet but dry and astringent, try 1.8.2. Change the grind alone and keep the other parameters the same.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 45,
+          "water": 50,
+          "flow": 3,
+          "title": "Bloom · to 50 g",
+          "note": "Wet the entire coffee bed evenly in about 17 seconds, including the edges. Then wait until 0:45."
+        },
+        {
+          "kind": "POUR",
+          "duration": 35,
+          "water": 100,
+          "flow": 4,
+          "title": "First pour · to 150 g",
+          "note": "Between 0:45 and 1:10, add 100 g in small circles over the grounds with a low stream. Then pause until 1:20."
+        },
+        {
+          "kind": "POUR",
+          "duration": 25,
+          "water": 100,
+          "flow": 4,
+          "title": "Second pour · to 250 g",
+          "note": "Between 1:20 and 1:45, add the remaining 100 g. Cover the bed evenly and avoid pouring directly onto the paper."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 65,
+          "title": "Drawdown",
+          "note": "Let the dripper drain. Lift it when the water above the coffee is gone and the stream has slowed to occasional drops. Aim for 2:20–3:10 total. You can finish as soon as drawdown ends."
+        }
+      ]
+    },
+    {
+      "authorKey": "brazil-topazio-catuai",
+      "name": "Brazil Topázio and Catuaí",
+      "brewer": "Hario V60",
+      "dose": 15,
+      "water": 250,
+      "temp": 93,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.7.2",
+      "bean": "Brazil Periscópio Marmelada · Topázio and Catuaí · Twist process",
+      "roaster": "Submarine",
+      "notes": "Based on Submarine’s pour schedule for this lot, with an initial adaptation for Cafec Abaca and the Timemore C5 ESP. The ratio is 1:16.7, with 250 g of brewing water.\n\nBefore starting, rinse the filter with hot water, preheat the dripper and server, and discard the rinse water. Add the coffee and level the bed. The rinse water is separate from the brewing water.\n\nKeep the stream low and gentle. Pour in small circles over the grounds and avoid pouring directly onto the paper.\n\nAim to finish between 2:15 and 3:00. The timer is set to 2:30. Lift the dripper when drawdown actually ends. Taste the cup again after it cools. Treat the grind and temperature as starting points for the first brew.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 30,
+          "water": 50,
+          "flow": 3,
+          "title": "Bloom · to 50 g",
+          "note": "Wet all the coffee evenly in about 17 seconds, then wait until 0:30."
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 75,
+          "flow": 4,
+          "title": "First pour · to 125 g",
+          "note": "At 0:30, add 75 g over about 19 seconds. Pause until 1:00."
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 75,
+          "flow": 4,
+          "title": "Second pour · to 200 g",
+          "note": "At 1:00, add 75 g over about 19 seconds. Pause until 1:30."
+        },
+        {
+          "kind": "POUR",
+          "duration": 15,
+          "water": 50,
+          "flow": 4,
+          "title": "Third pour · to 250 g",
+          "note": "At 1:30, add the final 50 g in about 13 seconds using small, gentle circles."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 3,
+          "title": "Gentle swirl",
+          "note": "Give the dripper one small circular movement to level the bed. Keep the agitation light."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 42,
+          "title": "Final drawdown",
+          "note": "Let the water drain. Lift the dripper when no water remains above the bed and the stream slows to occasional drops. Finish the brew if drawdown ends before the cue."
+        }
+      ]
+    },
+    {
+      "authorKey": "costa-rica-sonora",
+      "name": "Costa Rica Sonora",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 95,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.8.0",
+      "bean": "Costa Rica Sonora, natural process, Caturra, Central Valley, Alajuela, 1,200–1,300 m, Q86",
+      "roaster": "Submarine",
+      "notes": "Listed tasting notes: dark grape, nectarine, and toffee. Acidity 3/5, body 5/5, fermented character 0/5.\n\nThe roaster’s recipe was designed for this lot and is the starting point. The only additions are techniques already tried: a separate bloom swirl, a final swirl, and taking the dripper off when the stream slows to occasional drips.\n\nThe goal is sweetness. The coffee already has a 5/5 body and ripe acidity, so there’s no need to coax them out. Sweetness is the first thing to go with over-extraction, so don’t push it.\n\nUse an Abaca paper filter without rinsing it. It lets more oils through, which helps bring out the advertised creamy texture and toffee.\nKeep the ratio at 1:16.7. Higher concentration gives more body but no extra sweetness, and the acidity will stand out more.\nStay at 95 °C. Going hotter will extract heavier compounds and turn the toffee note into cocoa.\nSet the Comandante to 28 clicks. Caturra grown at 1,200–1,300 m is softer than higher-altitude coffee and produces more fines. Don’t grind finer at the outset.\n\nPour at 3 g/s from 3–4 cm above the bed, spiraling outward from the center without pouring onto the filter wall.\nMake the final 100 g pour in one go. This agitates the bed less in the final phase than two 50 g pours.\nRemove the dripper once the stream breaks into occasional drips, before the last drops.\n\nTarget brew time: 2:45–3:05.\n\nRoasted on October 13. The coffee is at its peak and needs no further rest.\n\nIf it tastes sour or hollow, grind one click finer.\nIf the finish is astringent or dry, grind one click coarser.\nIf it’s sweet but flat, keep the settings and taste it at 45 °C.\nDark grape and nectarine come through as it cools, while toffee is most apparent when it’s hot.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 15,
+          "water": 50,
+          "flow": 3.3,
+          "note": "Wet the entire coffee bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 5,
+          "note": "Swirl briefly without lifting the dripper off the scale."
+        },
+        {
+          "kind": "WAIT",
+          "duration": 10,
+          "note": "Let the coffee degas."
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 50,
+          "flow": 3,
+          "note": "Pour to 100 g. Spiral gently outward from the center, keeping the stream low."
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 50,
+          "flow": 3,
+          "note": "Pour to 150 g."
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 100,
+          "flow": 3.3,
+          "note": "Pour to 250 g in one continuous center pour. Avoid digging into the bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 10,
+          "note": "Level the bed and wash grounds off the filter walls."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 60,
+          "note": "Remove the dripper when the stream breaks into occasional drips."
+        }
+      ]
+    },
+    {
+      "authorKey": "kenya-rungeto-aa",
+      "name": "Kenya Rungeto AA",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 96,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.5.0",
+      "bean": "Kenya Rungeto AA, washed, Kirinyaga, 1,600–1,800 m",
+      "roaster": "Camera Obscura (Neon Jam)",
+      "notes": "Listed tasting notes: black tea, lemon jam, and redcurrant. Acidity 8/10, sweetness 7/10, bitterness 3/10.\n\nThis is the highest-acidity coffee brewed so far. The goal is to bring out sweetness and soften the perceived acidity without drawing out the tannins.\n\n96 °C is deliberately higher than usual. Higher temperatures lower the perception of acidity and extract the heavier compounds that contribute sweetness. This washed Kenyan coffee contains SL28. It’s dense, high-grown, and slower to give up its soluble compounds, so there’s room to push extraction, unlike with the Rwanda.\nUse an Abaca filter without rinsing it. Black tea in the tasting notes points to tannins. Don’t slow the end of the drawdown.\nKeep the ratio at 1:16.7.\nGrind setting: 1.5.0.\n\nMake two pours after the bloom. Pour at 2.5–3 g/s from 3–4 cm above the bed, in a spiral from the center. Keep the bed covered with water.\nRemove the dripper when the stream breaks into occasional drips.\n\nTarget brew time: 2:50–3:15.\n\nRoasted on October 8. Let it rest until October 15–18 to give it time to degas.\n\nIf it tastes sharp and sour with no sweetness, grind one click finer. Keep the temperature at 96 °C or below.\nIf the finish is dry and astringent, grind one click coarser and lower the temperature to 95 °C.\nIf you can’t pick out the redcurrant, taste at 45 °C. It comes through as the cup cools.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 15,
+          "water": 45,
+          "flow": 3,
+          "note": "Wet the entire coffee bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 5,
+          "note": "Swirl briefly without lifting the dripper off the scale."
+        },
+        {
+          "kind": "WAIT",
+          "duration": 25,
+          "note": "Let the coffee degas."
+        },
+        {
+          "kind": "POUR",
+          "duration": 45,
+          "water": 105,
+          "flow": 2.5,
+          "note": "Pour gently, keeping the stream low and spiraling outward from the center. Keep the bed covered with water."
+        },
+        {
+          "kind": "POUR",
+          "duration": 40,
+          "water": 100,
+          "flow": 2.5,
+          "note": "Start while there’s still water above the bed. Pour in the center without digging into the grounds."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 10,
+          "note": "Level the bed and wash grounds off the filter walls."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 65,
+          "note": "Remove the dripper when the stream breaks into occasional drips."
+        }
+      ]
+    },
+    {
+      "authorKey": "ethiopia-yirgacheffe",
+      "name": "Ethiopia Yirgacheffe",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 94,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.5.0",
+      "bean": "Ethiopia Yirgacheffe, washed, light roast",
+      "roaster": "Bravos",
+      "notes": "Listed tasting notes: citrus, black tea, and dried fruit. Acidity 3/5, bitterness 2/5, body 2/5.\n\nUse an Abaca filter without rinsing it. A fast drawdown shortens contact at the end of the brew. The black tea note points to tannins, and this lot is already close to the point of becoming astringent. Avoid slowing it down with the paper.\nKeep the ratio at 1:16.7. The coffee naturally has a light body (2/5). Trying to boost it with a finer grind or a stronger ratio will make it astringent.\n94 °C is a good starting point for washed African coffees in this range.\nGrind setting: 1.5.0. This is a dense, high-grown coffee, so it’s harder to extract than a natural.\n\nMake two pours after the bloom. Pour at 2.5–3 g/s from 3–4 cm above the bed, in a spiral from the center. Keep the bed covered with water.\nRemove the dripper once the stream breaks into occasional drips, before the last drops.\n\nTarget brew time: 2:45–3:15.\n\nIf it tastes sour or hollow, grind one click finer.\nIf the finish is dry and astringent and the black tea comes to the fore, grind one click coarser without changing the temperature.\nIf you can’t pick out the dried fruit, try 95 °C.\nTaste at 45–50 °C, when the dried fruit and citrus open up.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 15,
+          "water": 45,
+          "flow": 3,
+          "note": "Wet the entire coffee bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 5,
+          "note": "Swirl briefly without lifting the dripper off the scale."
+        },
+        {
+          "kind": "WAIT",
+          "duration": 25,
+          "note": "Let the coffee degas."
+        },
+        {
+          "kind": "POUR",
+          "duration": 45,
+          "water": 105,
+          "flow": 2.5,
+          "note": "Pour gently, keeping the stream low and spiraling outward from the center. Keep the bed covered with water."
+        },
+        {
+          "kind": "POUR",
+          "duration": 40,
+          "water": 100,
+          "flow": 2.5,
+          "note": "Start while there’s still water above the bed. Pour in the center without digging into the grounds."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 10,
+          "note": "Level the bed and wash grounds off the filter walls."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 65,
+          "note": "Remove the dripper when the stream breaks into occasional drips."
+        }
+      ]
+    },
+    {
+      "authorKey": "kenya-ruera",
+      "name": "Kenya Ruera Estate",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 94,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.6.0",
+      "bean": "Kenya Ruera Estate, natural process, light roast",
+      "roaster": "Bravos",
+      "notes": "Listed tasting notes: dark berries, blood orange, caramel, sweet cherry, yellow apple, kiwi, and orange. Creamy body and a coating aftertaste. Bitterness 2/5, acidity 3/5, body 3/5.\n\nNaturally processed Kenyan coffee is unusual. Its acidity is 3/5 instead of the 5/5 typical for Kenya. The natural process softens the sharp blackcurrant and tomato character of SL28/SL34. The coffee already has body and sweetness. Trying to push them further was exactly what went wrong with the Rwanda.\n\nUse an Abaca filter without rinsing it. A fast drawdown shortens contact at the end, where the tannins come through. It also lets more oils pass, which supports the listed creamy texture.\nKeep the ratio at 1:16.7.\nUse 92 °C. The natural process and Kenya’s intensity can easily turn sharp. Sweetness is the first thing to go with over-extraction.\nGrind setting: 1.6.0, one click coarser than for the Rwanda. Naturally processed coffee releases soluble compounds more readily, so there’s less room to push extraction.\n\nMake two pours after the bloom. Pour gently and steadily at 2.5–3 g/s from 3–4 cm above the bed. Keep the bed covered with water.\nSwirl only at the bloom.\nRemove the dripper when the stream breaks into occasional drips.\n\nTarget brew time: 2:50–3:10.\n\nIf it tastes sour or hollow, grind one click finer.\nIf it’s astringent or develops a sharp alcohol note, lower the temperature to 90 °C and keep the grind setting.\nIf the creamy texture doesn’t come through, try T-92 paper for a slower drawdown and longer contact. Change one thing at a time.\nTaste it once it has cooled to 45 °C, when the blood orange and sweet cherry open up.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 15,
+          "water": 45,
+          "flow": 3,
+          "note": "Wet the entire coffee bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 30,
+          "note": "Swirl for the first 5 seconds, then wait until the step ends."
+        },
+        {
+          "kind": "POUR",
+          "duration": 45,
+          "water": 105,
+          "flow": 2.5,
+          "note": "Pour gently, keeping the stream low and spiraling outward from the center. Keep the bed covered with water."
+        },
+        {
+          "kind": "POUR",
+          "duration": 40,
+          "water": 100,
+          "flow": 2.5,
+          "note": "Start while there’s still water above the bed. Pour in the center without digging into the grounds."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 65,
+          "note": "Remove the dripper when the stream breaks into occasional drips."
+        }
+      ]
+    },
+    {
+      "authorKey": "rwanda-butembo",
+      "name": "Rwanda Butembo",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 94,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.5.0",
+      "bean": "Rwanda Butembo, washed, light roast",
+      "roaster": "Bravos",
+      "notes": "The roaster’s recipe brought out cherry and rosehip without astringency. This version adjusts only the agitation and the end of the drawdown, keeping the same grind and paper.\n\nUse a T-92 filter and rinse it.\nKeep the ratio at 1:16.7. Trying to boost body with 1:15 makes this lot astringent. The body is naturally 1/5, and pushing for more costs more than it adds.\nUse 94 °C instead of 95–96 °C. This lot is near its tannin threshold, and the Assam tasting note points to tea-like tannins. There’s no room to push extraction.\n\nThe key is minimal agitation. Pour gently and steadily at 2.5 g/s from 3–4 cm above the bed. Make the main pour in one go.\nSwirl only at the bloom. This evens out wetting and reduces channeling without agitating the bed at the wrong stage.\n\nRemove the dripper once the stream breaks into occasional drips, before the last drops. The end of the drawdown carries tannins and astringency. By then the cherry and sweetness are already in the cup: acids extract first, followed by sugars and aromatic compounds, then tannins.\nDon’t take it too far. If the aftertaste disappears and the finish gets short, you’re removing the dripper too early.\n\nTarget brew time: 2:45–3:15.\n\nIf it tastes sour or hollow, grind one click finer.\nIf the astringency comes back, grind one click coarser and keep the ratio.\nFor a little more body, try 15 g coffee to 230 g water and keep everything else the same.\nFor the next trial, change one thing: swap T-92 for Abaca to speed up the drawdown and shorten contact at the end.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 15,
+          "water": 45,
+          "flow": 3,
+          "note": "Wet the entire coffee bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 30,
+          "note": "Swirl for the first 5 seconds, then wait until the step ends."
+        },
+        {
+          "kind": "POUR",
+          "duration": 75,
+          "water": 205,
+          "flow": 2.5,
+          "note": "Pour in a gentle, steady spiral from the center. Keep the stream low to avoid turbulence."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 70,
+          "note": "Remove the dripper when the stream breaks into occasional drips."
+        }
+      ]
+    },
+    {
+      "authorKey": "ethiopia-uraga",
+      "name": "Ethiopia Uraga",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 94,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.6.0",
+      "bean": "Ethiopia Uraga, washed, Guji, 1,925–1,970 m, Q86",
+      "roaster": "Submarine",
+      "notes": "Washed Ethiopian coffee with apricot, green tea, and light caramel. Acidity 3/5, body 3/5.\nThe goal is clarity and distinct tasting notes. It’s a reference lot for dialing in your technique because washed Ethiopian coffees show under- and over-extraction clearly.\nUse five pours with moderate agitation, at 3.5–4 g/s in a spiral from the center.\nUse 94 °C. The floral, tea-like aromatics are delicate. Above 95 °C the cup turns sharp, and below 92 °C it tastes hollow.\nUse an Abaca filter without rinsing it. Add the coffee to the dry dripper.\nRoasted on August 17. Let the coffee rest for 7–10 days after roasting.\nTarget brew time: 2:50–3:10.\n\nIf it’s sour and thin with a short finish, grind one click finer.\nIf it’s astringent or dry and the green tea note turns grassy, grind one click coarser.\nIf the aromatics are there but the cup lacks body, try 95 °C.\nTaste it once it has cooled to 45 °C, when the apricot opens up.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 15,
+          "water": 45,
+          "flow": 3.5,
+          "note": "Wet the entire coffee bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 5,
+          "note": "Swirl for the first 5 seconds, then wait until the step ends."
+        },
+        {
+          "kind": "WAIT",
+          "duration": 25
+        },
+        {
+          "kind": "POUR",
+          "duration": 35,
+          "water": 55,
+          "flow": 4,
+          "note": "Spiral from the center toward the edge without pouring onto the filter wall."
+        },
+        {
+          "kind": "POUR",
+          "duration": 35,
+          "water": 50,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 50,
+          "flow": 3.5
+        },
+        {
+          "kind": "POUR",
+          "duration": 25,
+          "water": 50,
+          "flow": 3.5,
+          "note": "Pour in the center in a thin stream."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 10,
+          "note": "Wash the grounds off the filter walls and level the bed."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 55
+        }
+      ]
+    },
+    {
+      "authorKey": "vietnam-son-la",
+      "name": "Vietnam Sơn La",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 95,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.8.3",
+      "filter": "T-92",
+      "bean": "Vietnam Blue Sơn La · natural · Catimor · 1,100 m · Q86",
+      "roaster": "Submarine",
+      "notes": "Three equal 50 g pours at 30-second intervals, followed by one final 100 g pour.\nTotal time is about 2:50.\n\nThe original grind reference is 27 clicks on the Comandante C40. Equivalents are 21 clicks on the Timemore C2 and 12 on the EK43 (coffee).",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 30,
+          "water": 50,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 50,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 50,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 30,
+          "water": 100,
+          "flow": 4
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 50
+        }
+      ]
+    },
+    {
+      "authorKey": "colombia-huila",
+      "name": "Colombia Huila",
+      "brewer": "Hario V60-02",
+      "dose": 15,
+      "water": 250,
+      "temp": 95,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1.5.0",
+      "bean": "Colombia Huila · washed · 84+",
+      "notes": "This approach is the opposite of 4:6: minimal agitation and maximum immersion.\nUse three pours instead of five, with larger pulses and a gentle stream of 2.5–3 g/s held 3–4 cm above the bed.\nKeep the coffee bed covered. Start the next pour while there is still water on the surface.\nGrind at 1.5.0, finer than the 4:6 setting of 1.8.0. The finer grind increases the bed resistance to compensate for less agitation. With burr contact at 0.0.9, the actual gap is about nine clicks smaller than the dial reading.\nUse 95 °C. This washed Colombian coffee needs enough extraction to bring out the dark grape and cocoa notes in the heavier fractions.\nUse an Abaca filter without rinsing it. Add coffee to the dry dripper.\nTarget brew time is 3:20–3:40.\n\nCompared with 4:6, expect a fuller, more cohesive body, softer and rounder acidity, more integrated flavors, more sweetness, and a shorter, softer finish. The 4:6 method emphasizes clarity and distinct layers, while this approach emphasizes sweetness and body.\n\nIf the cup is sour and thin, go one click finer.\nIf the finish is astringent and dry, go one click coarser.\nIf the cup tastes flat, try 240 g of water instead of 250 g.\nTaste again once it cools to 45 °C.",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 15,
+          "water": 50,
+          "flow": 3.5,
+          "note": "Wet the entire coffee bed."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 30,
+          "note": "Swirl for five seconds right away, then wait until the step ends."
+        },
+        {
+          "kind": "POUR",
+          "duration": 45,
+          "water": 100,
+          "flow": 3,
+          "note": "Pour in a gentle, low spiral. Keep the coffee bed submerged."
+        },
+        {
+          "kind": "POUR",
+          "duration": 40,
+          "water": 100,
+          "flow": 3,
+          "note": "Start while there is still water above the bed. Pour in the center without digging into the grounds."
+        },
+        {
+          "kind": "SWIRL",
+          "duration": 10,
+          "note": "Wash the grounds off the sides and level the bed."
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 70
+        }
+      ]
+    },
+    {
+      "authorKey": "uganda-fermented",
+      "name": "Uganda · Fermented",
+      "brewer": "",
+      "dose": 15,
+      "water": 250,
+      "temp": 96,
+      "grinder": "Timemore C5 ESP",
+      "grind": "1:6:0",
+      "notes": "Make all pours in circles. TDS was 1.25%, with a brew time of about 3:05. The original recipe gives a grind reference for the Mahlkönig EK43 ICON and also has a separate note that says “for the Timemore C5 ESP only.”",
+      "autoStart": true,
+      "aeropressMode": false,
+      "steps": [
+        {
+          "kind": "BLOOM",
+          "duration": 30,
+          "water": 50,
+          "flow": 3.3,
+          "title": "Prewet the grounds"
+        },
+        {
+          "kind": "POUR",
+          "duration": 75,
+          "water": 100,
+          "flow": 4
+        },
+        {
+          "kind": "POUR",
+          "duration": 45,
+          "water": 100,
+          "flow": 4
+        },
+        {
+          "kind": "DRAWDOWN",
+          "duration": 35
+        }
+      ]
+    }
+  ]
+}

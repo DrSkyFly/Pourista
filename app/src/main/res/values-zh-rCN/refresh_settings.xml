@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_settings_advanced">咖啡秤高级设置</string>
+    <string name="refresh_settings_advanced_hint">流速提示、数据平滑与连接设置</string>
+    <string name="refresh_settings_expanded">已展开</string>
+    <string name="refresh_settings_collapsed">已收起</string>
+</resources>

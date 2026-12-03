@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_brew_prepare">抽出の準備</string>
+    <string name="refresh_brew_in_progress">抽出中</string>
+    <string name="refresh_brew_result">今回の一杯</string>
+    <string name="refresh_brew_again">もう一度抽出</string>
+    <string name="refresh_brew_options">抽出オプション</string>
+    <string name="refresh_brew_plan">注湯プラン</string>
+    <string name="refresh_brew_charts">重量と流速</string>
+    <string name="refresh_brew_reset_title">この抽出を破棄しますか？</string>
+    <string name="refresh_brew_reset_message">タイマーと計測値をリセットし、スケールをゼロに戻します。履歴に残す場合は、抽出を終了してください。</string>
+    <string name="refresh_brew_set_dose">粉量：%1$s g</string>
+    <string name="refresh_brew_scale_ready">スケール接続済み</string>
+    <string name="refresh_brew_connect_scale">スケールを接続</string>
+    <string name="refresh_brew_choose_heading">どのレシピで淹れますか？</string>
+    <string name="refresh_brew_recipe">レシピ</string>
+    <string name="refresh_brew_generator">4:6レシピ作成</string>
+    <string name="refresh_brew_readings_paused">計測データの受信なし</string>
+    <string name="refresh_brew_remaining">あと%1$s g注ぐ</string>
+    <string name="refresh_brew_target_flow">目標流速：%1$s g/s</string>
+    <string name="refresh_brew_resume_hint">準備ができたら再開してください。</string>
+    <string name="refresh_brew_next_pour">%2$d秒後に次の注湯：+%1$s g</string>
+    <string name="refresh_brew_done">コーヒーをお楽しみください。</string>
+    <string name="refresh_brew_taste_hint">少し冷めたら、履歴に味の感想を残しましょう。次の一杯の調整に役立ちます。</string>
+    <string name="refresh_brew_open_history">履歴を開いてメモを追加</string>
+    <string name="refresh_brew_nothing_found">レシピが見つかりません。別の名前で検索してください。</string>
+    <string name="brew_sound_on">サウンドガイドはオン</string>
+    <string name="brew_sound_off">サウンドガイドはオフ</string>
+    <string name="brew_scale_connected">スケール接続済み。タップして切断</string>
+    <string name="brew_water_fixed_value">%1$s g · レシピの湯量</string>
+    <string name="brew_water_scaled_value">%1$s g · 粉量に合わせた湯量</string>
+    <string name="brew_auto_start_label">自動スタート</string>
+    <string name="brew_auto_start_on">自動スタート待機中</string>
+    <string name="brew_auto_start_off">自動スタートはオフ</string>
+    <string name="brew_recipe_chart">レシピに基づくグラフ</string>
+    <string name="brew_planned_water">レシピの湯量</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Nenhum preparo encontrado. Tente outra busca.</string>
+    <string name="refresh_history_clear_search">Limpar busca</string>
+    <string name="refresh_history_cup">Sua xícara</string>
+    <string name="refresh_history_write_failed">Não foi possível salvar a alteração. Suas anotações continuam aqui. Tente novamente.</string>
+    <string name="refresh_history_no_pours">Nenhum despejo foi detectado nesta gravação.</string>
+    <string name="refresh_history_save_notes">Salvar anotações</string>
+    <string name="refresh_history_without_measurements">Preparo sem medições registradas</string>
+    <string name="refresh_history_tasting_note">Como ficou o café?</string>
+    <string name="refresh_history_tasting_hint">Doçura, acidez, corpo… O que você mudaria na próxima vez?</string>
+    <string name="refresh_history_coffee_setup">Café e equipamentos</string>
+    <string name="refresh_history_charts">Gráficos do preparo</string>
+    <string name="refresh_history_unsaved_title">Salvar suas anotações?</string>
+    <string name="refresh_history_unsaved_body">Suas anotações de degustação e outras alterações ainda não foram salvas.</string>
+    <string name="refresh_history_discard">Descartar alterações</string>
+    <string name="refresh_history_delete_title">Excluir este preparo?</string>
+    <string name="refresh_history_delete_body">O preparo e suas anotações serão removidos do histórico.</string>
+</resources>

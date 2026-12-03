@@ -3,7 +3,6 @@ package com.pourista.ui.brew
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pourista.AppContainer
-import com.pourista.brew.BrewEvent
 import com.pourista.brew.BrewPhase
 import com.pourista.brew.BrewState
 import com.pourista.brew.CooldownState
@@ -12,8 +11,8 @@ import com.pourista.data.prefs.AppSettings
 import com.pourista.data.prefs.FortySixPreset
 import com.pourista.data.presets.FortySixParams
 import com.pourista.scale.ScaleState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,12 +25,14 @@ class BrewViewModel(private val container: AppContainer) : ViewModel() {
     val cooldown: StateFlow<CooldownState> = container.cooldown.state
     val scale: StateFlow<ScaleState> = container.scale.state
     val settings: StateFlow<AppSettings> = container.settingsState
-    val events: SharedFlow<BrewEvent> = container.brewEngine.events
 
     val recipes: StateFlow<List<Recipe>> = container.recipes.observeRecipes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _saved = MutableStateFlow(false)
+    private val _openingPhoto = MutableStateFlow(false)
+
+    val openingPhoto = _openingPhoto.asStateFlow()
 
     /** A brew has just gone into the history — the screen has something to say. */
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
@@ -64,11 +65,10 @@ class BrewViewModel(private val container: AppContainer) : ViewModel() {
     fun disconnect() = container.scale.disconnect()
 
     fun toggleConnection() {
-        val state = scale.value
-        if (state.isConnected || state.isBusy) container.scale.disconnect() else container.scale.startScan()
+        if (scale.value.isConnected) container.scale.disconnect() else container.scale.startScan()
     }
 
-    fun toggleTimer() = container.brewEngine.toggleRunning()
+    fun toggleTimer() = container.brewEngine.toggleRunning(settings.value.useScale)
 
     fun tare() = container.brewEngine.tare()
 
@@ -93,15 +93,28 @@ class BrewViewModel(private val container: AppContainer) : ViewModel() {
      */
     fun finish() = container.brewEngine.finish()
 
+    fun openFinishedPhoto(onReady: (Long) -> Unit, onFailure: () -> Unit) {
+        val completed = brew.value
+        if (completed.phase != BrewPhase.FINISHED || !_openingPhoto.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            try {
+                val id = container.saveFinishedBrew(completed)
+                if (brew.value.finishToken == completed.finishToken) onReady(id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                onFailure()
+            } finally {
+                _openingPhoto.value = false
+            }
+        }
+    }
+
     fun selectRecipe(recipe: Recipe?) = selectRecipe(recipe, fromGenerator = false)
 
     private fun selectRecipe(recipe: Recipe?, fromGenerator: Boolean) {
-        // A finished brew closes by itself when a new recipe is picked: there is no point keeping
-        // traces of the previous cup on the screen.
-        if (brew.value.phase == BrewPhase.FINISHED) {
-            container.brewEngine.reset()
-        }
-        container.brewEngine.selectRecipe(recipe)
+        // Выбор и проверка автостарта атомарны; измеренная доза до старта сохраняется.
+        if (!container.brewEngine.prepareRecipe(recipe)) return
         viewModelScope.launch {
             // A generator build has a zero id: there is nothing to remember it by and nothing to
             // mark as used.
@@ -178,6 +191,12 @@ class BrewViewModel(private val container: AppContainer) : ViewModel() {
     fun rememberGrindPair(fromId: String, toId: String, setting: String) {
         viewModelScope.launch {
             container.settings.setGrindPair(fromId, toId, setting)
+        }
+    }
+
+    fun toggleSoundCues() {
+        viewModelScope.launch {
+            container.settings.setSoundCues(!settings.value.soundCues)
         }
     }
 

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Toutes</string>
+    <string name="recipes_author">Recettes d’auteur</string>
+    <string name="recipes_no_author">Aucune recette d’auteur disponible.</string>
+    <string name="refresh_recipes_favorites">Favorites</string>
+    <string name="refresh_recipes_recent">Récentes</string>
+    <string name="refresh_recipes_brew">Préparer</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Aucune recette ne correspond à la recherche. Essayez un autre nom ou effacez les filtres.</string>
+    <string name="refresh_recipes_no_favorites">Touchez l’étoile d’une recette pour la retrouver ici.</string>
+    <string name="refresh_recipes_no_recent">Les recettes que vous choisissez pour préparer un café apparaîtront ici.</string>
+    <string name="refresh_recipes_show_all">Afficher toutes les recettes</string>
+    <string name="refresh_recipes_unfavorite">Retirer des favoris</string>
+    <string name="refresh_recipes_move_up">Monter</string>
+    <string name="refresh_recipes_move_down">Descendre</string>
+    <string name="refresh_recipes_delete_title">Supprimer la recette ?</string>
+    <string name="refresh_recipes_delete_message">« %1$s » sera retirée de vos recettes. Les extractions enregistrées resteront dans l’historique.</string>
+    <string name="refresh_recipes_replace_title">Une extraction est en cours</string>
+    <string name="refresh_recipes_replace_message">Si vous choisissez « %1$s », l’extraction en cours sera abandonnée. La dose saisie et le poids affiché sur la balance seront conservés.</string>
+    <string name="refresh_recipes_replace_confirm">Abandonner et choisir</string>
+    <string name="refresh_recipes_keep_brewing">Poursuivre l’extraction</string>
+</resources>

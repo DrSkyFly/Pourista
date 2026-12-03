@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">No brews found. Try another search.</string>
+    <string name="refresh_history_clear_search">Clear search</string>
+    <string name="refresh_history_cup">Your cup</string>
+    <string name="refresh_history_write_failed">Could not save the change. Your notes are still here — please try again.</string>
+    <string name="refresh_history_no_pours">No pours were detected in this recording.</string>
+    <string name="refresh_history_save_notes">Save notes</string>
+    <string name="refresh_history_without_measurements">Brewed without recorded measurements</string>
+    <string name="refresh_history_tasting_note">How did it taste?</string>
+    <string name="refresh_history_tasting_hint">Sweetness, acidity, body… What would you change next time?</string>
+    <string name="refresh_history_coffee_setup">Coffee and equipment</string>
+    <string name="refresh_history_charts">Brew curves</string>
+    <string name="refresh_history_unsaved_title">Save your notes?</string>
+    <string name="refresh_history_unsaved_body">Your tasting notes and other changes have not been saved yet.</string>
+    <string name="refresh_history_discard">Discard changes</string>
+    <string name="refresh_history_delete_title">Delete this brew?</string>
+    <string name="refresh_history_delete_body">The brew and its notes will be removed from your history.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Kaffee, g</string>
+    <string name="refresh_editor_water">Wasser, g</string>
+    <string name="refresh_editor_plan">Gießplan</string>
+    <string name="refresh_editor_plan_hint">Tippe auf einen Schritt, um ihn anzupassen.</string>
+    <string name="refresh_editor_optional">Optional</string>
+    <string name="refresh_editor_automation">Brühablauf</string>
+    <string name="refresh_editor_automation_hint">Autostart und AeroPress-Modus</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d s</string>
+    <string name="refresh_editor_wait_summary">%1$d s</string>
+    <string name="refresh_editor_step_note">Notiz zum Schritt (optional)</string>
+    <string name="refresh_editor_remove_step">Schritt entfernen</string>
+    <string name="refresh_editor_leave_title">Änderungen speichern?</string>
+    <string name="refresh_editor_leave_message">Speichere das Rezept, bevor du den Editor schließt.</string>
+    <string name="refresh_editor_keep_editing">Weiter bearbeiten</string>
+    <string name="refresh_editor_discard">Änderungen verwerfen</string>
+    <string name="refresh_editor_delete_title">Rezept löschen?</string>
+    <string name="refresh_editor_delete_message">„%1$s“ wird aus deinen Rezepten entfernt.</string>
+    <string name="refresh_editor_operation_failed">Die Aktion konnte nicht abgeschlossen werden. Deine Änderungen sind noch da. Versuche es erneut.</string>
+    <string name="refresh_editor_duration">Dauer, s</string>
+    <string name="refresh_editor_add_water">Wasser zugeben, g</string>
+    <string name="refresh_editor_pour_time">Gießzeit, s</string>
+</resources>

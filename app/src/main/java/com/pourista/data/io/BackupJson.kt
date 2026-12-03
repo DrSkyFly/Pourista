@@ -86,7 +86,9 @@ object BackupJson {
         json.put("flowAvg", brew.flowRateAvg)
         json.put("weights", brew.weightSeries.joinToString(";"))
         json.put("flows", brew.flowSeries.joinToString(";"))
+        if (brew.recipeChart) json.put("recipeChart", true)
         json.putOpt("recipe", brew.recipeName)
+        json.putOpt("rating", brew.rating)
         val notes = brew.notes
         if (!notes.isEmpty) {
             val item = JSONObject()
@@ -118,6 +120,10 @@ object BackupJson {
             flowRateAvg = json.optDouble("flowAvg", 0.0).toFloat(),
             recipeId = null,
             recipeName = json.optStringOrNull("recipe"),
+            recipeChart = json.optBoolean("recipeChart", false),
+            rating = (json.opt("rating") as? Number)?.let { value ->
+                value.toInt().takeIf { it in 1..5 && it.toDouble() == value.toDouble() }
+            },
             notes = BrewNotes(
                 bean = notes?.optStringOrNull("bean"),
                 roaster = notes?.optStringOrNull("roaster"),

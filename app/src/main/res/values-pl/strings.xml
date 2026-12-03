@@ -162,6 +162,7 @@
     <string name="recipe_new">Nowy przepis</string>
     <string name="recipe_edit_title">Przepis</string>
     <string name="recipe_empty">Nie ma jeszcze przepisów. Utwórz pierwszy przyciskiem poniżej.</string>
+    <string name="recipe_save_copy">Zapisz kopię</string>
     <string name="recipe_copy_suffix">(kopia)</string>
     <string name="recipe_name">Nazwa</string>
     <string name="recipe_brewer">Dripper</string>
@@ -204,6 +205,10 @@
     <string name="history_extra_note">Komentarz</string>
 
     <string name="settings_appearance">Wygląd</string>
+    <string name="settings_interface">Interfejs</string>
+    <string name="interface_new">Nowy</string>
+    <string name="interface_classic">Klasyczny</string>
+    <string name="interface_classic_compact">Klasyczny kompaktowy</string>
     <string name="settings_language">Język</string>
     <string name="language_system">Systemowy</string>
     <string name="settings_theme">Motyw</string>
@@ -227,8 +232,6 @@
     <string name="settings_countdown">Odliczanie przed nalewem</string>
     <string name="settings_countdown_hint">Trzy krótkie sygnały przed następnym nalewem</string>
     <string name="settings_scale">Waga</string>
-    <string name="settings_compact">Kompaktowy ekran parzenia</string>
-    <string name="settings_compact_hint">Odczyty i etapy oddają miejsce, aby wykresy zmieściły się bez przewijania. Bez wagi nie ma wykresów i ekran zostaje przestronny.</string>
     <string name="settings_auto_finish">Automatyczne zakończenie</string>
     <string name="settings_auto_finish_hint">Kończyć parzenie, gdy z wagi znika dripper albo filiżanka</string>
     <string name="settings_pace_tolerance">Tolerancja przepływu</string>
@@ -243,12 +246,12 @@
     <string name="settings_near_target">Sygnał przed celem</string>
     <string name="settings_near_target_hint">Ile gramów przed celem etapu ostrzec. 0 — dokładnie w momencie osiągnięcia</string>
     <string name="scale_question_title">Czy masz wagę z Bluetooth?</string>
-    <string name="scale_question_text">Z wagą aplikacja pokazuje masę i przepływ. Bez niej zostaje minutnik prowadzony przez przepis. Odpowiedź można zmienić w ustawieniach.</string>
+    <string name="scale_question_text">Z wagą aplikacja pokazuje masę i przepływ. Bez wagi minutnik działa zgodnie z przepisem, a wykresy pokazują planowany przebieg nalewania. Odpowiedź można zmienić w ustawieniach.</string>
     <string name="scale_question_yes">Mam</string>
     <string name="scale_question_no">Nie mam</string>
     <string name="settings_no_scale">Nie używaj wagi</string>
     <string name="settings_no_scale_hint">Ikona Bluetooth znika, waga nie jest wyszukiwana</string>
-    <string name="settings_auto_connect">Łącz przy uruchomieniu</string>
+    <string name="settings_auto_connect">Łącz automatycznie</string>
     <string name="settings_stop_on_disconnect">Zatrzymaj stoper po utracie połączenia</string>
     <string name="settings_fix_unit">Trzymaj wagę w gramach</string>
     <string name="settings_fix_unit_hint">Przepisy i podpowiedzi są w gramach. Jeśli waga przełączy się na uncje, aplikacja wróci do gramów</string>

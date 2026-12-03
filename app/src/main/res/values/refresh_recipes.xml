@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">All</string>
+    <string name="recipes_author">Author’s recipes</string>
+    <string name="recipes_no_author">No author’s recipes are available.</string>
+    <string name="refresh_recipes_favorites">Favorites</string>
+    <string name="refresh_recipes_recent">Recent</string>
+    <string name="refresh_recipes_brew">Brew</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">No recipes match this search. Try another name or clear the filters.</string>
+    <string name="refresh_recipes_no_favorites">Star a recipe to keep it close at hand.</string>
+    <string name="refresh_recipes_no_recent">Recipes you choose for brewing will appear here.</string>
+    <string name="refresh_recipes_show_all">Show all recipes</string>
+    <string name="refresh_recipes_unfavorite">Remove from favorites</string>
+    <string name="refresh_recipes_move_up">Move up</string>
+    <string name="refresh_recipes_move_down">Move down</string>
+    <string name="refresh_recipes_delete_title">Delete recipe?</string>
+    <string name="refresh_recipes_delete_message">“%1$s” will be removed from your recipes. Saved brews will stay in your history.</string>
+    <string name="refresh_recipes_replace_title">A brew is in progress</string>
+    <string name="refresh_recipes_replace_message">Choosing “%1$s” will discard the unfinished brew. Your entered dose and scale reading will be kept.</string>
+    <string name="refresh_recipes_replace_confirm">Discard and choose</string>
+    <string name="refresh_recipes_keep_brewing">Keep current brew</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brew_take_photo">Take photo</string>
+    <string name="brew_replace_photo">Retake photo</string>
+    <string name="brew_photo_label">Brew photo</string>
+    <string name="brew_photo_error">Could not take or save the photo</string>
+    <string name="brew_photo_open_error">Could not open the brew to take a photo</string>
+    <string name="brew_share_photo_caption">Photo with captions</string>
+    <string name="brew_share_charts_only">Charts only</string>
+    <string name="brew_share_photo_charts">Photo with charts</string>
+    <string name="brew_share_no_photo">This brew has no photo</string>
+    <string name="brew_share_no_charts">This brew has no charts</string>
+    <string name="brew_share_error">Could not prepare the image for sharing</string>
+    <string name="brew_rating">Rating</string>
+    <string name="brew_rating_stars">Rating %1$d out of 5</string>
+    <string name="brew_clear_rating">Clear rating</string>
+</resources>

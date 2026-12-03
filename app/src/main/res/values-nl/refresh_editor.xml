@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_editor_coffee">Koffie (g)</string>
+    <string name="refresh_editor_water">Water (g)</string>
+    <string name="refresh_editor_plan">Schenkschema</string>
+    <string name="refresh_editor_plan_hint">Tik op een stap om die aan te passen.</string>
+    <string name="refresh_editor_optional">Optioneel</string>
+    <string name="refresh_editor_automation">Instellingen voor het zetten</string>
+    <string name="refresh_editor_automation_hint">Automatische start en AeroPress-modus</string>
+    <string name="refresh_editor_pour_summary">+%1$s g · %2$d s</string>
+    <string name="refresh_editor_wait_summary">%1$d s</string>
+    <string name="refresh_editor_step_note">Notitie bij deze stap (optioneel)</string>
+    <string name="refresh_editor_remove_step">Stap verwijderen</string>
+    <string name="refresh_editor_leave_title">Wijzigingen opslaan?</string>
+    <string name="refresh_editor_leave_message">Sla dit recept op voordat je de editor sluit.</string>
+    <string name="refresh_editor_keep_editing">Verder bewerken</string>
+    <string name="refresh_editor_discard">Wijzigingen verwerpen</string>
+    <string name="refresh_editor_delete_title">Recept verwijderen?</string>
+    <string name="refresh_editor_delete_message">‘%1$s’ wordt uit je recepten verwijderd.</string>
+    <string name="refresh_editor_operation_failed">Niet gelukt. Je wijzigingen staan er nog. Probeer het opnieuw.</string>
+    <string name="refresh_editor_duration">Duur (s)</string>
+    <string name="refresh_editor_add_water">Water toevoegen (g)</string>
+    <string name="refresh_editor_pour_time">Schenktijd (s)</string>
+</resources>

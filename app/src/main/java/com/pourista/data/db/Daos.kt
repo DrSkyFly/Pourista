@@ -20,6 +20,14 @@ interface BrewDao {
     @Update
     suspend fun updateNotes(notes: BrewNotesEntity)
 
+    /** A brew and its notes land together: half a record is of no use to anybody. */
+    @Transaction
+    suspend fun insertBrewWithNotes(brew: BrewEntity, notes: BrewNotesEntity): Long {
+        val brewId = insertBrew(brew)
+        insertNotes(notes.copy(brewId = brewId))
+        return brewId
+    }
+
     @Transaction
     @Query("SELECT * FROM brews ORDER BY brewed_at DESC")
     fun observeBrews(): Flow<List<BrewWithNotes>>
@@ -29,12 +37,12 @@ interface BrewDao {
         """
         SELECT b.* FROM brews b
         LEFT JOIN brew_notes n ON b.id = n.brew_id
-        WHERE LOWER(IFNULL(n.bean, '')) LIKE '%' || :query || '%'
-           OR LOWER(IFNULL(n.roaster, '')) LIKE '%' || :query || '%'
-           OR LOWER(IFNULL(n.grinder, '')) LIKE '%' || :query || '%'
-           OR LOWER(IFNULL(n.brewer, '')) LIKE '%' || :query || '%'
-           OR LOWER(IFNULL(n.note, '')) LIKE '%' || :query || '%'
-           OR LOWER(IFNULL(b.recipe_name, '')) LIKE '%' || :query || '%'
+        WHERE LOWER(IFNULL(n.bean, '')) LIKE '%' || :query || '%' ESCAPE '\'
+           OR LOWER(IFNULL(n.roaster, '')) LIKE '%' || :query || '%' ESCAPE '\'
+           OR LOWER(IFNULL(n.grinder, '')) LIKE '%' || :query || '%' ESCAPE '\'
+           OR LOWER(IFNULL(n.brewer, '')) LIKE '%' || :query || '%' ESCAPE '\'
+           OR LOWER(IFNULL(n.note, '')) LIKE '%' || :query || '%' ESCAPE '\'
+           OR LOWER(IFNULL(b.recipe_name, '')) LIKE '%' || :query || '%' ESCAPE '\'
         ORDER BY b.brewed_at DESC
         """
     )
@@ -43,6 +51,9 @@ interface BrewDao {
     @Transaction
     @Query("SELECT * FROM brews WHERE id = :id")
     fun observeBrew(id: Long): Flow<BrewWithNotes?>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM brews WHERE id = :id)")
+    suspend fun containsBrew(id: Long): Boolean
 
     /** The whole history at once — for a backup. */
     @Transaction
@@ -56,6 +67,25 @@ interface BrewDao {
      */
     @Query("SELECT brewed_at FROM brews")
     suspend fun brewTimestamps(): List<Long>
+
+    @Query("UPDATE brews SET rating = :rating WHERE id = :brewId")
+    suspend fun updateRating(brewId: Long, rating: Int?): Int
+
+    @Query("SELECT photo_ref FROM brews WHERE id = :brewId")
+    suspend fun photoRefForBrew(brewId: Long): String?
+
+    @Query("SELECT DISTINCT photo_ref FROM brews WHERE photo_ref IS NOT NULL")
+    suspend fun photoReferences(): List<String>
+
+    @Query("UPDATE brews SET photo_ref = :photoRef WHERE id = :brewId")
+    suspend fun updatePhoto(brewId: Long, photoRef: String?): Int
+
+    @Transaction
+    suspend fun replacePhoto(brewId: Long, photoRef: String?): String? {
+        val previous = photoRefForBrew(brewId)
+        check(updatePhoto(brewId, photoRef) == 1) { "Brew no longer exists" }
+        return previous
+    }
 
     /** The notes leave by themselves: they have a foreign key with cascading delete. */
     @Query("DELETE FROM brews WHERE id = :id")
@@ -93,15 +123,19 @@ interface RecipeDao {
     @Query("SELECT * FROM recipes WHERE id = :id")
     suspend fun recipeById(id: Long): RecipeWithSteps?
 
-    /** All the recipes at once — for a backup. */
+    /** Bundled author originals are installed with the app; personal copies belong in the backup. */
     @Transaction
-    @Query("SELECT * FROM recipes ORDER BY sort_order ASC, name COLLATE NOCASE ASC")
-    suspend fun allRecipes(): List<RecipeWithSteps>
+    @Query("SELECT * FROM recipes WHERE author_key IS NULL ORDER BY sort_order ASC, name COLLATE NOCASE ASC")
+    suspend fun recipesForBackup(): List<RecipeWithSteps>
 
-    @Query("SELECT name FROM recipes")
+    @Transaction
+    @Query("SELECT * FROM recipes WHERE author_key IS NOT NULL")
+    suspend fun authorRecipes(): List<RecipeWithSteps>
+
+    @Query("SELECT name FROM recipes WHERE author_key IS NULL")
     suspend fun recipeNames(): List<String>
 
-    @Query("SELECT MIN(sort_order) FROM recipes")
+    @Query("SELECT MIN(sort_order) FROM recipes WHERE author_key IS NULL")
     suspend fun minSortOrder(): Int?
 
     @Query("UPDATE recipes SET sort_order = :order WHERE id = :id")
@@ -119,14 +153,14 @@ interface RecipeDao {
     @Update
     suspend fun updateRecipe(recipe: RecipeEntity)
 
-    @Query("DELETE FROM recipes WHERE id = :id")
+    @Query("DELETE FROM recipes WHERE id = :id AND author_key IS NULL")
     suspend fun deleteRecipeById(id: Long)
 
     /**
      * Built-in recipes the user has not touched: an edit changes updated_at, so their own
      * versions of recipes survive an update of the set.
      */
-    @Query("DELETE FROM recipes WHERE is_built_in = 1 AND updated_at = created_at AND is_favorite = 0")
+    @Query("DELETE FROM recipes WHERE author_key IS NULL AND is_built_in = 1 AND updated_at = created_at AND is_favorite = 0")
     suspend fun deleteUntouchedBuiltIns(): Int
 
     /**
@@ -139,7 +173,7 @@ interface RecipeDao {
     @Query(
         """
         UPDATE recipes SET notes = :notes, grind_setting = :grind
-        WHERE name = :name AND is_built_in = 1 AND updated_at = created_at
+        WHERE name = :name AND author_key IS NULL AND is_built_in = 1 AND updated_at = created_at
         """
     )
     suspend fun localizeBuiltIn(name: String, notes: String?, grind: String?)
@@ -153,7 +187,7 @@ interface RecipeDao {
     @Query("UPDATE recipes SET last_used_at = :timestamp WHERE id = :id")
     suspend fun markUsed(id: Long, timestamp: Long)
 
-    @Query("UPDATE recipes SET is_favorite = :favorite WHERE id = :id")
+    @Query("UPDATE recipes SET is_favorite = :favorite WHERE id = :id AND author_key IS NULL")
     suspend fun setFavorite(id: Long, favorite: Boolean)
 
     @Transaction

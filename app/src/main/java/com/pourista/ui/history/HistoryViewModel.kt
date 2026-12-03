@@ -6,6 +6,8 @@ import com.pourista.AppContainer
 import com.pourista.brew.RecipeFromHistory
 import com.pourista.data.model.BrewNotes
 import com.pourista.data.model.BrewRecord
+import com.pourista.data.prefs.BrewShareTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -54,6 +56,7 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
      * the finished draft up.
      */
     fun buildRecipe(record: BrewRecord, name: String): Boolean {
+        if (record.recipeChart) return false
         val recipe = RecipeFromHistory.build(
             weightSeries = record.weightSeries,
             name = name,
@@ -75,7 +78,7 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
      * notes; its id will be different, but that is invisible to the person.
      */
     fun restore(record: BrewRecord) {
-        viewModelScope.launch { container.brews.restoreAll(listOf(record)) }
+        viewModelScope.launch { container.brews.restoreDeleted(record) }
     }
 }
 
@@ -83,6 +86,10 @@ class BrewDetailViewModel(
     private val container: AppContainer,
     private val brewId: Long,
 ) : ViewModel() {
+
+    val settings = container.settingsState
+
+    fun setBrewShareTheme(theme: BrewShareTheme) = container.setBrewShareTheme(theme)
 
     val brew: StateFlow<BrewRecord?> = combine(
         container.brews.observeBrew(brewId),
@@ -101,6 +108,7 @@ class BrewDetailViewModel(
      */
     fun buildRecipe(name: String): Boolean {
         val record = brew.value ?: return false
+        if (record.recipeChart) return false
         val recipe = RecipeFromHistory.build(
             weightSeries = record.weightSeries,
             name = name,
@@ -113,14 +121,61 @@ class BrewDetailViewModel(
         return true
     }
 
-    fun saveNotes(notes: BrewNotes) {
-        viewModelScope.launch { container.brews.updateNotes(brewId, notes) }
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+    private val _writeFailed = MutableStateFlow(false)
+    val writeFailed: StateFlow<Boolean> = _writeFailed.asStateFlow()
+
+    fun clearWriteFailure() { _writeFailed.value = false }
+
+    fun setRating(rating: Int?) = write({}) {
+        container.brews.updateRating(brewId, rating)
     }
 
-    fun delete(onDeleted: () -> Unit) {
+    fun setPhotoRef(
+        photoRef: String?,
+        onSuccess: (previous: String?) -> Unit = {},
+        onFailure: () -> Unit = {},
+    ) {
+        var previous: String? = null
+        write({ onSuccess(previous) }, onFailure) {
+            previous = container.brews.updatePhoto(brewId, photoRef)
+        }
+    }
+
+    /** Закрываем экран только после записи: popBackStack отменяет viewModelScope. */
+    fun saveNotes(notes: BrewNotes, onSaved: () -> Unit) = write(onSaved) {
+        container.brews.updateNotes(brewId, notes)
+    }
+
+    fun delete(onDeleted: () -> Unit) = write(onDeleted) {
+        container.brews.deleteBrew(brewId)
+    }
+
+    private fun write(
+        onSuccess: () -> Unit,
+        onFailure: () -> Unit = {},
+        operation: suspend () -> Unit,
+    ) {
+        if (_busy.value) {
+            onFailure()
+            return
+        }
+        _busy.value = true
+        _writeFailed.value = false
         viewModelScope.launch {
-            container.brews.deleteBrew(brewId)
-            onDeleted()
+            try {
+                operation()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _writeFailed.value = true
+                onFailure()
+                return@launch
+            } finally {
+                _busy.value = false
+            }
+            onSuccess()
         }
     }
 }

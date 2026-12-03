@@ -20,8 +20,8 @@ data class BrewNotes(
 }
 
 /**
- * A brew from the history. Only what was measured is stored; the time and the ratio are
- * how it looks on screen rather than data of their own, so they are counted when shown.
+ * A brew from the history. The chart and its source are saved together so a brew can
+ * be shared even after the original recipe is edited or deleted.
  */
 data class BrewRecord(
     val id: Long,
@@ -35,7 +35,15 @@ data class BrewRecord(
     val recipeId: Long?,
     val recipeName: String?,
     val notes: BrewNotes,
+    val recipeChart: Boolean = false,
+    val rating: Int? = null,
+    /** Filename in app-private photo storage. */
+    val photoRef: String? = null,
 )
+
+private val photoFilename = Regex("[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\\.jpg")
+
+fun isBrewPhotoRef(value: String): Boolean = photoFilename.matches(value)
 
 private fun String.toSeries(): List<Float> =
     split(';').mapNotNull { it.trim().toFloatOrNull() }
@@ -51,6 +59,9 @@ fun BrewWithNotes.toDomain(): BrewRecord = BrewRecord(
     flowRateAvg = brew.flowRateAvg,
     recipeId = brew.recipeId,
     recipeName = brew.recipeName,
+    recipeChart = brew.recipeChart,
+    rating = brew.rating?.takeIf { it in 1..5 },
+    photoRef = brew.photoRef?.takeIf(::isBrewPhotoRef),
     notes = notes?.toDomain() ?: BrewNotes(),
 )
 

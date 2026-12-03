@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">Keine Brühungen gefunden. Probiere einen anderen Suchbegriff.</string>
+    <string name="refresh_history_clear_search">Suche leeren</string>
+    <string name="refresh_history_cup">Deine Tasse</string>
+    <string name="refresh_history_write_failed">Die Änderung konnte nicht gespeichert werden. Deine Notizen sind noch da. Versuche es erneut.</string>
+    <string name="refresh_history_no_pours">In dieser Aufzeichnung wurden keine Güsse erkannt.</string>
+    <string name="refresh_history_save_notes">Notizen speichern</string>
+    <string name="refresh_history_without_measurements">Ohne Messwerte gebrüht</string>
+    <string name="refresh_history_tasting_note">Wie hat der Kaffee geschmeckt?</string>
+    <string name="refresh_history_tasting_hint">Süße, Säure, Körper … Was würdest du beim nächsten Mal ändern?</string>
+    <string name="refresh_history_coffee_setup">Kaffee und Zubehör</string>
+    <string name="refresh_history_charts">Brühkurven</string>
+    <string name="refresh_history_unsaved_title">Notizen speichern?</string>
+    <string name="refresh_history_unsaved_body">Deine Verkostungsnotizen und andere Änderungen sind noch nicht gespeichert.</string>
+    <string name="refresh_history_discard">Änderungen verwerfen</string>
+    <string name="refresh_history_delete_title">Diese Brühung löschen?</string>
+    <string name="refresh_history_delete_body">Die Brühung und ihre Notizen werden aus dem Verlauf gelöscht.</string>
+</resources>

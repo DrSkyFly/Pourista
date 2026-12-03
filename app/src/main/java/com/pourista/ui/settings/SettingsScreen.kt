@@ -7,16 +7,20 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
@@ -24,19 +28,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,17 +54,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pourista.BuildConfig
@@ -66,6 +82,8 @@ import com.pourista.brew.FlowSmoothing
 import com.pourista.appContainer
 import com.pourista.brew.PaceTolerance
 import com.pourista.core.AppLocale
+import com.pourista.data.prefs.InterfaceMode
+import com.pourista.data.prefs.SoundChannel
 import com.pourista.ui.components.ReleaseNotesDialog
 import com.pourista.ui.listSidePadding
 import com.pourista.core.formatGrams
@@ -85,6 +103,7 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var showFormat by remember { mutableStateOf(false) }
     var showNotes by remember { mutableStateOf(false) }
+    var advancedExpanded by rememberSaveable { mutableStateOf(false) }
 
     // The file is picked by the system: the app needs no access to the whole storage.
     val saveBackup = rememberLauncherForActivityResult(
@@ -96,10 +115,10 @@ fun SettingsScreen(
 
     val backupContext = LocalContext.current
     val backupMessage by viewModel.backupMessage.collectAsStateWithLifecycle()
-    LaunchedEffect(backupMessage) {
-        val current = backupMessage ?: return@LaunchedEffect
-        val text = backupContext.getString(current.textRes, current.recipes, current.brews)
-        Toast.makeText(backupContext, text, Toast.LENGTH_LONG).show()
+    val backupText = backupMessage?.let { stringResource(it.textRes, it.recipes, it.brews) }
+    LaunchedEffect(backupMessage, backupText) {
+        if (backupText == null) return@LaunchedEffect
+        Toast.makeText(backupContext, backupText, Toast.LENGTH_LONG).show()
         viewModel.clearBackupMessage()
     }
 
@@ -134,32 +153,26 @@ fun SettingsScreen(
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (AppTheme.isClassic) 12.dp else 24.dp),
         ) {
             item {
                 SettingsSection(stringResource(R.string.settings_appearance)) {
                     // The language first: whoever opened the app in a foreign language looks for this
                     // very row, and looking for it should not take long.
                     LanguageRow()
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_interface),
+                        subtitle = null,
+                        current = stringResource(settings.interfaceMode.labelRes()),
+                        options = InterfaceMode.entries.map { stringResource(it.labelRes()) to it },
+                        onSelect = viewModel::setInterfaceMode,
+                    )
                     Text(
                         text = stringResource(R.string.settings_theme),
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        modifier = Modifier.padding(top = 8.dp, bottom = 10.dp),
                     )
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        ThemeMode.entries.forEachIndexed { index, mode ->
-                            SegmentedButton(
-                                selected = settings.themeMode == mode,
-                                onClick = { viewModel.setThemeMode(mode) },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = ThemeMode.entries.size,
-                                ),
-                            ) {
-                                Text(stringResource(mode.labelRes()))
-                            }
-                        }
-                    }
+                    ThemePicker(settings.themeMode, viewModel::setThemeMode)
                     // The system wallpaper is only available from Android 12: on older ones there is
                     // nothing to choose from, and we simply do not show the item.
                     val palettes = AppPalette.entries.filter {
@@ -189,6 +202,13 @@ fun SettingsScreen(
                         checked = settings.soundCues,
                         onCheckedChange = viewModel::setSoundCues,
                     )
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_sound_channel),
+                        subtitle = stringResource(R.string.settings_sound_channel_hint),
+                        current = stringResource(settings.soundChannel.labelRes()),
+                        options = SoundChannel.entries.map { stringResource(it.labelRes()) to it },
+                        onSelect = viewModel::setSoundChannel,
+                    )
                     SwitchRow(
                         title = stringResource(R.string.settings_haptic_cues),
                         checked = settings.hapticCues,
@@ -200,60 +220,16 @@ fun SettingsScreen(
                         checked = settings.countdownCue,
                         onCheckedChange = viewModel::setCountdownCue,
                     )
-                    SwitchRow(
-                        title = stringResource(R.string.settings_compact),
-                        subtitle = stringResource(R.string.settings_compact_hint),
-                        checked = settings.compactBrew,
-                        onCheckedChange = viewModel::setCompactBrew,
-                    )
-                    SwitchRow(
-                        title = stringResource(R.string.settings_auto_finish),
-                        subtitle = stringResource(R.string.settings_auto_finish_hint),
-                        checked = settings.autoFinish,
-                        onCheckedChange = viewModel::setAutoFinish,
-                    )
-                    ChoiceRow(
-                        title = stringResource(R.string.settings_pace_tolerance),
-                        subtitle = stringResource(R.string.settings_pace_tolerance_hint),
-                        current = paceToleranceLabel(settings.paceTolerance),
-                        options = PACE_TOLERANCE_OPTIONS.map { paceToleranceLabel(it) to it },
-                        onSelect = viewModel::setPaceTolerance,
-                    )
-                    ChoiceRow(
-                        title = stringResource(R.string.settings_flow_smoothing),
-                        subtitle = stringResource(R.string.settings_flow_smoothing_hint),
-                        current = stringResource(settings.flowSmoothing.labelRes()),
-                        options = FlowSmoothing.entries.map { stringResource(it.labelRes()) to it },
-                        onSelect = viewModel::setFlowSmoothing,
-                    )
-                    ChoiceRow(
-                        title = stringResource(R.string.settings_near_target),
-                        subtitle = stringResource(R.string.settings_near_target_hint),
-                        current = formatGrams(settings.nearTargetGrams, 0),
-                        options = NEAR_TARGET_OPTIONS.map { formatGrams(it, 0) to it },
-                        onSelect = viewModel::setNearTargetGrams,
-                    )
                 }
             }
 
             item {
                 SettingsSection(stringResource(R.string.settings_recipes)) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showFormat = true }
-                            .padding(vertical = 8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_recipe_format),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_recipe_format_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    SettingsActionRow(
+                        title = stringResource(R.string.settings_recipe_format),
+                        subtitle = stringResource(R.string.settings_recipe_format_hint),
+                        onClick = { showFormat = true },
+                    )
                 }
             }
 
@@ -275,16 +251,57 @@ fun SettingsScreen(
                             onCheckedChange = viewModel::setAutoConnect,
                         )
                         SwitchRow(
-                            title = stringResource(R.string.settings_stop_on_disconnect),
-                            checked = settings.stopTimerOnDisconnect,
-                            onCheckedChange = viewModel::setStopTimerOnDisconnect,
+                            title = stringResource(R.string.settings_auto_finish),
+                            subtitle = stringResource(R.string.settings_auto_finish_hint),
+                            checked = settings.autoFinish,
+                            onCheckedChange = viewModel::setAutoFinish,
                         )
-                        SwitchRow(
-                            title = stringResource(R.string.settings_fix_unit),
-                            subtitle = stringResource(R.string.settings_fix_unit_hint),
-                            checked = settings.keepScaleInGrams,
-                            onCheckedChange = viewModel::setKeepScaleInGrams,
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                         )
+                        SettingsDisclosure(
+                            title = stringResource(R.string.refresh_settings_advanced),
+                            subtitle = stringResource(R.string.refresh_settings_advanced_hint),
+                            expanded = advancedExpanded,
+                            onClick = { advancedExpanded = !advancedExpanded },
+                        )
+                        AnimatedVisibility(visible = advancedExpanded) {
+                            Column {
+                                ChoiceRow(
+                                    title = stringResource(R.string.settings_pace_tolerance),
+                                    subtitle = stringResource(R.string.settings_pace_tolerance_hint),
+                                    current = paceToleranceLabel(settings.paceTolerance),
+                                    options = PACE_TOLERANCE_OPTIONS.map { paceToleranceLabel(it) to it },
+                                    onSelect = viewModel::setPaceTolerance,
+                                )
+                                ChoiceRow(
+                                    title = stringResource(R.string.settings_flow_smoothing),
+                                    subtitle = stringResource(R.string.settings_flow_smoothing_hint),
+                                    current = stringResource(settings.flowSmoothing.labelRes()),
+                                    options = FlowSmoothing.entries.map { stringResource(it.labelRes()) to it },
+                                    onSelect = viewModel::setFlowSmoothing,
+                                )
+                                ChoiceRow(
+                                    title = stringResource(R.string.settings_near_target),
+                                    subtitle = stringResource(R.string.settings_near_target_hint),
+                                    current = "${formatGrams(settings.nearTargetGrams, 0)} ${stringResource(R.string.unit_gram)}",
+                                    options = NEAR_TARGET_OPTIONS.map { "${formatGrams(it, 0)} ${stringResource(R.string.unit_gram)}" to it },
+                                    onSelect = viewModel::setNearTargetGrams,
+                                )
+                                SwitchRow(
+                                    title = stringResource(R.string.settings_stop_on_disconnect),
+                                    checked = settings.stopTimerOnDisconnect,
+                                    onCheckedChange = viewModel::setStopTimerOnDisconnect,
+                                )
+                                SwitchRow(
+                                    title = stringResource(R.string.settings_fix_unit),
+                                    subtitle = stringResource(R.string.settings_fix_unit_hint),
+                                    checked = settings.keepScaleInGrams,
+                                    onCheckedChange = viewModel::setKeepScaleInGrams,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -297,39 +314,24 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
-                    // The buttons one under another: in long languages two do not fit in a row, and a
-                    // wrap inside a button reads badly.
-                    OutlinedButton(
+                    SettingsActionRow(
+                        title = stringResource(R.string.settings_backup_export),
                         onClick = { saveBackup.launch(BACKUP_FILE) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.settings_backup_export)) }
-                    OutlinedButton(
+                    )
+                    SettingsActionRow(
+                        title = stringResource(R.string.settings_backup_import),
                         onClick = { openBackup.launch(BACKUP_OPEN_MIME) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                    ) { Text(stringResource(R.string.settings_backup_import)) }
+                    )
                 }
             }
 
             item {
                 SettingsSection(stringResource(R.string.settings_diagnostics)) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onOpenScaleLog)
-                            .padding(vertical = 8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_scale_log),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_scale_log_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    SettingsActionRow(
+                        title = stringResource(R.string.settings_scale_log),
+                        subtitle = stringResource(R.string.settings_scale_log_hint),
+                        onClick = onOpenScaleLog,
+                    )
                     // The log is needed not only when the scale is broken but also when it is not in
                     // the list at all: the protocol is taken apart by it.
                     Text(
@@ -492,9 +494,11 @@ private fun LinkRow(label: String, link: String) {
 private fun RecipeFormatDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val text = remember {
+    val resources = LocalResources.current
+    val locales = LocalConfiguration.current.locales
+    val text = remember(resources, locales) {
         runCatching {
-            context.resources.openRawResource(R.raw.recipe_format)
+            resources.openRawResource(R.raw.recipe_format)
                 .use { it.readBytes().decodeToString() }
         }.getOrDefault("")
     }
@@ -530,8 +534,8 @@ private fun RecipeFormatDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+    val rows: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
@@ -539,6 +543,57 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit) {
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             content()
+        }
+    }
+    if (AppTheme.isClassic) {
+        Card(Modifier.fillMaxWidth()) { rows(Modifier.padding(16.dp)) }
+    } else {
+        rows(Modifier.fillMaxWidth().padding(horizontal = 4.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemePicker(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    if (AppTheme.isClassic) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            ThemeMode.entries.forEachIndexed { index, mode ->
+                SegmentedButton(
+                    selected = current == mode,
+                    onClick = { onSelect(mode) },
+                    shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
+                ) {
+                    Text(stringResource(mode.labelRes()))
+                }
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ThemeMode.entries.forEach { mode ->
+                val active = current == mode
+                Surface(
+                    onClick = { onSelect(mode) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (active) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f).semantics {
+                        selected = active
+                        role = Role.RadioButton
+                    },
+                ) {
+                    Box(
+                        modifier = Modifier.heightIn(min = 48.dp).padding(8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(stringResource(mode.labelRes()), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
         }
     }
 }
@@ -553,8 +608,11 @@ private fun SwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(vertical = 8.dp),
+            .clip(RoundedCornerShape(12.dp))
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .heightIn(min = 56.dp)
+            .padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -564,14 +622,90 @@ private fun SwitchRow(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 3.dp),
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        // The entire row exposes one switch to accessibility services.
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
-/** A row with a choice of several values. */
+@Composable
+private fun SettingsActionRow(
+    title: String,
+    subtitle: String? = null,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 52.dp)
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 3.dp),
+                )
+            }
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingsDisclosure(
+    title: String,
+    subtitle: String,
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    val description = stringResource(
+        if (expanded) R.string.refresh_settings_expanded else R.string.refresh_settings_collapsed,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { stateDescription = description }
+            .heightIn(min = 56.dp)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+        }
+        Icon(
+            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Whole-row targets keep choices easy to reach without putting every value in a button. */
 @Composable
 private fun <T> ChoiceRow(
     title: String,
@@ -581,46 +715,54 @@ private fun <T> ChoiceRow(
     onSelect: (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    Box {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button) { expanded = true }
+                .heightIn(min = 56.dp)
+                .padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 3.dp),
+                    )
+                }
             }
-        }
-        Box {
-            // The value in a frame and with an arrow: without them the row reads as a label, and
-            // nobody guesses it can be pressed.
-            OutlinedButton(
-                onClick = { expanded = true },
-                contentPadding = PaddingValues(start = 16.dp, end = 8.dp),
-            ) {
-                Text(current)
-                Spacer(Modifier.size(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = current,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 140.dp),
+                )
                 Icon(
                     imageVector = Icons.Rounded.ArrowDropDown,
                     contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                options.forEach { (label, value) ->
-                    DropdownMenuItem(
-                        text = { Text(label) },
-                        onClick = {
-                            expanded = false
-                            onSelect(value)
-                        },
-                    )
-                }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { (label, value) ->
+                DropdownMenuItem(
+                    text = { Text(label) },
+                    onClick = {
+                        expanded = false
+                        onSelect(value)
+                    },
+                )
             }
         }
     }
@@ -675,6 +817,24 @@ private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
+}
+
+private fun InterfaceMode.labelRes(): Int = when (this) {
+    InterfaceMode.NEW -> R.string.interface_new
+    InterfaceMode.CLASSIC -> R.string.interface_classic
+    InterfaceMode.CLASSIC_COMPACT -> R.string.interface_classic_compact
+}
+
+private fun SoundChannel.labelRes(): Int = when (this) {
+    SoundChannel.ALARM -> R.string.settings_sound_channel_alarm
+    SoundChannel.MEDIA -> R.string.settings_sound_channel_media
+    SoundChannel.NOTIFICATION -> R.string.settings_sound_channel_notification
+    SoundChannel.RING -> R.string.settings_sound_channel_ring
+    SoundChannel.SYSTEM -> R.string.settings_sound_channel_system
+    SoundChannel.VOICE_CALL -> R.string.settings_sound_channel_voice_call
+    SoundChannel.DTMF -> R.string.settings_sound_channel_dtmf
+    SoundChannel.ACCESSIBILITY -> R.string.settings_sound_channel_accessibility
+    SoundChannel.ASSISTANT -> R.string.settings_sound_channel_assistant
 }
 
 /** A backup is ordinary JSON, and it should open with the file name we suggest. */

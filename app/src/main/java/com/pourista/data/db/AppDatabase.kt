@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import java.io.File
 
 @Database(
-    version = 11,
+    version = 14,
     entities = [
         BrewEntity::class,
         BrewNotesEntity::class,
@@ -34,7 +34,10 @@ abstract class AppDatabase : RoomDatabase() {
             renamePreviousFile(context)
             return Room
                 .databaseBuilder(context, AppDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                .addMigrations(
+                    MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
+                    MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14,
+                )
                 .build()
         }
 
@@ -55,6 +58,26 @@ abstract class AppDatabase : RoomDatabase() {
                 if (!from.exists()) true else from.renameTo(File(target.path + suffix))
             }
             Log.i(TAG, if (moved) "Database renamed to $NAME" else "Could not rename the database")
+        }
+
+        internal val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `brews` ADD COLUMN `rating` INTEGER")
+                db.execSQL("ALTER TABLE `brews` ADD COLUMN `photo_ref` TEXT")
+            }
+        }
+
+        internal val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `recipes` ADD COLUMN `author_key` TEXT")
+                db.execSQL("CREATE UNIQUE INDEX `index_recipes_author_key` ON `recipes` (`author_key`)")
+            }
+        }
+
+        internal val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `brews` ADD COLUMN `recipe_chart` INTEGER NOT NULL DEFAULT 0")
+            }
         }
 
         /** Version 11: the filter is written into the brew notes as well. */

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_recipes_all">Tutte</string>
+    <string name="recipes_author">Ricette d’autore</string>
+    <string name="recipes_no_author">Nessuna ricetta d’autore disponibile.</string>
+    <string name="refresh_recipes_favorites">Preferite</string>
+    <string name="refresh_recipes_recent">Recenti</string>
+    <string name="refresh_recipes_brew">Prepara</string>
+    <string name="refresh_recipes_facts">%1$s g → %2$s g · %3$d °C · %4$s</string>
+    <string name="refresh_recipes_no_matches">Nessuna ricetta corrisponde alla ricerca. Prova un altro nome o rimuovi i filtri.</string>
+    <string name="refresh_recipes_no_favorites">Tocca la stella di una ricetta per ritrovarla qui.</string>
+    <string name="refresh_recipes_no_recent">Qui compariranno le ricette che scegli per preparare il caffè.</string>
+    <string name="refresh_recipes_show_all">Mostra tutte le ricette</string>
+    <string name="refresh_recipes_unfavorite">Rimuovi dalle preferite</string>
+    <string name="refresh_recipes_move_up">Sposta in alto</string>
+    <string name="refresh_recipes_move_down">Sposta in basso</string>
+    <string name="refresh_recipes_delete_title">Eliminare la ricetta?</string>
+    <string name="refresh_recipes_delete_message">«%1$s» verrà rimossa dalle tue ricette. Le estrazioni salvate resteranno nella cronologia.</string>
+    <string name="refresh_recipes_replace_title">È in corso un’estrazione</string>
+    <string name="refresh_recipes_replace_message">Scegliendo «%1$s» scarterai l’estrazione in corso. La dose inserita e il peso indicato dalla bilancia verranno mantenuti.</string>
+    <string name="refresh_recipes_replace_confirm">Scarta e scegli</string>
+    <string name="refresh_recipes_keep_brewing">Continua l’estrazione</string>
+</resources>

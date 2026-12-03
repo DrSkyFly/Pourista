@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh_history_no_results">일치하는 추출 기록이 없습니다. 다른 검색어를 입력해 보세요.</string>
+    <string name="refresh_history_clear_search">검색어 지우기</string>
+    <string name="refresh_history_cup">이번 커피</string>
+    <string name="refresh_history_write_failed">변경 사항을 저장하지 못했습니다. 작성한 메모는 그대로 있으니 다시 시도해 주세요.</string>
+    <string name="refresh_history_no_pours">이 기록에서 물을 부은 구간을 찾지 못했습니다.</string>
+    <string name="refresh_history_save_notes">메모 저장</string>
+    <string name="refresh_history_without_measurements">측정값 없이 추출했습니다</string>
+    <string name="refresh_history_tasting_note">맛은 어땠나요?</string>
+    <string name="refresh_history_tasting_hint">단맛, 산미, 바디감은 어땠나요? 다음에는 무엇을 바꿔 보고 싶나요?</string>
+    <string name="refresh_history_coffee_setup">원두와 도구</string>
+    <string name="refresh_history_charts">추출 그래프</string>
+    <string name="refresh_history_unsaved_title">메모를 저장할까요?</string>
+    <string name="refresh_history_unsaved_body">시음 메모와 다른 변경 사항이 아직 저장되지 않았습니다.</string>
+    <string name="refresh_history_discard">변경 사항 버리기</string>
+    <string name="refresh_history_delete_title">이 추출 기록을 삭제할까요?</string>
+    <string name="refresh_history_delete_body">이 추출 기록과 메모가 기록 목록에서 삭제됩니다.</string>
+</resources>

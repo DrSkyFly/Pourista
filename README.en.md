@@ -46,9 +46,9 @@ No. The app adapts to what you have.
 
 **Without scales** — recipes, the editor, a step-by-step timer with a ring and a
 mark where the pour should end, sound and vibration on step changes, a countdown
-before a pour, brew history, recipe import and export. Time is the headline
-number on screen; the dose can be typed in and the recipe rescales to it. The
-app does not judge a pace it cannot measure, and does not show empty gauges.
+before a pour, brew history, recipe import and export. Tap the dose to enter it
+manually. If you start a recipe without a connected scale, Pourista plots the
+planned pour over the actual brewing time. Open the chart in history or share it with friends.
 
 ### Supported scales
 
@@ -66,6 +66,8 @@ app does not judge a pace it cannot measure, and does not show empty gauges.
 step, a pace verdict ("pour faster" / "pour slower"), a cue a few grams before
 the target, pour-end detection by weight, auto-start on the first water,
 automatic finish when the cup is lifted, and weight and flow curves in history.
+With automatic connection enabled, Pourista periodically scans for compatible scales
+while the app is open.
 
 ## What it does
 
@@ -83,12 +85,14 @@ automatic finish when the cup is lifted, and weight and flow curves in history.
   the dripper or the whole cup halves the weight (taking the whole cup off sends
   it negative), and three seconds later the brew closes itself, timed to the
   moment the cup was lifted.
+- **Author’s recipes.** A dedicated filter in the recipe list brings them together.
 - **The plan at hand.** Recipes expand in the list and on the brew screen, with
   every step, its water, timing and flow rate. The list collapses on start and
   can be reopened mid-brew with a button.
 - **Rescaling to the actual dose.** Grinding exactly 15.0 g rarely happens, so
-  the recipe is scaled by ratio with water rounded to 5 g. Switch it off when
-  the extra coffee was deliberate.
+  the recipe is scaled by ratio with water rounded to 5 g. You can keep the
+  recipe’s original water amount. Changing recipes during preparation preserves
+  the dose you entered and the scale reading.
 - **4:6 generator.** Tetsu Kasuya's method: dose, water, taste balance and
   strength in, a ready recipe on the brew tile out.
 - **Recording a recipe from a real brew.** The app splits the brew into steps,
@@ -98,14 +102,16 @@ automatic finish when the cup is lifted, and weight and flow curves in history.
   by hand, as a file or through the
   clipboard. The format is documented inside the app (Settings → Recipe format
   reference) and can be handed to an LLM to compose a recipe.
-- **History.** Weight and flow-rate curves for every cup, notes on the beans,
-  roaster and grind, and search across them.
+- **History.** Add a rating, tasting notes and a photo taken with the Android
+  camera app. Search by bean, roaster or grinder. Share a captioned photo, charts,
+  or a photo with charts in a light or dark theme.
 - **Cues.** Sound and vibration on a step change, a countdown before a pour, and
-  a separate cue a few grams before the target — played on the alarm stream so
-  they survive a noisy kettle.
+  a separate cue a few grams before the target. Choose the sound channel in
+  Settings. The alarm channel is the default.
 
-The interface is available in English and Russian, with light, dark or system
-theme and a coffee, 4:6 or wallpaper palette.
+The interface is available in 14 languages. Settings offers three layouts
+(New, Classic and Compact classic) and a light, dark or system theme.
+Palettes include Coffee, Olive, 4:6 and system wallpaper colors.
 
 ## Build
 
@@ -141,8 +147,10 @@ Scale protocols other than Futula were worked out from open implementations:
 
 ## Privacy
 
-The app collects no data and has no internet access. Everything stays on the
-device. [Privacy policy](https://drskyfly.github.io/Pourista/privacy.en.html).
+Pourista works without internet access. Brew photos stay in private storage and
+are excluded from Android and JSON backups. To share photos, charts or scale logs,
+choose a recipient app in the Android share sheet.
+[Privacy policy](https://drskyfly.github.io/Pourista/privacy.en.html).
 
 ## License
 

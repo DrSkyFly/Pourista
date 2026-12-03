@@ -1,7 +1,10 @@
 package com.pourista.ui.share
 
+import android.content.ClipData
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Rect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -25,8 +28,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toBitmap
 import com.pourista.R
+import com.pourista.data.model.BrewRecord
+import com.pourista.data.prefs.BrewShareTheme
 import com.pourista.ui.components.AXIS_GUTTER_DP
 import com.pourista.ui.components.drawSeries
 import com.pourista.ui.components.FLOW_AXIS_STEPS
@@ -34,8 +40,13 @@ import com.pourista.ui.components.WEIGHT_AXIS_STEPS
 import com.pourista.ui.components.TIME_GUTTER_DP
 import com.pourista.ui.components.axisLinesFor
 import com.pourista.ui.components.chartAxis
+import com.pourista.ui.theme.AppPalette
+import com.pourista.ui.theme.resolveAppColors
 import java.io.File
-import java.io.FileOutputStream
+import java.io.IOException
+import java.security.DigestOutputStream
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
 
 /** The colours of the picture: the same as on screen, so the palette matches. */
 data class BrewImageColors(
@@ -45,7 +56,21 @@ data class BrewImageColors(
     val weightLine: Color,
     val flowLine: Color,
     val grid: Color,
+    val ratingBackground: Color,
 )
+
+internal fun BrewShareTheme.colors(context: Context, palette: AppPalette, classic: Boolean): BrewImageColors {
+    val (scheme, accents) = resolveAppColors(context, palette, classic, dark = this == BrewShareTheme.DARK)
+    return BrewImageColors(
+        background = scheme.surface,
+        onBackground = scheme.onSurface,
+        muted = scheme.onSurfaceVariant,
+        weightLine = scheme.primary,
+        flowLine = accents.water,
+        grid = scheme.outlineVariant,
+        ratingBackground = scheme.secondaryContainer,
+    )
+}
 
 /** What to write on the picture. The texts arrive ready — the screen translates them. */
 data class BrewImageContent(
@@ -188,20 +213,83 @@ object BrewImage {
         return bitmap
     }
 
+    /** Paint directly into the photographic card, using its margins and the same axes as the chart export. */
+    internal fun drawPhotoCardCharts(
+        context: Context, bitmap: Bitmap, bounds: Rect, record: BrewRecord, showFlow: Boolean, colors: BrewImageColors,
+    ) {
+        val density = Density(DENSITY)
+        val measurer = TextMeasurer(createFontFamilyResolver(context), density, LayoutDirection.Ltr)
+        CanvasDrawScope().draw(
+            density, LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()),
+            Size(bitmap.width.toFloat(), bitmap.height.toFloat()),
+        ) {
+            val heading = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.onBackground)
+            val labels = TextStyle(fontSize = 9.sp, color = colors.muted)
+            val gap = 10.dp.toPx()
+            val weightHeight = if (showFlow) (bounds.height() - gap) * WEIGHT_SHARE else bounds.height().toFloat()
+            fun plot(title: String, values: List<Float>, line: Color, steps: List<Float>, top: Float, height: Float) {
+                val headingHeight = measurer.measure(AnnotatedString(title), heading).size.height
+                drawChart(
+                    title, values, line, colors, measurer, heading, labels, bounds.left.toFloat(),
+                    top, bounds.width().toFloat(), height - headingHeight - 8.dp.toPx(), steps,
+                    durationSec = (record.elapsedMs / 1000L).coerceIn(0L, Int.MAX_VALUE / 2L).toInt(),
+                )
+            }
+            val weightTitle = "${context.getString(R.string.chart_weight)} · ${context.getString(R.string.unit_gram)}"
+            plot(weightTitle, record.weightSeries, colors.weightLine, WEIGHT_AXIS_STEPS, bounds.top.toFloat(), weightHeight)
+            if (showFlow) {
+                val flowTitle = "${context.getString(R.string.chart_flow)} · ${context.getString(R.string.unit_gram_per_second)}"
+                plot(flowTitle, record.flowSeries, colors.flowLine, FLOW_AXIS_STEPS,
+                    bounds.top + weightHeight + gap, bounds.height() - weightHeight - gap)
+            }
+        }
+    }
+
     /** The app icon for the caption. Not found — we make do with the text alone. */
     private fun appIcon(context: Context, size: Int): android.graphics.Bitmap? = runCatching {
         ContextCompat.getDrawable(context, R.mipmap.ic_launcher)?.toBitmap(size, size)
     }.getOrNull()
 
-    /** Puts the picture in the cache and hands over the file — "share" picks it up from there. */
-    fun save(context: Context, bitmap: Bitmap, name: String): File? = runCatching {
-        val directory = File(context.cacheDir, SHARE_DIRECTORY).apply { mkdirs() }
-        val file = File(directory, name)
-        FileOutputStream(file).use { stream ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+    /** One immutable URI per distinct image, including images from previous app sessions. */
+    @Synchronized
+    fun save(context: Context, bitmap: Bitmap): File? {
+        val directory = File(context.cacheDir, SHARE_DIRECTORY)
+        return try {
+            directory.mkdirs()
+            val temp = File.createTempFile("pourista-", ".tmp", directory)
+            try {
+                val digest = MessageDigest.getInstance("SHA-256")
+                DigestOutputStream(temp.outputStream(), digest).use { stream ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) return null
+                }
+                val file = File(directory, "pourista-${digest.digest().toHexString()}.png")
+                if (file.exists()) {
+                    if (!file.setLastModified(System.currentTimeMillis())) return null
+                } else if (!temp.renameTo(file)) {
+                    return null
+                }
+                prune(context)
+                file
+            } finally {
+                temp.delete()
+            }
+        } catch (_: IOException) {
+            null
         }
-        file
-    }.getOrNull()
+    }
+
+    /** Give receiving apps seven days from the last share to open the granted URI. */
+    @Synchronized
+    fun prune(context: Context) {
+        val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
+        File(context.cacheDir, SHARE_DIRECTORY).listFiles()?.forEach { file ->
+            if (file.isFile && file.name.startsWith("pourista-") && file.extension in setOf("png", "tmp") &&
+                file.lastModified() < cutoff
+            ) {
+                file.delete()
+            }
+        }
+    }
 
     /**
      * The title and the chart itself. Returns the height taken — the next block is shifted by it.
@@ -219,7 +307,7 @@ object BrewImage {
         width: Float,
         height: Float,
         axisSteps: List<Float> = WEIGHT_AXIS_STEPS,
-        durationSec: Int = values.size,
+        durationSec: Int = values.lastIndex.coerceAtLeast(0),
     ): Float {
         val heading = measurer.measure(AnnotatedString(title), titleStyle)
         drawText(textLayoutResult = heading, topLeft = Offset(left, top))
@@ -280,4 +368,15 @@ object BrewImage {
 
     /** The chart title takes a line: we count it from the type size with the leading. */
     private const val TITLE_LINE = 1.4f
+}
+
+internal fun sendBrewImage(context: Context, file: File) {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "image/png"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newRawUri(null, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.history_share)))
 }
