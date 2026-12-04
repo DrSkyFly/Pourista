@@ -26,6 +26,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -124,13 +125,14 @@ fun HistoryScreen(
             items(brews, key = { it.id }) { record ->
                 SwipeToDelete(
                     onDelete = {
-                        viewModel.delete(record)
-                        scope.launch {
-                            val result = snackbarHostState.showSnackbar(
-                                message = deletedText,
-                                actionLabel = undoText,
-                            )
-                            if (result == SnackbarResult.ActionPerformed) viewModel.restore(record)
+                        viewModel.delete(record.id) { deleted ->
+                            scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = deletedText,
+                                    actionLabel = undoText,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) viewModel.restore(deleted)
+                            }
                         }
                     },
                     // A card appearing in and leaving the list is animated: without it a deleted
@@ -170,11 +172,20 @@ private fun SwipeToDelete(
     content: @Composable () -> Unit,
 ) {
     val state = rememberSwipeToDismissBoxState()
+    val scope = rememberCoroutineScope()
     SwipeToDismissBox(
         state = state,
         modifier = modifier,
         enableDismissFromStartToEnd = false,
-        onDismiss = { onDelete() },
+        onDismiss = { direction ->
+            if (direction == SwipeToDismissBoxValue.EndToStart) {
+                scope.launch {
+                    // The lazy list retains this item's swipe state when Undo brings its id back.
+                    state.snapTo(SwipeToDismissBoxValue.Settled)
+                    onDelete()
+                }
+            }
+        },
         backgroundContent = {
             Box(
                 modifier = Modifier
@@ -249,7 +260,7 @@ private fun BrewHistoryCard(
                 Text(
                     text = listOfNotNull(
                         record.doseGrams.takeIf { it > 0f }?.let { "${formatGrams(it)} $gram" },
-                        record.weightGrams.takeIf { hasChart && it > 0f }
+                        record.weightGrams.takeIf { it > 0f }
                             ?.let { "${formatGrams(it, 0)} $gram" },
                         formatTimerWithTenths(record.elapsedMs),
                         if (record.recipeChart) stringResource(R.string.brew_recipe_chart) else null,

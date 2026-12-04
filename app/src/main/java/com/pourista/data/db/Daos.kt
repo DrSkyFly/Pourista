@@ -23,6 +23,8 @@ interface BrewDao {
     /** A brew and its notes land together: half a record is of no use to anybody. */
     @Transaction
     suspend fun insertBrewWithNotes(brew: BrewEntity, notes: BrewNotesEntity): Long {
+        // Undo supplies the original id. Repeating it must retain any newer edits.
+        if (brew.id != 0L && containsBrew(brew.id)) return brew.id
         val brewId = insertBrew(brew)
         insertNotes(notes.copy(brewId = brewId))
         return brewId
@@ -37,12 +39,14 @@ interface BrewDao {
         """
         SELECT b.* FROM brews b
         LEFT JOIN brew_notes n ON b.id = n.brew_id
+        LEFT JOIN recipes r ON r.id = b.recipe_id
         WHERE LOWER(IFNULL(n.bean, '')) LIKE '%' || :query || '%' ESCAPE '\'
            OR LOWER(IFNULL(n.roaster, '')) LIKE '%' || :query || '%' ESCAPE '\'
            OR LOWER(IFNULL(n.grinder, '')) LIKE '%' || :query || '%' ESCAPE '\'
            OR LOWER(IFNULL(n.brewer, '')) LIKE '%' || :query || '%' ESCAPE '\'
            OR LOWER(IFNULL(n.note, '')) LIKE '%' || :query || '%' ESCAPE '\'
            OR LOWER(IFNULL(b.recipe_name, '')) LIKE '%' || :query || '%' ESCAPE '\'
+           OR LOWER(IFNULL(r.name, '')) LIKE '%' || :query || '%' ESCAPE '\'
         ORDER BY b.brewed_at DESC
         """
     )
@@ -51,6 +55,17 @@ interface BrewDao {
     @Transaction
     @Query("SELECT * FROM brews WHERE id = :id")
     fun observeBrew(id: Long): Flow<BrewWithNotes?>
+
+    @Transaction
+    @Query("SELECT * FROM brews WHERE id = :id")
+    suspend fun brewWithNotes(id: Long): BrewWithNotes?
+
+    @Transaction
+    suspend fun deleteForUndo(id: Long): BrewWithNotes? {
+        val saved = brewWithNotes(id) ?: return null
+        deleteBrew(id)
+        return saved
+    }
 
     @Query("SELECT EXISTS(SELECT 1 FROM brews WHERE id = :id)")
     suspend fun containsBrew(id: Long): Boolean
@@ -131,9 +146,6 @@ interface RecipeDao {
     @Transaction
     @Query("SELECT * FROM recipes WHERE author_key IS NOT NULL")
     suspend fun authorRecipes(): List<RecipeWithSteps>
-
-    @Query("SELECT name FROM recipes WHERE author_key IS NULL")
-    suspend fun recipeNames(): List<String>
 
     @Query("SELECT MIN(sort_order) FROM recipes WHERE author_key IS NULL")
     suspend fun minSortOrder(): Int?

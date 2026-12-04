@@ -14,6 +14,7 @@ object ReleaseNotes {
     data class Release(val version: String, @param:StringRes val body: Int)
 
     val all: List<Release> = listOf(
+        Release("2.0.1", R.string.notes_2_0_1),
         Release("2.0", R.string.notes_2_0),
         Release("1.9.8", R.string.notes_1_9_8),
         Release("1.9.7", R.string.notes_1_9_7),

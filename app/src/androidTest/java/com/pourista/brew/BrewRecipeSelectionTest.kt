@@ -114,8 +114,79 @@ class BrewRecipeSelectionTest {
     }
 
     @Test
+    fun manuallyEnteredDoseArmsTheRecipesAutoStartWithoutTaring() {
+        weigh(0f)
+        engine.prepareRecipe(recipe)
+        engine.setDose(18f)
+        assertTrue(engine.state.value.autoStartArmed)
+        assertEquals(290f, engine.state.value.recipe!!.waterGrams, 0f)
+        weigh(2f)
+        assertEquals(BrewPhase.RUNNING, engine.state.value.phase)
+        assertFalse(engine.state.value.recipeChart)
+        assertEquals(0, tares)
+    }
+
+    @Test
+    fun manuallyEnteredDoseFollowsRecipeChangesAndPreservesExplicitAutoStartChoice() {
+        weigh(0f)
+        engine.setDose(18f)
+        engine.prepareRecipe(recipe.copy(autoStart = false))
+        assertFalse(engine.state.value.autoStartArmed)
+        engine.prepareRecipe(recipe)
+        assertTrue(engine.state.value.autoStartArmed)
+        engine.setAutoStartArmed(false)
+        engine.setDose(19f)
+        weigh(7f)
+        assertEquals(BrewPhase.IDLE, engine.state.value.phase)
+        assertFalse(engine.state.value.autoStartArmed)
+
+        engine.prepareRecipe(recipe.copy(autoStart = false))
+        engine.setAutoStartArmed(true)
+        engine.setDose(20f)
+        weigh(9f)
+        assertEquals(BrewPhase.RUNNING, engine.state.value.phase)
+        assertEquals(0, tares)
+    }
+
+    @Test
+    fun connectedScaleWithoutFirstPacketUsesRecipeChartThroughFinish() {
+        engine.prepareRecipe(recipe)
+        engine.start()
+        assertTrue(engine.state.value.recipeChart)
+        assertEquals(recipe.doseGrams, engine.state.value.doseGrams, 0f)
+        engine.pause()
+        weigh(999f)
+        engine.start()
+        engine.finish()
+        val finished = engine.state.value
+        assertTrue(finished.recipeChart)
+        assertTrue(finished.weightSeries.isNotEmpty())
+        assertTrue(finished.weightGrams <= recipe.waterGrams)
+    }
+
+    @Test
+    fun connectedScaleWithARealZeroUsesMeasurementsAndRecordingNeverProjects() {
+        engine.prepareRecipe(recipe)
+        weigh(0f)
+        engine.start()
+        assertFalse(engine.state.value.recipeChart)
+        weigh(64f)
+        engine.finish()
+        assertEquals(64f, engine.state.value.weightGrams, 0f)
+
+        scale.value = ScaleState(status = ConnectionStatus.CONNECTED, connectionId = 2L)
+        engine.startRecording()
+        engine.start()
+        assertTrue(engine.state.value.recording)
+        assertFalse(engine.state.value.recipeChart)
+        weigh(75f)
+        assertEquals(75f, engine.state.value.weightGrams, 0f)
+    }
+
+    @Test
     fun nextCupReceivesTheSameWeightWhenScalesReconnect() {
         engine.prepareRecipe(recipe)
+        weigh(0f)
         engine.start()
         weigh(240f)
         engine.finish()
@@ -180,6 +251,7 @@ class BrewRecipeSelectionTest {
     @Test
     fun afterFinishingTheNextCupSeesFreshGroundsAndHasItsOwnDose() {
         engine.prepareRecipe(recipe)
+        weigh(0f)
         engine.setDose(17f)
         engine.start()
         weigh(240f)

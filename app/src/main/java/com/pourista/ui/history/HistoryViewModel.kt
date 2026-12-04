@@ -69,14 +69,11 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
         return true
     }
 
-    fun delete(record: BrewRecord) {
-        viewModelScope.launch { container.brews.deleteBrew(record.id) }
+    fun delete(id: Long, onDeleted: (BrewRecord) -> Unit) {
+        viewModelScope.launch { container.brews.deleteForUndo(id)?.let(onDeleted) }
     }
 
-    /**
-     * Bring back a deleted one. The record is put down again, together with the charts and the
-     * notes; its id will be different, but that is invisible to the person.
-     */
+    /** Restore the same record so the finish screen can still open its photo. */
     fun restore(record: BrewRecord) {
         viewModelScope.launch { container.brews.restoreDeleted(record) }
     }

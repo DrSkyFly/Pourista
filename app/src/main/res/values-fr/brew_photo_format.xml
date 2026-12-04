@@ -5,4 +5,5 @@
     <string name="brew_photo_format">Format de la photo</string>
     <string name="brew_photo_square">Carrée</string>
     <string name="brew_photo_original">Originale</string>
+    <string name="brew_photo_camera_permission">Pour prendre une photo, autorisez l’accès à l’appareil photo dans les paramètres de l’application.</string>
 </resources>

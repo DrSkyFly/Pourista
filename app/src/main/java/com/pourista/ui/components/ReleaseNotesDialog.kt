@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Shop
@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.pourista.R
@@ -39,24 +40,32 @@ fun ReleaseNotesDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.whats_new_title)) },
         text = {
-            Column(
-                modifier = Modifier
-                    .heightIn(max = MAX_HEIGHT)
-                    .verticalScroll(rememberScrollState()),
+            LazyColumn(
+                modifier = Modifier.heightIn(max = MAX_HEIGHT),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (BuildConfig.PLAY_LINK) GooglePlayCall()
-                ReleaseNotes.all.forEach { release ->
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (BuildConfig.PLAY_LINK) item { GooglePlayCall() }
+                items(ReleaseNotes.all, key = { it.version }) { release ->
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = release.version,
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                        Text(
-                            text = stringResource(release.body),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        // Earlier translations include their own bullet at the start of each line.
+                        stringResource(release.body).lineSequence().filter { it.isNotBlank() }.forEach { line ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "•",
+                                    modifier = Modifier.clearAndSetSemantics {},
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    text = line.trim().removePrefix("•").trimStart(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
                     }
                 }
             }

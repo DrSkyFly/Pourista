@@ -5,4 +5,5 @@
     <string name="brew_photo_format">Fotoğraf biçimi</string>
     <string name="brew_photo_square">Kare</string>
     <string name="brew_photo_original">Orijinal</string>
+    <string name="brew_photo_camera_permission">Fotoğraf çekmek için uygulama ayarlarında kamera erişimine izin verin.</string>
 </resources>

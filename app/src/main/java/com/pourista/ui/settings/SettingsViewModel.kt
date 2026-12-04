@@ -96,9 +96,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * A restore adds rather than replaces: a recipe with the same name and a brew with the same time
-     * are skipped. That way a backup can be poured over a live database without getting every cup
-     * twice.
+     * Restore adds missing recipe variants and brews to the existing library.
      */
     fun importBackup(uri: Uri) {
         viewModelScope.launch {

@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 
 internal enum class BrewPhotoShape { SQUARE, ORIGINAL }
 
-/** Фото чашки хранится в приложении. Камера пишет во временный файл через FileProvider. */
+/** Обе камеры снимают во временный файл. Системная камера получает его URI через FileProvider. */
 internal object BrewPhotoStorage {
     private const val PHOTO_DIRECTORY = "brew_photos"
     private const val CAMERA_DIRECTORY = "brew_camera"
@@ -81,7 +81,7 @@ internal object BrewPhotoStorage {
     private fun photoFile(context: Context, name: String): File? =
         if (isBrewPhotoRef(name)) File(context.noBackupFilesDir, "$PHOTO_DIRECTORY/$name") else null
 
-    private fun cameraFile(context: Context, name: String): File? =
+    fun cameraFile(context: Context, name: String): File? =
         if (isBrewPhotoRef(name)) File(context.cacheDir, "$CAMERA_DIRECTORY/$name") else null
 
     private fun decode(file: File, maxSide: Int, shape: BrewPhotoShape = BrewPhotoShape.ORIGINAL): Bitmap? {

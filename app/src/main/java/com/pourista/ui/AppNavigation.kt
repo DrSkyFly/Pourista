@@ -295,12 +295,16 @@ private fun ClassicBottomBar(navController: NavHostController) {
 }
 
 @Composable
-private fun BottomBar(navController: NavHostController) {
+internal fun BottomBar(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
     Row(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp).selectableGroup(),
+        Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .navigationBarsPadding()
+            .padding(horizontal = 8.dp)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         TopLevel.entries.forEach { item ->

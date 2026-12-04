@@ -1,10 +1,13 @@
 package com.pourista.ui.photo
 
+import android.Manifest
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,6 +53,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.pourista.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -85,16 +90,19 @@ internal fun BrewPhoto(
     val latestOnPhotoChange by rememberUpdatedState(onPhotoChange)
     var openHandled by rememberSaveable { mutableStateOf(false) }
     var showFormatDialog by rememberSaveable { mutableStateOf(false) }
+    var showPermissionHelp by rememberSaveable { mutableStateOf(false) }
     var shape by rememberSaveable { mutableStateOf(BrewPhotoShape.SQUARE) }
     var capture by rememberSaveable { mutableStateOf<String?>(null) }
     var completedCapture by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val launcher = rememberLauncherForActivityResult(remember { BrewCameraContract() }) { success ->
+    fun finishCapture(success: Boolean) {
         capture?.let { name ->
             if (success) completedCapture = name else BrewPhotoStorage.discardCapture(context, name)
         }
         capture = null
     }
+
+    val launcher = rememberLauncherForActivityResult(remember { BrewCameraContract() }, ::finishCapture)
 
     fun choosePhotoFormat() {
         if (showFormatDialog || capture != null || completedCapture != null) return
@@ -102,17 +110,31 @@ internal fun BrewPhoto(
         showFormatDialog = true
     }
 
-    fun openCamera() {
-        if (!showFormatDialog) return
-        showFormatDialog = false
+    fun startCapture() {
         try {
             val name = BrewPhotoStorage.createCapture(context)
             capture = name
-            launcher.launch(BrewPhotoStorage.captureUri(context, name))
+            if (shape == BrewPhotoShape.ORIGINAL) {
+                launcher.launch(BrewPhotoStorage.captureUri(context, name))
+            }
         } catch (_: Exception) {
             capture?.let { BrewPhotoStorage.discardCapture(context, it) }
             capture = null
             reportError()
+        }
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (allowed) startCapture() else showPermissionHelp = true
+    }
+
+    fun openCamera() {
+        if (!showFormatDialog) return
+        showFormatDialog = false
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            startCapture()
+        } else {
+            permission.launch(Manifest.permission.CAMERA)
         }
     }
 
@@ -169,6 +191,37 @@ internal fun BrewPhoto(
                 TextButton(onClick = { showFormatDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
+    }
+
+    if (showPermissionHelp) {
+        AlertDialog(
+            onDismissRequest = { showPermissionHelp = false },
+            text = { Text(stringResource(R.string.brew_photo_camera_permission)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showPermissionHelp = false
+                    val appUri = "package:${context.packageName}".toUri()
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri))
+                }) { Text(stringResource(R.string.tab_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPermissionHelp = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+
+    if (shape == BrewPhotoShape.SQUARE) {
+        capture?.let { name ->
+            SquareBrewCamera(
+                output = checkNotNull(BrewPhotoStorage.cameraFile(context, name)),
+                onCaptured = { finishCapture(true) },
+                onCancel = { finishCapture(false) },
+                onError = {
+                    finishCapture(false)
+                    reportError()
+                },
+            )
+        }
     }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {

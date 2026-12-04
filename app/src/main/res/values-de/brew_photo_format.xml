@@ -5,4 +5,5 @@
     <string name="brew_photo_format">Fotoformat</string>
     <string name="brew_photo_square">Quadratisch</string>
     <string name="brew_photo_original">Original</string>
+    <string name="brew_photo_camera_permission">Erlaube den Kamerazugriff in den App-Einstellungen, um ein Foto aufzunehmen.</string>
 </resources>

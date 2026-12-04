@@ -102,7 +102,8 @@ while the app is open.
   by hand, as a file or through the
   clipboard. The format is documented inside the app (Settings → Recipe format
   reference) and can be handed to an LLM to compose a recipe.
-- **History.** Add a rating, tasting notes and a photo taken with the Android
+- **History.** Add a rating, tasting notes and a photo. Choose Square to frame
+  your shot in Pourista’s square viewfinder, or Original to use the Android
   camera app. Search by bean, roaster or grinder. Share a captioned photo, charts,
   or a photo with charts in a light or dark theme.
 - **Cues.** Sound and vibration on a step change, a countdown before a pour, and

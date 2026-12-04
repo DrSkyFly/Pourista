@@ -5,6 +5,29 @@ the numbering is [semantic](https://semver.org/).
 
 *[По-русски](CHANGELOG.md)*
 
+## [2.0.1] — 2026-12-04
+
+### Camera and interface
+
+- Frame square photos in a square viewfinder before taking the shot. Photos with their original proportions still use the system camera.
+- The bottom navigation bar has an opaque background so its buttons stay readable while scrolling through recipes, history and settings.
+- The “What’s new” dialog shows each change as a separate bullet.
+
+### Brewing and recipes
+
+- Entering the dose by hand now arms auto-start when the recipe calls for it. It respects your manual on/off choice and does not tare the scale.
+- If you start before a connected scale sends its first reading, the chart follows the recipe for the rest of that brew.
+- Deleting a recipe during a brew keeps its guidance active and its name in history. Choosing “Brew again” clears the deleted recipe from the selection.
+- Restoring a backup keeps every recipe variant that shares a name. Importing the same backup again does not add duplicates.
+
+### History and sharing
+
+- The finish screen and history show the final weight even when there are no chart samples. The history detail also shows the brew ratio when the dose is known.
+- Undoing a deletion restores the brew with its notes, rating and photo. You can still take a photo from the finish screen after undoing.
+- History search finds a brew by the recipe name at the time of brewing and by its current name after a rename or language change.
+- Shared charts and photos use your latest note edits, even before you save them.
+- The time axis in history and on shared charts shows the brew duration even when the scale sent only a few readings.
+
 ## [2.0] — 2026-12-03
 
 ### Added
@@ -473,6 +496,7 @@ The first release.
   dynamic colours. The built-in recipes are translated together with the app
   language.
 
+[2.0.1]: https://github.com/DrSkyFly/Pourista/releases/tag/v2.0.1
 [2.0]: https://github.com/DrSkyFly/Pourista/releases/tag/v2.0
 [1.2.0]: https://github.com/DrSkyFly/Pourista/releases/tag/v1.2.0
 [1.1.0]: https://github.com/DrSkyFly/Pourista/releases/tag/v1.1.0

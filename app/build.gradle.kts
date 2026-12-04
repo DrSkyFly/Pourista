@@ -25,8 +25,8 @@ android {
         applicationId = "com.pourista"
         minSdk = 29
         targetSdk = 37
-        versionCode = 24
-        versionName = "2.0"
+        versionCode = 25
+        versionName = "2.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -114,6 +114,8 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.view)
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
     // Compose

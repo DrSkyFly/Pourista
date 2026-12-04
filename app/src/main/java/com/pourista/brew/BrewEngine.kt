@@ -12,12 +12,14 @@ import com.pourista.scale.ScaleState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -228,6 +230,7 @@ class BrewEngine internal constructor(
 
     /** The recipe as saved; the state may hold a copy recalculated for the dose. */
     private var baseRecipe: Recipe? = null
+    private var baseRecipeDeleted = false
 
     private enum class AutoStartChoice { NO_DOSE_CAPTURED, FOLLOW_RECIPE, MANUAL_ON, MANUAL_OFF }
 
@@ -318,8 +321,27 @@ class BrewEngine internal constructor(
     @Synchronized
     fun selectRecipe(recipe: Recipe?) {
         baseRecipe = recipe
+        baseRecipeDeleted = false
         val current = _state.value
         _state.value = current.withRecipeForDose(recipe, current.doseGrams).withPreparationAutoStart()
+    }
+
+    internal suspend fun collectSelectedRecipe(observe: (Long) -> Flow<Recipe?>) {
+        state.map { it.recipe?.id }.distinctUntilChanged().collectLatest { id ->
+            // Generated recipes have no database row.
+            if (id != null && id > 0) observe(id).collect { fresh -> refreshSelectedRecipe(id, fresh) }
+        }
+    }
+
+    @Synchronized
+    private fun refreshSelectedRecipe(id: Long, fresh: Recipe?) {
+        if (baseRecipe?.id != id) return
+        if (fresh == null && _state.value.phase != BrewPhase.IDLE) {
+            // Keep the plan and the history snapshot until this cup is dismissed.
+            baseRecipeDeleted = true
+        } else {
+            selectRecipe(fresh)
+        }
     }
 
     /** A recipe choice leaves coffee on the scale. Only the previous cup's progress is discarded. */
@@ -354,11 +376,7 @@ class BrewEngine internal constructor(
         val reading = scaleState.value.freshReading ?: return
         val dose = reading.grams
         if (dose <= 0f) return
-        if (autoStartChoice == AutoStartChoice.NO_DOSE_CAPTURED) {
-            autoStartChoice = AutoStartChoice.FOLLOW_RECIPE
-        }
-        val captured = _state.value.copy(doseGrams = dose, doseFromRecipe = false)
-            .withRecipeForDose(baseRecipe, dose).withPreparationAutoStart()
+        val captured = _state.value.withEnteredDose(dose)
         if (captured.autoStartArmed) autoStartBaseline = reading
         _state.value = captured
         tareScale()
@@ -366,8 +384,19 @@ class BrewEngine internal constructor(
 
     @Synchronized
     fun setDose(grams: Float) {
-        val dose = grams.coerceAtLeast(0f)
-        _state.update { it.copy(doseGrams = dose, doseFromRecipe = false).withRecipeForDose(baseRecipe, dose) }
+        _state.value = _state.value.withEnteredDose(grams.coerceAtLeast(0f))
+    }
+
+    private fun BrewState.withEnteredDose(dose: Float): BrewState {
+        if (phase == BrewPhase.IDLE) {
+            if (dose > 0f && autoStartChoice == AutoStartChoice.NO_DOSE_CAPTURED) {
+                autoStartChoice = AutoStartChoice.FOLLOW_RECIPE
+            } else if (dose == 0f && autoStartChoice == AutoStartChoice.FOLLOW_RECIPE) {
+                autoStartChoice = AutoStartChoice.NO_DOSE_CAPTURED
+            }
+        }
+        return copy(doseGrams = dose, doseFromRecipe = false)
+            .withRecipeForDose(baseRecipe, dose).withPreparationAutoStart()
     }
 
     /**
@@ -432,16 +461,21 @@ class BrewEngine internal constructor(
 
     @Synchronized
     fun start(useScale: Boolean = true) {
-        startBrew(useScale && scaleState.value.isConnected)
+        startBrew(if (useScale) scaleState.value.freshReading else null)
     }
 
-    private fun startBrew(scaleConnected: Boolean) {
+    private fun startBrew(reading: ScaleReading?) {
         if (_state.value.phase == BrewPhase.RUNNING) return
         if (_state.value.phase == BrewPhase.FINISHED) return
         autoStartChoice = AutoStartChoice.NO_DOSE_CAPTURED
         autoStartBaseline = null
         startedAtElapsedRealtime = SystemClock.elapsedRealtime()
-        _state.update { it.started(scaleConnected) }
+        _state.update { current ->
+            val prepared = if (current.phase == BrewPhase.IDLE) {
+                current.copy(weightGrams = reading?.grams ?: 0f)
+            } else current
+            prepared.started(scaleConnected = reading != null)
+        }
         startTicker()
     }
 
@@ -523,6 +557,10 @@ class BrewEngine internal constructor(
     }
 
     private fun clearSession() {
+        if (baseRecipeDeleted) {
+            baseRecipe = null
+            baseRecipeDeleted = false
+        }
         autoStartChoice = AutoStartChoice.NO_DOSE_CAPTURED
         autoStartBaseline = null
         tickerJob?.cancel()
@@ -590,7 +628,7 @@ class BrewEngine internal constructor(
             autoStartBaseline = reading
         } else if (grams - baseline.grams >= AUTO_START_DELTA_GRAMS) {
             Log.d("BrewAutomation", "Auto-start: the weight grew from ${baseline.grams} to $grams g")
-            startBrew(scaleConnected = true)
+            startBrew(reading)
         }
     }
 

@@ -59,10 +59,38 @@ class BrewImageTest {
         details = "Colombia Huila · Tasty coffee · Comandante · grind: 5.8",
         weightSeries = List(180) { index -> index * 1.7f },
         flowSeries = List(180) { index -> if (index % 30 < 10) 4.5f else 0.2f },
+        durationSec = 178,
         weightTitle = "Weight",
         flowTitle = "Flow rate",
         footer = "Brewed with Pourista",
     )
+
+    @Test
+    fun bothExportedTimeAxesUseTheBrewDurationForSparseReadings() {
+        val sparse = content().copy(
+            weightSeries = listOf(0f, 20f, 100f, 200f, 250f),
+            flowSeries = listOf(0f, 2f, 3f, 2f, 0f),
+            durationSec = 180,
+        )
+        val full = BrewImage.render(context, sparse, colors)
+        val short = BrewImage.render(context, sparse.copy(durationSec = 4), colors)
+        try {
+            // Only the two time axes should change. Collect the rows of each run of changed pixels.
+            val a = IntArray(full.width)
+            val b = IntArray(short.width)
+            val changedRows = mutableListOf<Int>()
+            for (y in 0 until full.height) {
+                full.getPixels(a, 0, a.size, 0, y, full.width, 1)
+                short.getPixels(b, 0, b.size, 0, y, short.width, 1)
+                if (!a.contentEquals(b)) changedRows.add(y)
+            }
+            assertTrue("The weight time axis must change", changedRows.any { it in 550..1100 })
+            assertTrue("The flow time axis must change", changedRows.any { it in 1200..1500 })
+        } finally {
+            full.recycle()
+            short.recycle()
+        }
+    }
 
     @Test
     fun renderedImageIsNotBlank() {

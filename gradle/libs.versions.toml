@@ -8,6 +8,7 @@ activityCompose = "1.13.0"
 composeBom = "2026.08.00"
 materialIcons = "1.7.8"
 lifecycle = "2.11.0"
+camera = "1.7.0"
 navigationCompose = "2.9.8"
 
 room = "2.8.4"
@@ -23,6 +24,8 @@ espressoCore = "3.7.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
 
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }

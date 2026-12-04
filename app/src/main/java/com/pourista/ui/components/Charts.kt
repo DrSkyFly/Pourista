@@ -334,7 +334,7 @@ fun LabeledChart(
     var scrub by remember(values.size) { mutableStateOf<Int?>(null) }
     val marked = scrub?.coerceIn(0, values.lastIndex.coerceAtLeast(0))
     val readout = marked?.takeIf { values.size > 1 }?.let { index ->
-        val second = index * durationSec / (values.size - 1)
+        val second = (index.toLong() * durationSec / (values.size - 1)).toInt()
         "${formatClock(second)} · ${formatTick(values[index])} $unit"
     }
 

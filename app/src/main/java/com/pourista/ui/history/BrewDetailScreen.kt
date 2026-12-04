@@ -201,29 +201,6 @@ fun BrewDetailScreen(
     val recordedName = stringResource(R.string.recipe_recorded_name)
     val recipeName = current?.recipeName?.takeIf { it.isNotBlank() }
         ?: "$recordedName ${formatDateTime(current?.brewedAt ?: 0L)}"
-    val texts = BrewShareTexts(
-        title = recipeName,
-        subtitle = listOfNotNull(
-            if (current?.recipeChart == true) stringResource(R.string.brew_recipe_chart) else null,
-            formatDateTime(current?.brewedAt ?: 0L),
-        ).joinToString(" · "),
-        facts = stringResource(
-            R.string.history_summary,
-            formatGrams(current?.doseGrams ?: 0f),
-            formatGrams(current?.weightGrams ?: 0f, 0),
-            formatRatio(current?.doseGrams ?: 0f, current?.weightGrams ?: 0f),
-        ) + " · " + formatTimerWithTenths(current?.elapsedMs ?: 0L),
-        details = listOfNotNull(
-            current?.notes?.bean?.takeIf { it.isNotBlank() },
-            current?.notes?.roaster?.takeIf { it.isNotBlank() },
-            current?.notes?.grinder?.takeIf { it.isNotBlank() },
-            current?.notes?.grindSetting?.takeIf { it.isNotBlank() },
-            current?.notes?.filterName?.takeIf { it.isNotBlank() },
-        ).joinToString(" · ").takeIf { it.isNotBlank() },
-        weightTitle = stringResource(R.string.chart_weight),
-        flowTitle = stringResource(R.string.chart_flow),
-        footer = stringResource(R.string.history_share_footer),
-    )
     val makeRecipe: () -> Unit = {
         if (viewModel.buildRecipe(recipeName)) onOpenDraft()
         else scope.launch { snackbar.showSnackbar(noPoursMessage) }
@@ -371,7 +348,7 @@ fun BrewDetailScreen(
                         if (current.doseGrams > 0f) {
                             DetailMetric(stringResource(R.string.readout_dose), "${formatGrams(current.doseGrams)} ${stringResource(R.string.unit_gram)}", Modifier.weight(1f))
                         }
-                        if (hasChart) {
+                        if (hasChart || current.weightGrams > 0f) {
                             DetailMetric(
                                 stringResource(if (current.recipeChart) R.string.brew_planned_water else R.string.readout_weight),
                                 "${formatGrams(current.weightGrams, 0)} ${stringResource(R.string.unit_gram)}",
@@ -379,14 +356,14 @@ fun BrewDetailScreen(
                             )
                         }
                     }
-                    if (hasChart && current.doseGrams > 0f) {
+                    if (current.weightGrams > 0f && current.doseGrams > 0f) {
                         Text(
                             text = stringResource(R.string.readout_ratio) + " " + formatRatio(current.doseGrams, current.weightGrams),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 10.dp),
                         )
-                    } else if (!hasChart) {
+                    } else if (!hasChart && current.weightGrams <= 0f) {
                         Text(
                             stringResource(R.string.refresh_history_without_measurements),
                             style = MaterialTheme.typography.bodySmall,
@@ -407,6 +384,7 @@ fun BrewDetailScreen(
                             title = stringResource(R.string.chart_weight),
                             unit = stringResource(R.string.unit_gram),
                             values = current.weightSeries, height = if (classic) 200.dp else 170.dp,
+                            durationSec = current.chartDurationSec,
                         )
                     }
                 }
@@ -418,6 +396,7 @@ fun BrewDetailScreen(
                                 unit = stringResource(R.string.unit_gram_per_second),
                                 values = current.flowSeries, lineColor = AppTheme.accents.water,
                                 height = if (classic) 130.dp else 120.dp, axisSteps = FLOW_AXIS_STEPS,
+                                durationSec = current.chartDurationSec,
                             )
                             Text(
                                 stringResource(R.string.chart_flow_average, formatGrams(current.flowRateAvg)),
@@ -517,7 +496,7 @@ fun BrewDetailScreen(
                     scope.launch {
                         val sent = try {
                             when (format) {
-                                BrewShareFormat.CHARTS -> shareBrewCharts(context, current, colors, texts)
+                                BrewShareFormat.CHARTS -> shareBrewCharts(context, brewToShare, colors, recipeName)
                                 BrewShareFormat.PHOTO, BrewShareFormat.PHOTO_AND_CHARTS -> shareBrewPhoto(
                                     context,
                                     brewToShare,
@@ -734,34 +713,33 @@ private fun NotesField(
 }
 
 /** The texts of the picture: collected from resources on the screen, the drawing gets them ready. */
-private data class BrewShareTexts(
-    val title: String,
-    val subtitle: String,
-    val facts: String,
-    val details: String?,
-    val weightTitle: String,
-    val flowTitle: String,
-    val footer: String,
-)
-
 /** Draws the picture of a brew, puts it in the cache and hands it to the system "share". */
 private suspend fun shareBrewCharts(
     context: Context,
     record: BrewRecord,
     colors: BrewImageColors,
-    texts: BrewShareTexts,
+    title: String,
 ): Boolean {
     return try {
         val content = BrewImageContent(
-            title = texts.title,
-            subtitle = texts.subtitle,
-            facts = texts.facts,
-            details = texts.details,
+            title = title,
+            subtitle = listOfNotNull(
+                if (record.recipeChart) context.getString(R.string.brew_recipe_chart) else null,
+                formatDateTime(record.brewedAt),
+            ).joinToString(" · "),
+            facts = context.getString(
+                R.string.history_summary, formatGrams(record.doseGrams), formatGrams(record.weightGrams, 0),
+                formatRatio(record.doseGrams, record.weightGrams),
+            ) + " · " + formatTimerWithTenths(record.elapsedMs),
+            details = listOfNotNull(
+                record.notes.bean, record.notes.roaster, record.notes.grinder, record.notes.grindSetting, record.notes.filterName,
+            ).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null },
             weightSeries = record.weightSeries,
             flowSeries = if (record.hasFlowChartData()) record.flowSeries else emptyList(),
-            weightTitle = texts.weightTitle,
-            flowTitle = texts.flowTitle,
-            footer = texts.footer,
+            durationSec = record.chartDurationSec,
+            weightTitle = context.getString(R.string.chart_weight),
+            flowTitle = context.getString(R.string.chart_flow),
+            footer = context.getString(R.string.history_share_footer),
         )
         val file = withContext(Dispatchers.IO) {
             val bitmap = BrewImage.render(context, content, colors)

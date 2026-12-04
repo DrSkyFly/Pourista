@@ -5,4 +5,5 @@
     <string name="brew_photo_format">사진 비율</string>
     <string name="brew_photo_square">정사각형</string>
     <string name="brew_photo_original">원본 비율</string>
+    <string name="brew_photo_camera_permission">사진을 찍으려면 앱 설정에서 카메라 접근을 허용하세요.</string>
 </resources>

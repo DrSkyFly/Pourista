@@ -27,6 +27,11 @@ class ReleaseNotesTest {
         }
     }
 
-    private fun compare(left: List<Int>, right: List<Int>): Int =
-        left.zip(right).firstOrNull { (a, b) -> a != b }?.let { (a, b) -> a compareTo b } ?: 0
+    private fun compare(left: List<Int>, right: List<Int>): Int {
+        for (index in 0 until maxOf(left.size, right.size)) {
+            val result = left.getOrElse(index) { 0 }.compareTo(right.getOrElse(index) { 0 })
+            if (result != 0) return result
+        }
+        return 0
+    }
 }

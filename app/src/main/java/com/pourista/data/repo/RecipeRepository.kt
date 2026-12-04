@@ -1,6 +1,8 @@
 package com.pourista.data.repo
 
-import com.pourista.data.db.RecipeDao
+import androidx.room.withTransaction
+import com.pourista.data.db.AppDatabase
+import com.pourista.data.io.RecipeJson
 import com.pourista.data.model.Recipe
 import com.pourista.data.model.personalCopy
 import com.pourista.data.model.toDomain
@@ -9,7 +11,9 @@ import com.pourista.data.model.toEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class RecipeRepository(private val dao: RecipeDao) {
+class RecipeRepository(private val database: AppDatabase) {
+
+    private val dao = database.recipeDao()
 
     fun observeRecipes(): Flow<List<Recipe>> =
         dao.observeRecipes().map { rows -> rows.map { it.toDomain() } }
@@ -99,25 +103,38 @@ class RecipeRepository(private val dao: RecipeDao) {
         }
     }
 
-    /**
-     * Restoring from a backup. A recipe with the same name is skipped: a fresh installation
-     * already has the built-in set seeded, and restoring twice should not breed twins.
-     * Everything else carries over as it is — favourites, order, times.
-     */
-    suspend fun restoreAll(recipes: List<Recipe>): Int {
-        val known = dao.recipeNames().map { it.lowercase() }.toMutableSet()
-        var restored = 0
-        recipes.forEach { recipe ->
-            if (!known.add(recipe.name.lowercase())) return@forEach
+    /** Match each stored copy at most once, including copies from backups without timestamps. */
+    suspend fun restoreAll(recipes: List<Recipe>): Int = database.withTransaction {
+        val stored = exportAll()
+        val builtInNames = stored.filter { it.isBuiltIn }.map { it.name.lowercase() }.toMutableSet()
+        val available = stored.groupingBy { it.backupContent() }.eachCount().toMutableMap()
+        val missing = recipes.filter { recipe ->
+            val key = recipe.backupContent()
+            val count = available.getOrDefault(key, 0)
+            when {
+                count > 0 -> {
+                    available[key] = count - 1
+                    false
+                }
+                // Bundled originals can already be installed in a different language.
+                recipe.isBuiltIn && recipe.updatedAt == recipe.createdAt -> builtInNames.add(recipe.name.lowercase())
+                else -> true
+            }
+        }
+        missing.forEach { recipe ->
             dao.upsertRecipeWithSteps(
                 recipe = recipe.copy(id = 0).toEntity(recipe.updatedAt.takeIf { it > 0 }
                     ?: System.currentTimeMillis()),
-                steps = recipe.steps.map { it.copy(id = 0) }.toEntities(0),
+                steps = recipe.steps.toEntities(0),
             )
-            restored++
         }
-        return restored
+        missing.size
     }
+
+    // Compare the values the backup can represent (including its precision and default flow).
+    // Local ids, sort order and usage metadata can differ after a restore.
+    private fun Recipe.backupContent(): Recipe =
+        RecipeJson.decodeRecipe(RecipeJson.encodeRecipe(this)).copy(name = name.lowercase(), isBuiltIn = isBuiltIn)
 
     private companion object {
         const val TOP_SORT_ORDER = 10

@@ -35,7 +35,6 @@ import com.pourista.ui.share.BrewImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -46,9 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -113,7 +110,7 @@ class AppContainer(private val context: Context) {
     private val database = AppDatabase.build(context)
 
     val settings = SettingsRepository(context)
-    val recipes = RecipeRepository(database.recipeDao())
+    val recipes = RecipeRepository(database)
     val brews = BrewRepository(database.brewDao())
     val scale = ScaleRepository(context)
     val brewEngine = BrewEngine(scale, scope)
@@ -235,7 +232,7 @@ class AppContainer(private val context: Context) {
         applyCueSettings()
         scope.launch { brewEngine.collectScaleWeight { settingsState.value.useScale } }
         pauseTimerOnDisconnect()
-        keepSelectedRecipeFresh()
+        scope.launch { brewEngine.collectSelectedRecipe(recipes::observeRecipe) }
         saveFinishedBrews()
         scope.launch(Dispatchers.IO) {
             try {
@@ -412,34 +409,6 @@ class AppContainer(private val context: Context) {
         )
         recipeDraft = draft
         _draftReady.value = true
-    }
-
-    /**
-     * We keep the chosen recipe up to date: an edit in the editor or a switch of auto-start next to
-     * the "Start" button has to be seen by the brew screen at once, not after the recipe is picked
-     * again.
-     */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun keepSelectedRecipeFresh() {
-        scope.launch {
-            brewEngine.state
-                .map { it.recipe?.id }
-                .distinctUntilChanged()
-                .flatMapLatest { id ->
-                    // A generator build has no id: there is nothing to watch for in the database, and
-                    // replacing it with null is even less of an option.
-                    if (id == null || id == 0L) emptyFlow() else recipes.observeRecipe(id)
-                }
-                .collect { fresh ->
-                    // The recipe was deleted from the list. The cup being brewed still follows
-                    // the plan it started with — the engine holds a copy, and wiping it mid-pour
-                    // would take the guidance away from a brew that is already under way.
-                    val phase = brewEngine.state.value.phase
-                    val brewing = phase == BrewPhase.RUNNING || phase == BrewPhase.PAUSED
-                    if (fresh == null && brewing) return@collect
-                    brewEngine.selectRecipe(fresh)
-                }
-        }
     }
 
     /**

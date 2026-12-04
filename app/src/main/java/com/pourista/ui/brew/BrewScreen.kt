@@ -2012,7 +2012,7 @@ private fun FinishedSummary(brew: BrewState) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(label = stringResource(R.string.readout_time), value = formatClock(brew.elapsedSec),
                     modifier = Modifier.weight(1f))
-                if (brew.recipeChart || brew.weightSeries.any { it != 0f }) {
+                if (brew.weightGrams > 0f || brew.recipeChart || brew.weightSeries.any { it != 0f }) {
                     StatTile(label = stringResource(if (brew.recipeChart) R.string.brew_planned_water else R.string.readout_weight), value = formatGrams(brew.weightGrams, 0),
                         unit = stringResource(R.string.unit_gram), modifier = Modifier.weight(1f))
                 }

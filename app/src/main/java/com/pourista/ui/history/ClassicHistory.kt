@@ -119,7 +119,7 @@ internal fun ClassicBrewSummary(record: BrewRecord, hasChart: Boolean) {
             }
             StatTile(stringResource(R.string.readout_time), formatTimerWithTenths(record.elapsedMs), Modifier.weight(1f))
         }
-        if (!hasChart) {
+        if (!hasChart && record.weightGrams <= 0f) {
             Text(
                 stringResource(R.string.refresh_history_without_measurements),
                 style = MaterialTheme.typography.bodySmall,

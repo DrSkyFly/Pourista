@@ -46,11 +46,13 @@ class BrewRepository(private val dao: BrewDao) {
         recipeChart: Boolean = false,
         rating: Int? = null,
         photoRef: String? = null,
+        id: Long = 0,
     ): Long {
         require(rating == null || rating in 1..5)
         require(photoRef == null || isBrewPhotoRef(photoRef))
         return dao.insertBrewWithNotes(
             brew = BrewEntity(
+                id = id,
                 brewedAt = brewedAt,
                 doseGrams = doseGrams,
                 weightGrams = weightGrams,
@@ -91,6 +93,8 @@ class BrewRepository(private val dao: BrewDao) {
 
     suspend fun deleteBrew(id: Long) = dao.deleteBrew(id)
 
+    suspend fun deleteForUndo(id: Long): BrewRecord? = dao.deleteForUndo(id)?.toDomain()
+
     /** The whole history — for a backup. */
     suspend fun exportAll(): List<BrewRecord> = dao.allBrews().map { it.toDomain() }
 
@@ -100,34 +104,38 @@ class BrewRepository(private val dao: BrewDao) {
      * restored — on a new installation recipes have different ids, while the record carries
      * a name of its own, and the chart and the notes do not depend on it.
      */
-    suspend fun restoreAll(records: List<BrewRecord>): Int = restore(records, sameInstallation = false)
-
-    suspend fun restoreDeleted(record: BrewRecord) = restore(listOf(record), sameInstallation = true)
-
-    private suspend fun restore(records: List<BrewRecord>, sameInstallation: Boolean): Int {
+    suspend fun restoreAll(records: List<BrewRecord>): Int {
         val known = dao.brewTimestamps().toMutableSet()
         var restored = 0
         records.forEach { record ->
             if (!known.add(record.brewedAt)) return@forEach
-            saveBrew(
-                brewedAt = record.brewedAt,
-                doseGrams = record.doseGrams,
-                weightGrams = record.weightGrams,
-                elapsedMs = record.elapsedMs,
-                weightSeries = record.weightSeries,
-                flowSeries = record.flowSeries,
-                flowRateAvg = record.flowRateAvg,
-                recipeId = record.recipeId.takeIf { sameInstallation },
-                recipeName = record.recipeName,
-                notes = record.notes,
-                recipeChart = record.recipeChart,
-                rating = record.rating,
-                photoRef = record.photoRef.takeIf { sameInstallation },
-            )
+            insertRecord(record.copy(id = 0L, recipeId = null, photoRef = null))
             restored++
         }
         return restored
     }
+
+    suspend fun restoreDeleted(record: BrewRecord) {
+        require(record.id > 0)
+        insertRecord(record)
+    }
+
+    private suspend fun insertRecord(record: BrewRecord) = saveBrew(
+        id = record.id,
+        brewedAt = record.brewedAt,
+        doseGrams = record.doseGrams,
+        weightGrams = record.weightGrams,
+        elapsedMs = record.elapsedMs,
+        weightSeries = record.weightSeries,
+        flowSeries = record.flowSeries,
+        flowRateAvg = record.flowRateAvg,
+        recipeId = record.recipeId,
+        recipeName = record.recipeName,
+        notes = record.notes,
+        recipeChart = record.recipeChart,
+        rating = record.rating,
+        photoRef = record.photoRef,
+    )
 }
 
 /** %, _ and the escape itself steer LIKE; typed into a search they are just characters. */

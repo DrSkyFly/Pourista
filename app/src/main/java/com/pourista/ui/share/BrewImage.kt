@@ -40,6 +40,7 @@ import com.pourista.ui.components.WEIGHT_AXIS_STEPS
 import com.pourista.ui.components.TIME_GUTTER_DP
 import com.pourista.ui.components.axisLinesFor
 import com.pourista.ui.components.chartAxis
+import com.pourista.ui.history.chartDurationSec
 import com.pourista.ui.theme.AppPalette
 import com.pourista.ui.theme.resolveAppColors
 import java.io.File
@@ -80,6 +81,7 @@ data class BrewImageContent(
     val details: String?,
     val weightSeries: List<Float>,
     val flowSeries: List<Float>,
+    val durationSec: Int,
     val weightTitle: String,
     val flowTitle: String,
     val footer: String,
@@ -191,6 +193,7 @@ object BrewImage {
                 width = width,
                 height = (weightBlock - body.fontSize.toPx() * TITLE_LINE - 8.dp.toPx())
                     .coerceAtLeast(MIN_CHART.toPx()),
+                durationSec = content.durationSec,
             )
 
             y += GAP.toPx()
@@ -208,6 +211,7 @@ object BrewImage {
                 height = (free - weightBlock - body.fontSize.toPx() * TITLE_LINE - 8.dp.toPx())
                     .coerceAtLeast(MIN_CHART.toPx()),
                 axisSteps = FLOW_AXIS_STEPS,
+                durationSec = content.durationSec,
             )
         }
         return bitmap
@@ -232,7 +236,7 @@ object BrewImage {
                 drawChart(
                     title, values, line, colors, measurer, heading, labels, bounds.left.toFloat(),
                     top, bounds.width().toFloat(), height - headingHeight - 8.dp.toPx(), steps,
-                    durationSec = (record.elapsedMs / 1000L).coerceIn(0L, Int.MAX_VALUE / 2L).toInt(),
+                    durationSec = record.chartDurationSec,
                 )
             }
             val weightTitle = "${context.getString(R.string.chart_weight)} · ${context.getString(R.string.unit_gram)}"
@@ -307,7 +311,7 @@ object BrewImage {
         width: Float,
         height: Float,
         axisSteps: List<Float> = WEIGHT_AXIS_STEPS,
-        durationSec: Int = values.lastIndex.coerceAtLeast(0),
+        durationSec: Int,
     ): Float {
         val heading = measurer.measure(AnnotatedString(title), titleStyle)
         drawText(textLayoutResult = heading, topLeft = Offset(left, top))

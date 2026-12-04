@@ -5,4 +5,5 @@
     <string name="brew_photo_format">照片比例</string>
     <string name="brew_photo_square">正方形</string>
     <string name="brew_photo_original">原始比例</string>
+    <string name="brew_photo_camera_permission">要拍照，请在应用设置中允许访问相机。</string>
 </resources>
